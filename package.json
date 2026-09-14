@@ -9,7 +9,9 @@
     "lint": "eslint",
     "sync:prices": "tsx scripts/sync-shopify-prices.ts",
     "sync:images": "tsx scripts/sync-images.ts",
-    "db:seed": "tsx scripts/seed-database.ts"
+    "db:seed": "tsx scripts/seed-database.ts",
+    "check:security": "tsx scripts/check-env-security.ts",
+    "verify:production": "tsx scripts/verify-production.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
+import { ShareOffer } from "@/components/detail/share-offer";
 import { SpecTable } from "@/components/detail/spec-table";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { getGearBySlug } from "@/lib/data/gears";
 import { formatPrice } from "@/lib/format";
+import { buildPageUrl, buildShareText } from "@/lib/share/gear-share";
 
 interface PaddleDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -24,9 +27,28 @@ export async function generateMetadata({
     return { title: "Not Found — GearCompare" };
   }
 
+  const bestOffer = getLowestOffer(gear);
+  const priceText = bestOffer
+    ? formatPrice(bestOffer.effectivePrice, bestOffer.currency)
+    : null;
+
+  const description = priceText
+    ? `${gear.brand} ${gear.model} — 最安値 ${priceText}。複数ショップの価格・クーポンを比較。`
+    : `Compare prices for ${gear.brand} ${gear.model} across retailers.`;
+
   return {
     title: `${gear.brand} ${gear.model} — GearCompare`,
-    description: `Compare prices for ${gear.brand} ${gear.model} across retailers.`,
+    description,
+    openGraph: {
+      title: `${gear.brand} ${gear.model}`,
+      description,
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${gear.brand} ${gear.model}`,
+      description,
+    },
   };
 }
 
@@ -39,6 +61,19 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   }
 
   const bestOffer = getLowestOffer(gear);
+  const requestHeaders = await headers();
+  const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
+  const shareText =
+    bestOffer != null
+      ? buildShareText({
+          brand: gear.brand,
+          model: gear.model,
+          effectivePrice: bestOffer.effectivePrice,
+          currency: bestOffer.currency,
+          couponCode: bestOffer.couponCode,
+          pageUrl,
+        })
+      : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -88,6 +123,10 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                 <ExternalLink className="h-4 w-4" />
               </Link>
             </div>
+          )}
+
+          {shareText && (
+            <ShareOffer shareText={shareText} pageUrl={pageUrl} />
           )}
         </div>
       </div>
