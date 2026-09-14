@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
+import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
+import {
+  filterGears,
+  getAvailableBrands,
+  parseCatalogFilters,
+} from "@/lib/catalog/filters";
+import { getPickleballCatalog } from "@/lib/data/gears";
+
+export const metadata: Metadata = {
+  title: "Pickleball Paddles — GearCompare",
+  description:
+    "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.",
+};
+
+interface PickleballCatalogPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function PickleballCatalogPage({
+  searchParams,
+}: PickleballCatalogPageProps) {
+  const params = await searchParams;
+  const filters = parseCatalogFilters(params);
+  const allGears = await getPickleballCatalog();
+  const filteredGears = filterGears(allGears, filters);
+  const availableBrands = getAvailableBrands(allGears);
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <div className="mb-8">
+        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+          Pickleball
+        </p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
+          Paddle Price Comparison
+        </h1>
+        <p className="mt-2 text-zinc-600">
+          ブランド・スペック・実質価格で絞り込み、最安値を見つけましょう。
+        </p>
+      </div>
+
+      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
+        <CatalogFiltersPanel
+          filters={filters}
+          availableBrands={availableBrands}
+        />
+
+        <section>
+          <p className="mb-4 text-sm text-zinc-500">
+            {filteredGears.length} / {allGears.length} paddles
+          </p>
+
+          {filteredGears.length > 0 ? (
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredGears.map((gear) => (
+                <CatalogGearCard key={gear.id} gear={gear} />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
+              <p className="font-medium text-zinc-900">
+                条件に一致するパドルがありません
+              </p>
+              <p className="mt-2 text-sm text-zinc-500">
+                フィルターを変更するか、クリアしてください。
+              </p>
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

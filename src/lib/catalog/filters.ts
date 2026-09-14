@@ -1,0 +1,154 @@
+import type { GearWithPrices, LowestOffer } from "@/types/gear";
+
+export const THICKNESS_OPTIONS = [14, 16] as const;
+export const SHAPE_OPTIONS = [
+  "hybrid",
+  "elongated",
+  "standard",
+  "widebody",
+] as const;
+export const PRICE_PRESETS = [
+  { label: "Any price", min: undefined, max: undefined },
+  { label: "Under $150", min: undefined, max: 150 },
+  { label: "$150 – $200", min: 150, max: 200 },
+  { label: "$200+", min: 200, max: undefined },
+] as const;
+
+export type ThicknessFilter = (typeof THICKNESS_OPTIONS)[number];
+export type ShapeFilter = (typeof SHAPE_OPTIONS)[number];
+
+export interface CatalogFilters {
+  brands: string[];
+  thickness: ThicknessFilter[];
+  shapes: ShapeFilter[];
+  minPrice?: number;
+  maxPrice?: number;
+}
+
+export function parseCatalogFilters(
+  searchParams: Record<string, string | string[] | undefined>,
+): CatalogFilters {
+  const brands = parseList(searchParams.brand);
+  const thickness = parseList(searchParams.thickness)
+    .map(Number)
+    .filter((v): v is ThicknessFilter =>
+      THICKNESS_OPTIONS.includes(v as ThicknessFilter),
+    );
+  const shapes = parseList(searchParams.shape).filter((v): v is ShapeFilter =>
+    SHAPE_OPTIONS.includes(v as ShapeFilter),
+  );
+
+  const minPrice = parseNumber(searchParams.min);
+  const maxPrice = parseNumber(searchParams.max);
+
+  return {
+    brands,
+    thickness,
+    shapes,
+    minPrice,
+    maxPrice,
+  };
+}
+
+function parseList(value: string | string[] | undefined): string[] {
+  if (!value) return [];
+  const raw = Array.isArray(value) ? value.join(",") : value;
+  return raw
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function parseNumber(value: string | string[] | undefined): number | undefined {
+  if (!value || Array.isArray(value)) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+export function getLowestOffer(
+  gear: GearWithPrices,
+): LowestOffer | null {
+  const inStock = gear.gear_prices.filter((price) => price.in_stock);
+  const pool = inStock.length > 0 ? inStock : gear.gear_prices;
+  if (pool.length === 0) return null;
+
+  const best = pool.reduce((a, b) =>
+    a.effective_price < b.effective_price ? a : b,
+  );
+
+  return {
+    priceId: best.id,
+    effectivePrice: best.effective_price,
+    rawPrice: best.raw_price,
+    retailerName: best.retailers.name,
+    couponCode: best.retailers.coupon_code,
+    currency: best.currency,
+  };
+}
+
+export function getEffectivePriceForFilter(gear: GearWithPrices): number | null {
+  return getLowestOffer(gear)?.effectivePrice ?? null;
+}
+
+export function filterGears(
+  gears: GearWithPrices[],
+  filters: CatalogFilters,
+): GearWithPrices[] {
+  return gears.filter((gear) => {
+    if (filters.brands.length > 0 && !filters.brands.includes(gear.brand)) {
+      return false;
+    }
+
+    const thickness = gear.specs?.thickness_mm;
+    if (
+      filters.thickness.length > 0 &&
+      (typeof thickness !== "number" ||
+        !filters.thickness.includes(thickness as ThicknessFilter))
+    ) {
+      return false;
+    }
+
+    const shape = String(gear.specs?.shape ?? "").toLowerCase();
+    if (filters.shapes.length > 0 && !filters.shapes.includes(shape as ShapeFilter)) {
+      return false;
+    }
+
+    const effectivePrice = getEffectivePriceForFilter(gear);
+    if (effectivePrice == null) return false;
+
+    if (filters.minPrice != null && effectivePrice < filters.minPrice) {
+      return false;
+    }
+    if (filters.maxPrice != null && effectivePrice > filters.maxPrice) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
+export function getAvailableBrands(gears: GearWithPrices[]): string[] {
+  return [...new Set(gears.map((gear) => gear.brand))].sort();
+}
+
+export function buildFilterSearchParams(filters: CatalogFilters): URLSearchParams {
+  const params = new URLSearchParams();
+  if (filters.brands.length > 0) params.set("brand", filters.brands.join(","));
+  if (filters.thickness.length > 0) {
+    params.set("thickness", filters.thickness.join(","));
+  }
+  if (filters.shapes.length > 0) params.set("shape", filters.shapes.join(","));
+  if (filters.minPrice != null) params.set("min", String(filters.minPrice));
+  if (filters.maxPrice != null) params.set("max", String(filters.maxPrice));
+  return params;
+}
+
+export function filtersAreActive(filters: CatalogFilters): boolean {
+  return (
+    filters.brands.length > 0 ||
+    filters.thickness.length > 0 ||
+    filters.shapes.length > 0 ||
+    filters.minPrice != null ||
+    filters.maxPrice != null
+  );
+}
