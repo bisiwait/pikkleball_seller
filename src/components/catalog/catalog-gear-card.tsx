@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getLowestOffer } from "@/lib/catalog/filters";
+import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
 
 interface CatalogGearCardProps {
   gear: GearWithPrices;
+  destination: DestinationCountry;
 }
 
-export function CatalogGearCard({ gear }: CatalogGearCardProps) {
-  const offer = getLowestOffer(gear);
+export function CatalogGearCard({ gear, destination }: CatalogGearCardProps) {
+  const offer = getLowestOffer(gear, destination);
 
   return (
     <Link
@@ -37,13 +39,35 @@ export function CatalogGearCard({ gear }: CatalogGearCardProps) {
 
       {offer ? (
         <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-100">
-          <p className="text-xs font-medium text-emerald-800">
-            最安値: {formatPrice(offer.effectivePrice, offer.currency)}
-          </p>
-          <p className="mt-0.5 text-xs text-emerald-700/80">
-            {offer.retailerName}
-            {offer.couponCode ? " · クーポン適用済" : ""}
-          </p>
+          {offer.usesLandedPrice &&
+          offer.landedMin != null &&
+          offer.landedMax != null ? (
+            <>
+              <p className="text-xs font-medium text-emerald-800">
+                概算総額:{" "}
+                {formatPriceRange(
+                  offer.landedMin,
+                  offer.landedMax,
+                  offer.currency,
+                )}
+              </p>
+              <p className="mt-0.5 text-xs text-emerald-700/80">
+                商品 {formatPrice(offer.effectivePrice, offer.currency)} ·{" "}
+                {offer.retailerName}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-xs font-medium text-emerald-800">
+                商品価格: {formatPrice(offer.effectivePrice, offer.currency)}
+              </p>
+              <p className="mt-0.5 text-xs text-emerald-700/80">
+                {offer.retailerName}
+                {offer.couponCode ? " · クーポン適用済" : ""}
+                {!offer.shipsToDestination ? " · 送料要確認" : ""}
+              </p>
+            </>
+          )}
         </div>
       ) : (
         <p className="mt-4 text-xs text-zinc-400">価格情報なし</p>

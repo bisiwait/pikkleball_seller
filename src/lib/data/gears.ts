@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { ShippingPolicy } from "@/lib/shipping/types";
 import type {
   GearPriceWithRetailer,
   GearWithPrices,
@@ -29,16 +30,34 @@ const GEAR_SELECT = `
       base_url,
       affiliate_param_template,
       coupon_code,
-      discount_rate
+      discount_rate,
+      shipping_policy
     )
   )
 `;
+
+function normalizeShippingPolicy(value: unknown): ShippingPolicy | null {
+  if (!value || typeof value !== "object") return null;
+
+  const policy = value as ShippingPolicy;
+  if (!Array.isArray(policy.ships_to) || policy.ships_to.length === 0) {
+    return null;
+  }
+
+  return policy;
+}
 
 function normalizeRetailer(
   retailer: Retailer | Retailer[] | null | undefined,
 ): Retailer | null {
   if (!retailer) return null;
-  return Array.isArray(retailer) ? (retailer[0] ?? null) : retailer;
+  const row = Array.isArray(retailer) ? (retailer[0] ?? null) : retailer;
+  if (!row) return null;
+
+  return {
+    ...row,
+    shipping_policy: normalizeShippingPolicy(row.shipping_policy),
+  };
 }
 
 function normalizeGear(row: Record<string, unknown>): GearWithPrices {

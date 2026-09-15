@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og";
 import { notFound } from "next/navigation";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { getGearBySlug } from "@/lib/data/gears";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, formatPriceRange } from "@/lib/format";
+import { DEFAULT_DESTINATION } from "@/lib/shipping/constants";
 import {
   getMaxDiscountPercent,
   getThicknessLabel,
@@ -25,12 +26,22 @@ export default async function OgImage({ params }: OgImageProps) {
     notFound();
   }
 
-  const bestOffer = getLowestOffer(gear);
+  const destination = DEFAULT_DESTINATION;
+  const bestOffer = getLowestOffer(gear, destination);
   const thickness = getThicknessLabel(gear);
   const discount = getMaxDiscountPercent(bestOffer);
-  const priceLabel = bestOffer
-    ? formatPrice(bestOffer.effectivePrice, bestOffer.currency)
-    : "—";
+  const priceLabel =
+    bestOffer?.usesLandedPrice &&
+    bestOffer.landedMin != null &&
+    bestOffer.landedMax != null
+      ? formatPriceRange(
+          bestOffer.landedMin,
+          bestOffer.landedMax,
+          bestOffer.currency,
+        )
+      : bestOffer
+        ? formatPrice(bestOffer.effectivePrice, bestOffer.currency)
+        : "—";
 
   return new ImageResponse(
     (
@@ -132,7 +143,7 @@ export default async function OgImage({ params }: OgImageProps) {
                 color: "#a7f3d0",
               }}
             >
-              最安値（実質価格）
+              概算最安（送料目安込）
             </div>
             <div style={{ fontSize: 80, fontWeight: 800, lineHeight: 1 }}>
               {priceLabel}

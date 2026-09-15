@@ -9,11 +9,16 @@
     "lint": "eslint",
     "sync:prices": "tsx scripts/sync-shopify-prices.ts",
     "sync:catalog": "tsx scripts/sync-brand-catalog.ts",
+    "sync:retailer": "tsx scripts/sync-retailer-prices.ts",
     "sync:images": "tsx scripts/sync-images.ts",
     "db:seed": "tsx scripts/seed-database.ts",
     "db:seed-catalog": "tsx scripts/seed-catalog.ts",
+    "seed:retailers": "tsx scripts/seed-retailers.ts",
+    "scrape:retailers": "tsx scripts/scrape-and-match-retailers.ts",
     "check:security": "tsx scripts/check-env-security.ts",
-    "verify:production": "tsx scripts/verify-production.ts"
+    "verify:production": "tsx scripts/verify-production.ts",
+    "test:matching": "tsx scripts/test-matching.ts",
+    "test:comparison": "tsx scripts/test-price-comparison.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

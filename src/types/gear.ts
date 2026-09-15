@@ -14,6 +14,8 @@ export interface Gear {
   specs: Record<string, any>;
 }
 
+import type { ShippingPolicy } from "@/lib/shipping/types";
+
 export interface Retailer {
   id: string;
   name: string;
@@ -21,6 +23,7 @@ export interface Retailer {
   affiliate_param_template: string | null;
   coupon_code: string | null;
   discount_rate: number | null;
+  shipping_policy: ShippingPolicy | null;
 }
 
 export interface GearPrice {
@@ -50,4 +53,10 @@ export interface LowestOffer {
   retailerName: string;
   couponCode: string | null;
   currency: string;
+  shippingMin: number | null;
+  shippingMax: number | null;
+  landedMin: number | null;
+  landedMax: number | null;
+  shipsToDestination: boolean;
+  usesLandedPrice: boolean;
 }

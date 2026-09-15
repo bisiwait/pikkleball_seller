@@ -1,4 +1,10 @@
-import type { GearWithPrices, LowestOffer } from "@/types/gear";
+import type { DestinationCountry } from "@/lib/shipping";
+import { calculateLandedPrice } from "@/lib/shipping";
+import type {
+  GearPriceWithRetailer,
+  GearWithPrices,
+  LowestOffer,
+} from "@/types/gear";
 
 export const PICKLEBALL_BRAND_OPTIONS = [
   "Six Zero",
@@ -85,34 +91,75 @@ function parseNumber(value: string | string[] | undefined): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
+function buildLowestOffer(
+  price: GearPriceWithRetailer,
+  destination: DestinationCountry,
+): LowestOffer {
+  const landed = calculateLandedPrice(
+    price.effective_price,
+    price.retailers,
+    destination,
+    price.currency,
+  );
+
+  return {
+    priceId: price.id,
+    effectivePrice: price.effective_price,
+    rawPrice: price.raw_price,
+    retailerName: price.retailers.name,
+    couponCode: price.retailers.coupon_code,
+    currency: price.currency,
+    shippingMin: landed.shipping.min,
+    shippingMax: landed.shipping.max,
+    landedMin: landed.landedMin,
+    landedMax: landed.landedMax,
+    shipsToDestination: landed.shipping.available,
+    usesLandedPrice: landed.landedMin != null,
+  };
+}
+
+function compareOffers(a: LowestOffer, b: LowestOffer): number {
+  const aSort = a.usesLandedPrice ? a.landedMin! : a.effectivePrice;
+  const bSort = b.usesLandedPrice ? b.landedMin! : b.effectivePrice;
+
+  if (aSort !== bSort) return aSort - bSort;
+
+  if (a.shipsToDestination !== b.shipsToDestination) {
+    return a.shipsToDestination ? -1 : 1;
+  }
+
+  return a.effectivePrice - b.effectivePrice;
+}
+
 export function getLowestOffer(
   gear: GearWithPrices,
+  destination: DestinationCountry = "JP",
 ): LowestOffer | null {
   const inStock = gear.gear_prices.filter((price) => price.in_stock);
   const pool = inStock.length > 0 ? inStock : gear.gear_prices;
   if (pool.length === 0) return null;
 
-  const best = pool.reduce((a, b) =>
-    a.effective_price < b.effective_price ? a : b,
+  const offers = pool.map((price) => buildLowestOffer(price, destination));
+  return offers.reduce((best, current) =>
+    compareOffers(current, best) < 0 ? current : best,
   );
-
-  return {
-    priceId: best.id,
-    effectivePrice: best.effective_price,
-    rawPrice: best.raw_price,
-    retailerName: best.retailers.name,
-    couponCode: best.retailers.coupon_code,
-    currency: best.currency,
-  };
 }
 
-export function getEffectivePriceForFilter(gear: GearWithPrices): number | null {
-  return getLowestOffer(gear)?.effectivePrice ?? null;
+export function getEffectivePriceForFilter(
+  gear: GearWithPrices,
+  destination: DestinationCountry = "JP",
+): number | null {
+  const offer = getLowestOffer(gear, destination);
+  if (!offer) return null;
+  return offer.usesLandedPrice && offer.landedMin != null
+    ? offer.landedMin
+    : offer.effectivePrice;
 }
 
 export function filterGears(
   gears: GearWithPrices[],
   filters: CatalogFilters,
+  destination: DestinationCountry = "JP",
 ): GearWithPrices[] {
   return gears.filter((gear) => {
     if (
@@ -138,7 +185,7 @@ export function filterGears(
       return false;
     }
 
-    const effectivePrice = getEffectivePriceForFilter(gear);
+    const effectivePrice = getEffectivePriceForFilter(gear, destination);
     if (effectivePrice == null) return false;
 
     if (filters.minPrice != null && effectivePrice < filters.minPrice) {

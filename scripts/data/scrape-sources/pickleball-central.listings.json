@@ -1,0 +1,54 @@
+{
+  "scrapedAt": "2026-09-15T00:00:00Z",
+  "note": "Curated snapshot simulating Pickleball Central listing scrape (no public products.json API).",
+  "products": [
+    {
+      "title": "SixZero DBD 16mm Raw Carbon Paddle",
+      "brand": "SixZero",
+      "price": 179.99,
+      "url": "https://www.pickleballcentral.com/SixZeroDoubleBlackDiamond16mm/",
+      "inStock": true
+    },
+    {
+      "title": "Vatic Pro Prism Flash 16mm - Purple",
+      "brand": "Vatic Pro",
+      "price": 159.99,
+      "url": "https://www.pickleballcentral.com/VaticProPrismFlash16mm/",
+      "inStock": true
+    },
+    {
+      "title": "Six Zero Double Black Diamond Control 14mm USAPA Approved",
+      "price": 189.99,
+      "url": "https://www.pickleballcentral.com/SixZeroDBD14mm/",
+      "inStock": false
+    },
+    {
+      "title": "JOOLA Ben Johns Perseus Pro IV 16mm Pickleball Paddle 2024",
+      "brand": "JOOLA",
+      "price": 279.99,
+      "url": "https://www.pickleballcentral.com/JOOLAPerseusProIV16mm/",
+      "inStock": true
+    },
+    {
+      "title": "Honolulu Pickleball Sword & Shield J2NFK 16mm",
+      "brand": "Honolulu",
+      "price": 299.99,
+      "url": "https://www.pickleballcentral.com/HonoluluJ2NFK16mm/",
+      "inStock": true
+    },
+    {
+      "title": "SixZero Ruby 14mm Carbon Fiber Paddle",
+      "brand": "Six Zero",
+      "price": 179.99,
+      "url": "https://www.pickleballcentral.com/SixZeroRuby14mm/",
+      "inStock": true
+    },
+    {
+      "title": "Selkirk LUXX Control Air Invikta 2025",
+      "brand": "Selkirk",
+      "price": 249.99,
+      "url": "https://www.pickleballcentral.com/SelkirkLuxxControlAir/",
+      "inStock": true
+    }
+  ]
+}

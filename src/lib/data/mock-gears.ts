@@ -8,6 +8,7 @@ export const MOCK_RETAILERS: Retailer[] = [
     affiliate_param_template: null,
     coupon_code: null,
     discount_rate: null,
+    shipping_policy: null,
   },
   {
     id: "pickleballcentral",
@@ -16,6 +17,7 @@ export const MOCK_RETAILERS: Retailer[] = [
     affiliate_param_template: "?utm_campaign=gearcompare",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
+    shipping_policy: null,
   },
   {
     id: "fromuth",
@@ -24,6 +26,7 @@ export const MOCK_RETAILERS: Retailer[] = [
     affiliate_param_template: null,
     coupon_code: null,
     discount_rate: null,
+    shipping_policy: null,
   },
 ];
 

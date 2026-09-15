@@ -1,0 +1,27 @@
+{
+  "scrapedAt": "2026-09-15T00:00:00Z",
+  "note": "Curated snapshot simulating Pickleball Warehouse listing scrape.",
+  "products": [
+    {
+      "title": "Six Zero Double Black Diamond 16mm Pickleball Paddle",
+      "brand": "Six Zero",
+      "price": 184.99,
+      "url": "https://www.pickleballwarehouse.com/six-zero-dbd-16mm/",
+      "inStock": true
+    },
+    {
+      "title": "Vatic Pro Prism Flash 16mm Elongated",
+      "brand": "Vatic Pro",
+      "price": 164.99,
+      "url": "https://www.pickleballwarehouse.com/vatic-prism-flash-16mm/",
+      "inStock": true
+    },
+    {
+      "title": "JOOLA Perseus Pro IV 16mm Ben Johns Signature",
+      "brand": "JOOLA",
+      "price": 274.99,
+      "url": "https://www.pickleballwarehouse.com/joola-perseus-pro-iv-16mm/",
+      "inStock": true
+    }
+  ]
+}

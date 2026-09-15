@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
 import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
+import { DestinationSelector } from "@/components/shared/destination-selector";
 import {
   filterGears,
   getAvailableBrands,
@@ -8,6 +9,7 @@ import {
   parseCatalogFilters,
 } from "@/lib/catalog/filters";
 import { getPickleballCatalog } from "@/lib/data/gears";
+import { getDestinationCountry } from "@/lib/shipping/server";
 
 export const metadata: Metadata = {
   title: "Pickleball Paddles — GearCompare",
@@ -23,24 +25,33 @@ export default async function PickleballCatalogPage({
   searchParams,
 }: PickleballCatalogPageProps) {
   const params = await searchParams;
+  const destination = await getDestinationCountry();
   const filters = parseCatalogFilters(params);
   const allGears = await getPickleballCatalog();
-  const filteredGears = filterGears(allGears, filters);
+  const filteredGears = filterGears(allGears, filters, destination);
   const availableBrands = getAvailableBrands(allGears);
   const brandsWithInventory = getBrandsWithInventory(allGears);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-8">
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-          Pickleball
-        </p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-          Paddle Price Comparison
-        </h1>
-        <p className="mt-2 text-zinc-600">
-          ブランド・スペック・実質価格で絞り込み、最安値を見つけましょう。
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+              Pickleball
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
+              Paddle Price Comparison
+            </h1>
+            <p className="mt-2 text-zinc-600">
+              配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。
+            </p>
+          </div>
+          <DestinationSelector
+            value={destination}
+            className="sm:hidden"
+          />
+        </div>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -58,7 +69,11 @@ export default async function PickleballCatalogPage({
           {filteredGears.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filteredGears.map((gear) => (
-                <CatalogGearCard key={gear.id} gear={gear} />
+                <CatalogGearCard
+                  key={gear.id}
+                  gear={gear}
+                  destination={destination}
+                />
               ))}
             </div>
           ) : (

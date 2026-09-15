@@ -1,0 +1,155 @@
+#!/usr/bin/env node
+/**
+ * Verify external product matching against gear master records.
+ *
+ * Usage:
+ *   npm run test:matching
+ *   npm run test:matching -- --db
+ */
+
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { config as loadEnv } from "dotenv";
+import {
+  matchExternalProduct,
+  type ExternalProductInput,
+  type MasterGearRecord,
+} from "../src/lib/matching/matcher";
+import { createAdminClient } from "./lib/supabase-admin";
+
+loadEnv({ path: resolve(process.cwd(), ".env.local") });
+loadEnv({ path: resolve(process.cwd(), ".env") });
+
+const MOCK_DATA_FILE = "scripts/data/retailer-products.mock.json";
+
+const SAMPLE_GEARS: MasterGearRecord[] = [
+  {
+    id: "sample-six-zero-dbd-16",
+    brand: "Six Zero",
+    model: "Double Black Diamond Control 16mm",
+    slug: "six-zero-double-black-diamond-control-16mm",
+    specs: { thickness_mm: 16, shape: "hybrid" },
+  },
+  {
+    id: "sample-six-zero-dbd-14",
+    brand: "Six Zero",
+    model: "Double Black Diamond Control 14mm",
+    slug: "six-zero-double-black-diamond-control-14mm",
+    specs: { thickness_mm: 14, shape: "hybrid" },
+  },
+  {
+    id: "sample-vatic-prism",
+    brand: "Vatic Pro",
+    model: "PRISM (14mm & 16mm) (Includes Paddle Cover) 16mm",
+    slug: "vatic-pro-prism-14mm-16mm-includes-paddle-cover-16mm",
+    specs: { thickness_mm: 16, shape: "hybrid" },
+  },
+  {
+    id: "sample-honolulu-j2nfk",
+    brand: "Honolulu",
+    model: "SWORD & SHIELD J2NFK 16mm",
+    slug: "honolulu-sword-shield-j2nfk-16mm",
+    specs: { thickness_mm: 16, shape: "hybrid" },
+  },
+  {
+    id: "sample-six-zero-ruby-14",
+    brand: "Six Zero",
+    model: "Ruby 14mm",
+    slug: "six-zero-ruby-14mm",
+    specs: { thickness_mm: 14, shape: "hybrid" },
+  },
+];
+
+function useDatabase(): boolean {
+  return process.argv.includes("--db");
+}
+
+function loadMockProducts(): ExternalProductInput[] {
+  const raw = readFileSync(resolve(process.cwd(), MOCK_DATA_FILE), "utf8");
+  const parsed = JSON.parse(raw) as { products: ExternalProductInput[] };
+  return parsed.products;
+}
+
+async function loadGearsFromDb(): Promise<MasterGearRecord[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from("gears")
+    .select("id, brand, model, slug, specs")
+    .eq("sport_id", "pickleball");
+
+  if (error) {
+    throw new Error(`Failed to load gears: ${error.message}`);
+  }
+
+  return (data ?? []) as MasterGearRecord[];
+}
+
+function pad(text: string, width: number): string {
+  return text.length >= width ? `${text.slice(0, width - 1)}…` : text.padEnd(width);
+}
+
+async function main() {
+  const products = loadMockProducts();
+  const gears = useDatabase() ? await loadGearsFromDb() : SAMPLE_GEARS;
+  const source = useDatabase() ? "Supabase gears" : "built-in sample gears";
+
+  console.log("Gear matching test");
+  console.log("================");
+  console.log(`Source: ${source} (${gears.length} records)\n`);
+
+  console.log(
+    `${pad("External title", 42)} ${pad("Match", 36)} Score Tier       Thick OK`,
+  );
+  console.log("-".repeat(110));
+
+  let auto = 0;
+  let candidate = 0;
+  let unmatched = 0;
+
+  for (const product of products) {
+    const result = matchExternalProduct(product, gears);
+    if (result.tier === "auto") auto += 1;
+    else if (result.tier === "candidate") candidate += 1;
+    else unmatched += 1;
+
+    const matchLabel = result.gear
+      ? `${result.gear.brand} / ${result.gear.model}`
+      : "(none)";
+
+    console.log(
+      `${pad(product.title, 42)} ${pad(matchLabel, 36)} ${String(result.score).padStart(5)} ${result.tier.padEnd(12)} ${result.thicknessMatched ? "yes" : "NO"}`,
+    );
+  }
+
+  console.log("\nSummary");
+  console.log(`  Auto:       ${auto}`);
+  console.log(`  Candidate:  ${candidate}`);
+  console.log(`  Unmatched:  ${unmatched}`);
+
+  const thicknessTrap = matchExternalProduct(
+    {
+      title: "SixZero DBD 14mm Raw Carbon Paddle",
+      brand: "SixZero",
+      price: 189.99,
+      url: "https://example.com/trap",
+    },
+    gears.filter((g) => g.slug.includes("double-black-diamond-control-16")),
+  );
+
+  console.log("\nThickness guard (14mm listing vs 16mm master):");
+  console.log(
+    `  score=${thicknessTrap.score}, tier=${thicknessTrap.tier}, thicknessMatched=${thicknessTrap.thicknessMatched}`,
+  );
+
+  if (thicknessTrap.tier !== "unmatched" || thicknessTrap.score > 0) {
+    console.error("Expected 14mm vs 16mm to be rejected.");
+    process.exit(1);
+  }
+
+  console.log("\nAll checks passed.");
+}
+
+main().catch((error) => {
+  console.error("Fatal error:", error instanceof Error ? error.message : error);
+  process.exit(1);
+});

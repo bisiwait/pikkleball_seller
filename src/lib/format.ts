@@ -5,6 +5,25 @@ export function formatPrice(amount: number, currency = "USD") {
   }).format(amount);
 }
 
+export function formatPriceRange(
+  min: number,
+  max: number,
+  currency = "USD",
+): string {
+  if (min === max) return formatPrice(min, currency);
+  return `${formatPrice(min, currency)} – ${formatPrice(max, currency)}`;
+}
+
+export function formatShippingEstimate(
+  min: number | null,
+  max: number | null,
+  currency = "USD",
+): string {
+  if (min == null || max == null) return "要確認";
+  if (min === 0 && max === 0) return "送料無料";
+  return formatPriceRange(min, max, currency);
+}
+
 export function formatShape(shape: string) {
   return shape
     .split(/[\s_-]+/)
