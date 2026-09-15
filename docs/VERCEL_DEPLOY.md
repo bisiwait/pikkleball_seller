@@ -22,7 +22,7 @@ npm run check:security -- --require-build
 | 送客 API | `/api/redirect/[priceId]` がビルド出力に含まれる |
 | 秘密鍵 | `npm run check:security -- --require-build` が ✓ で通る |
 | Supabase | マイグレーション・シードが本番 DB に適用済み |
-| GitHub Actions | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` が Repository Secrets に設定済み（価格同期用） |
+| GitHub Actions | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` が Repository Secrets に設定済み（価格・カタログ同期用） |
 
 ---
 
@@ -151,6 +151,26 @@ npm run verify:production -- --url https://your-app.vercel.app --slug six-zero-d
 
 ---
 
+## 7. カタログ・価格の自動同期（GitHub Actions）
+
+Repository Secrets（Settings → Secrets and variables → Actions）:
+
+| Secret | 値 |
+|--------|-----|
+| `SUPABASE_URL` | Supabase プロジェクト URL（`https://xxxx.supabase.co`） |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secret key（`sb_secret_...`）または Legacy `service_role` JWT |
+
+### ワークフロー
+
+| ワークフロー | スケジュール | コマンド | 内容 |
+|--------------|--------------|----------|------|
+| [sync-prices.yml](../.github/workflows/sync-prices.yml) | 毎日 00:00 UTC（09:00 JST） | `npm run sync:prices` | 既存 gear の価格・在庫を更新 |
+| [sync-catalog.yml](../.github/workflows/sync-catalog.yml) | 毎日 03:00 UTC（12:00 JST） | `npm run sync:catalog` | 全ブランドのパドルマスター・公式価格を upsert |
+
+手動実行: GitHub → **Actions** → 対象ワークフロー → **Run workflow**。
+
+---
+
 ## 関連ファイル
 
 | ファイル | 用途 |
@@ -159,4 +179,5 @@ npm run verify:production -- --url https://your-app.vercel.app --slug six-zero-d
 | [`vercel.json`](../vercel.json) | ビルド設定 |
 | [`scripts/verify-production.ts`](../scripts/verify-production.ts) | デプロイ後ヘルスチェック |
 | [`scripts/check-env-security.ts`](../scripts/check-env-security.ts) | 秘密鍵バンドル漏洩チェック |
-| [`.github/workflows/sync-prices.yml`](../.github/workflows/sync-prices.yml) | 日次価格同期（GitHub Secrets 別途必要） |
+| [`.github/workflows/sync-prices.yml`](../.github/workflows/sync-prices.yml) | 日次価格同期 |
+| [`.github/workflows/sync-catalog.yml`](../.github/workflows/sync-catalog.yml) | 日次カタログ同期（`sync:catalog`） |

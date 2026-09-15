@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import {
   buildFilterSearchParams,
+  brandHasInventory,
   filtersAreActive,
   PRICE_PRESETS,
   SHAPE_OPTIONS,
@@ -15,6 +16,7 @@ import { formatShape } from "@/lib/format";
 interface CatalogFiltersProps {
   filters: CatalogFilters;
   availableBrands: string[];
+  brandsWithInventory: Set<string>;
 }
 
 function toggleValue<T extends string | number>(
@@ -29,6 +31,7 @@ function toggleValue<T extends string | number>(
 export function CatalogFiltersPanel({
   filters,
   availableBrands,
+  brandsWithInventory,
 }: CatalogFiltersProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -73,22 +76,35 @@ export function CatalogFiltersPanel({
 
       <FilterSection title="ブランド">
         <div className="space-y-2">
-          {availableBrands.map((brand) => (
-            <label key={brand} className="flex items-center gap-2 text-sm">
+          {availableBrands.map((brand) => {
+            const hasInventory = brandHasInventory(brand, brandsWithInventory);
+            const isChecked = filters.brands.some(
+              (selected) => selected.toLowerCase() === brand.toLowerCase(),
+            );
+
+            return (
+            <label
+              key={brand}
+              className={`flex items-center gap-2 text-sm ${
+                hasInventory ? "text-zinc-900" : "text-zinc-400"
+              }`}
+            >
               <input
                 type="checkbox"
-                checked={filters.brands.includes(brand)}
+                checked={isChecked}
+                disabled={!hasInventory}
                 onChange={() =>
                   apply({
                     ...filters,
                     brands: toggleValue(filters.brands, brand),
                   })
                 }
-                className="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+                className="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
               />
               {brand}
             </label>
-          ))}
+            );
+          })}
         </div>
       </FilterSection>
 

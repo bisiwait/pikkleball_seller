@@ -4,6 +4,7 @@ import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
 import {
   filterGears,
   getAvailableBrands,
+  getBrandsWithInventory,
   parseCatalogFilters,
 } from "@/lib/catalog/filters";
 import { getPickleballCatalog } from "@/lib/data/gears";
@@ -26,6 +27,7 @@ export default async function PickleballCatalogPage({
   const allGears = await getPickleballCatalog();
   const filteredGears = filterGears(allGears, filters);
   const availableBrands = getAvailableBrands(allGears);
+  const brandsWithInventory = getBrandsWithInventory(allGears);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -45,6 +47,7 @@ export default async function PickleballCatalogPage({
         <CatalogFiltersPanel
           filters={filters}
           availableBrands={availableBrands}
+          brandsWithInventory={brandsWithInventory}
         />
 
         <section>

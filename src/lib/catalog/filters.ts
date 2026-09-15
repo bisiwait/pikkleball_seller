@@ -1,5 +1,25 @@
 import type { GearWithPrices, LowestOffer } from "@/types/gear";
 
+export const PICKLEBALL_BRAND_OPTIONS = [
+  "Six Zero",
+  "Vatic Pro",
+  "Honolulu",
+  "Bread & Butter",
+  "11SIX24",
+  "Friday",
+  "JOOLA",
+  "Selkirk",
+  "CRBN",
+  "Paddletek",
+  "Gearbox",
+  "Franklin",
+  "Diadem",
+  "Head",
+  "Wilson",
+] as const;
+
+export type PickleballBrand = (typeof PICKLEBALL_BRAND_OPTIONS)[number];
+
 export const THICKNESS_OPTIONS = [14, 16] as const;
 export const SHAPE_OPTIONS = [
   "hybrid",
@@ -95,7 +115,12 @@ export function filterGears(
   filters: CatalogFilters,
 ): GearWithPrices[] {
   return gears.filter((gear) => {
-    if (filters.brands.length > 0 && !filters.brands.includes(gear.brand)) {
+    if (
+      filters.brands.length > 0 &&
+      !filters.brands.some(
+        (brand) => brand.toLowerCase() === gear.brand.toLowerCase(),
+      )
+    ) {
       return false;
     }
 
@@ -127,8 +152,23 @@ export function filterGears(
   });
 }
 
-export function getAvailableBrands(gears: GearWithPrices[]): string[] {
-  return [...new Set(gears.map((gear) => gear.brand))].sort();
+export function getBrandFilterOptions(): string[] {
+  return [...PICKLEBALL_BRAND_OPTIONS];
+}
+
+export function getAvailableBrands(_gears: GearWithPrices[]): string[] {
+  return getBrandFilterOptions();
+}
+
+export function getBrandsWithInventory(gears: GearWithPrices[]): Set<string> {
+  return new Set(gears.map((gear) => gear.brand.toLowerCase()));
+}
+
+export function brandHasInventory(
+  brand: string,
+  brandsWithInventory: Set<string>,
+): boolean {
+  return brandsWithInventory.has(brand.toLowerCase());
 }
 
 export function buildFilterSearchParams(filters: CatalogFilters): URLSearchParams {
