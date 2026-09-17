@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
 import type { ShippingPolicy } from "@/lib/shipping/types";
 import type {
   GearPriceWithRetailer,
@@ -96,7 +97,9 @@ export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
     return [];
   }
 
-  return (data ?? []).map((row) => normalizeGear(row as Record<string, unknown>));
+  return (data ?? [])
+    .map((row) => normalizeGear(row as Record<string, unknown>))
+    .filter((gear) => isPickleballPaddleGear(gear));
 }
 
 export async function getGearBySlug(slug: string): Promise<GearWithPrices | null> {
@@ -116,7 +119,10 @@ export async function getGearBySlug(slug: string): Promise<GearWithPrices | null
 
   if (!data) return null;
 
-  return normalizeGear(data as Record<string, unknown>);
+  const gear = normalizeGear(data as Record<string, unknown>);
+  if (!isPickleballPaddleGear(gear)) return null;
+
+  return gear;
 }
 
 export async function getGearPriceById(priceId: string) {

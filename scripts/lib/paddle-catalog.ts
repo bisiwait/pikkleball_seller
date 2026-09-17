@@ -67,7 +67,7 @@ const EXCLUDE_TITLE_PATTERNS: RegExp[] = [
   /\bpickleball\s*balls?\b/i,
   /\bball\s*(pack|tube|set|bucket)\b/i,
   /\bgift\s*card\b/i,
-  /\b(t[- ]?shirt|tee|hoodie|shorts|jacket|sock|apparel|clothing|turtleneck|quarter-zip|long sleeve)\b/i,
+  /\b(t[- ]?shirt|sport\s+shirt|shirt\b|tee\b|hoodie|shorts|jacket|sock|apparel|clothing|turtleneck|quarter-zip|long sleeve)\b/i,
   /\b(backpack|duffel|tote\s*bag|gear\s*bag|paddle\s*bag|pro\s*tour\s*bag)\b/i,
   /\b(grip\s*tape|overgrip|edge\s*guard\s*tape|weight\s*tape)\b/i,
   /\b(paddle\s*(cover|sleeve|cleaner|buffer|reset|weight|case))\b/i,
@@ -255,6 +255,10 @@ export function isPaddleProduct(product: ShopifyProduct): boolean {
 
   const primary = paddleCandidateText(product);
   const type = product.product_type.toLowerCase();
+
+  if (/\btable\s*tennis\b/i.test(primary) || /\bping\s*pong\b/i.test(primary)) {
+    return false;
+  }
 
   if (type.includes("paddle")) {
     return true;
