@@ -1,9 +1,6 @@
 name: Scrape External Retailers
 
 on:
-  push:
-    branches:
-      - master
   schedule:
     # Every day at 06:00 UTC (15:00 JST) — after catalog sync
     - cron: "0 6 * * *"

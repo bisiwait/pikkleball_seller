@@ -1,9 +1,6 @@
 name: Sync Paddle Prices
 
 on:
-  push:
-    branches:
-      - master
   schedule:
     # Every day at 00:00 UTC (09:00 JST)
     - cron: "0 0 * * *"

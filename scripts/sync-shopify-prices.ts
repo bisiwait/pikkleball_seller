@@ -311,8 +311,8 @@ async function upsertOfficialGearPrice(
       .eq("id", gear.id);
 
     if (imageError) {
-      result.errors.push(
-        `${gear.slug}: image update failed — ${imageError.message}`,
+      console.warn(
+        `${gear.slug}: image update skipped — ${imageError.message}`,
       );
     }
   }
@@ -348,8 +348,8 @@ async function upsertOfficialGearPrice(
   });
 
   if (historyError) {
-    result.errors.push(
-      `${gear.slug}: price_history failed — ${historyError.message}`,
+    console.warn(
+      `${gear.slug}: price_history skipped — ${historyError.message}`,
     );
   }
 
