@@ -87,7 +87,24 @@ function shopifyProductToListings(
 export class ShopifyProductsJsonScraper implements RetailerScraper {
   async scrape(seed: RetailerSeed): Promise<ScrapeResult> {
     const storeUrl = seed.shopifyBaseUrl ?? seed.base_url;
-    const products = await fetchShopifyProducts(storeUrl);
+
+    let products: ShopifyProduct[];
+    try {
+      products = await fetchShopifyProducts(storeUrl);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      // Some stores (e.g. JustPaddles) block datacenter IPs from products.json.
+      if (/\((401|403|429)\)/.test(message)) {
+        return {
+          products: [],
+          source: `shopify:${storeUrl}/products.json`,
+          skipped: true,
+          skipReason: message,
+        };
+      }
+      throw error;
+    }
+
     const listings: ExternalProductInput[] = [];
 
     for (const product of products) {
