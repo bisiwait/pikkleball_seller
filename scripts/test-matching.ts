@@ -58,6 +58,20 @@ const SAMPLE_GEARS: MasterGearRecord[] = [
     slug: "six-zero-ruby-14mm",
     specs: { thickness_mm: 14, shape: "hybrid" },
   },
+  {
+    id: "sample-six-zero-coral-pro",
+    brand: "Six Zero",
+    model: "Coral Pro Hybrid 16mm",
+    slug: "six-zero-coral-pro-hybrid-16mm",
+    specs: { thickness_mm: 16, shape: "hybrid" },
+  },
+  {
+    id: "sample-six-zero-coral",
+    brand: "Six Zero",
+    model: "Coral Hybrid 16mm",
+    slug: "six-zero-coral-hybrid-16mm",
+    specs: { thickness_mm: 16, shape: "hybrid" },
+  },
 ];
 
 function useDatabase(): boolean {
@@ -143,6 +157,47 @@ async function main() {
 
   if (thicknessTrap.tier !== "unmatched" || thicknessTrap.score > 0) {
     console.error("Expected 14mm vs 16mm to be rejected.");
+    process.exit(1);
+  }
+
+  const coralProMatch = matchExternalProduct(
+    {
+      title: "Six Zero Coral Pro Hybrid Pickleball Paddle",
+      brand: "Six Zero",
+      price: 220,
+      url: "https://example.com/coral-pro",
+    },
+    SAMPLE_GEARS.filter((g) => g.slug.includes("coral")),
+  );
+
+  console.log("\nVariant guard (Coral Pro listing vs Coral Hybrid master):");
+  console.log(
+    `  score=${coralProMatch.score}, tier=${coralProMatch.tier}, match=${coralProMatch.gear?.slug ?? "none"}`,
+  );
+
+  if (
+    coralProMatch.gear?.slug !== "six-zero-coral-pro-hybrid-16mm" ||
+    coralProMatch.tier !== "auto"
+  ) {
+    console.error("Expected Coral Pro listing to match Coral Pro Hybrid gear.");
+    process.exit(1);
+  }
+
+  const coralProVsHybrid = matchExternalProduct(
+    {
+      title: "Six Zero Coral Pro Hybrid Pickleball Paddle",
+      brand: "Six Zero",
+      price: 220,
+      url: "https://example.com/coral-pro-trap",
+    },
+    SAMPLE_GEARS.filter((g) => g.slug === "six-zero-coral-hybrid-16mm"),
+  );
+
+  console.log("\nVariant guard (Coral Pro listing vs only Coral Hybrid in catalog):");
+  console.log(`  score=${coralProVsHybrid.score}, tier=${coralProVsHybrid.tier}`);
+
+  if (coralProVsHybrid.tier !== "unmatched" || coralProVsHybrid.score > 0) {
+    console.error("Expected Coral Pro listing to reject Coral Hybrid-only catalog.");
     process.exit(1);
   }
 

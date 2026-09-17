@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { appendAffiliateParams } from "@/lib/format";
+import { buildAffiliateProductUrl } from "@/lib/affiliate";
 
 interface RedirectRouteProps {
   params: Promise<{ priceId: string }>;
@@ -17,6 +17,7 @@ export async function GET(_request: Request, { params }: RedirectRouteProps) {
       id,
       product_url,
       retailers (
+        name,
         affiliate_param_template,
         coupon_code
       )
@@ -40,14 +41,23 @@ export async function GET(_request: Request, { params }: RedirectRouteProps) {
     });
 
   const retailerRaw = price.retailers as
-    | { affiliate_param_template: string | null; coupon_code: string | null }
-    | { affiliate_param_template: string | null; coupon_code: string | null }[]
+    | {
+        name: string;
+        affiliate_param_template: string | null;
+        coupon_code: string | null;
+      }
+    | {
+        name: string;
+        affiliate_param_template: string | null;
+        coupon_code: string | null;
+      }[]
     | null;
 
   const retailer = Array.isArray(retailerRaw) ? retailerRaw[0] : retailerRaw;
 
-  const destination = appendAffiliateParams(
+  const destination = buildAffiliateProductUrl(
     price.product_url,
+    retailer?.name ?? "",
     retailer?.affiliate_param_template ?? null,
   );
 

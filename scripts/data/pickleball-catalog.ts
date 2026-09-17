@@ -14,7 +14,7 @@ export const RETAILERS = [
     id: RETAILER_IDS.sixZero,
     name: "Six Zero",
     base_url: "https://sixzero.com",
-    affiliate_param_template: "?ref=gearcompare",
+    affiliate_param_template: "?ref=AFF_ID",
     coupon_code: null,
     discount_rate: null,
   },

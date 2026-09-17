@@ -50,7 +50,6 @@ const NOISE_PATTERNS: RegExp[] = [
   /\bofficial\b/gi,
   /\bedition\b/gi,
   /\blimited\b/gi,
-  /\bpro\b/gi,
   /\bseries\b/gi,
   /\bwith\s+cover\b/gi,
   /\bincludes\s+paddle\s+cover\b/gi,
@@ -98,6 +97,43 @@ const MODEL_ALIASES: Record<string, string> = {
   j2nfk: "j2nfk",
   j6cr: "j6cr",
 };
+
+const VARIANT_TOKENS = [
+  "pro",
+  "control",
+  "power",
+  "elongated",
+  "widebody",
+  "lightweight",
+] as const;
+
+function extractVariantTokens(text: string): Set<string> {
+  const lower = stripDiacritics(text).toLowerCase();
+  const found = new Set<string>();
+  for (const token of VARIANT_TOKENS) {
+    if (new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower)) {
+      found.add(token);
+    }
+  }
+  return found;
+}
+
+/** Reject matches when one side says "Pro" (etc.) and the other does not. */
+export function variantTokensCompatible(
+  externalTitle: string,
+  gearModel: string,
+): boolean {
+  const externalTokens = extractVariantTokens(externalTitle);
+  const gearTokens = extractVariantTokens(gearModel);
+
+  for (const token of VARIANT_TOKENS) {
+    if (externalTokens.has(token) !== gearTokens.has(token)) {
+      return false;
+    }
+  }
+
+  return true;
+}
 
 function collapseWhitespace(text: string): string {
   return text.replace(/\s+/g, " ").trim();
@@ -274,9 +310,10 @@ export function matchGearCandidate(
   const normalizedModelOnly = normalizeComparisonText(gear.model);
 
   const brandMatched = brandsMatch(extractedBrand, gear.brand);
+  const variantMatched = variantTokensCompatible(external.title, gear.model);
 
   let score = 0;
-  if (thicknessMatched) {
+  if (thicknessMatched && variantMatched) {
     const againstFull = stringSimilarity(normalizedExternalTitle, normalizedModel);
     const againstModel = stringSimilarity(
       normalizedExternalTitle,

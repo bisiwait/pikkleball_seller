@@ -18,6 +18,7 @@
     "check:security": "tsx scripts/check-env-security.ts",
     "verify:production": "tsx scripts/verify-production.ts",
     "test:matching": "tsx scripts/test-matching.ts",
+    "test:affiliate": "tsx scripts/test-affiliate-links.ts",
     "test:comparison": "tsx scripts/test-price-comparison.ts"
   },
   "dependencies": {

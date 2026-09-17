@@ -64,7 +64,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
     base_url: "https://www.sixzeropickleball.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
-    affiliate_param_template: "?ref=gearcompare",
+    affiliate_param_template: "?ref=AFF_ID",
     shipping_policy: D2C_INTERNATIONAL,
     scraper: "shopify",
   },

@@ -21,7 +21,7 @@ export const BRAND_CATALOG_STORES: BrandCatalogConfig[] = [
     shopifyBaseUrl: "https://www.sixzeropickleball.com",
     couponCode: null,
     discountRate: 0,
-    affiliateParamTemplate: "?ref=gearcompare",
+    affiliateParamTemplate: "?ref=AFF_ID",
   },
   {
     brandName: "Vatic Pro",

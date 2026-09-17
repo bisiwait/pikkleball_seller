@@ -176,9 +176,33 @@ export async function processRetailerListings(
       );
 
       if (existing) {
-        stats.mappedExisting += 1;
+        const freshMatch = matchExternalProduct(external, gears);
+        let gearId = existing.gear_id;
+
+        if (
+          freshMatch.gear &&
+          freshMatch.gear.id !== existing.gear_id &&
+          freshMatch.tier === "auto" &&
+          freshMatch.score >= existing.match_score
+        ) {
+          await upsertMapping(supabase, {
+            retailerId: retailer.id,
+            external,
+            gearId: freshMatch.gear.id,
+            score: freshMatch.score,
+            isVerified: true,
+          });
+          gearId = freshMatch.gear.id;
+          stats.autoMatched += 1;
+          console.log(
+            `  ↺ remapped ${truncate(external.title, 48)} → ${freshMatch.gear.model} (${freshMatch.score})`,
+          );
+        } else {
+          stats.mappedExisting += 1;
+        }
+
         await upsertGearPrice(supabase, {
-          gearId: existing.gear_id,
+          gearId,
           retailerId: retailer.id,
           external,
           effectivePrice,
