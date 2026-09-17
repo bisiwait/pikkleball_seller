@@ -13,11 +13,15 @@
 import { config as loadEnv } from "dotenv";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { parseShopifyPriceInDollars } from "./lib/paddle-catalog";
 import {
+  GEAR_IMAGE_MAP,
   GEAR_PRODUCT_MAP,
   SHOPIFY_STORES,
   type ShopifyStoreConfig,
 } from "./shopify-stores.config";
+
+const MIN_PADDLE_PRICE = 50;
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
 loadEnv({ path: resolve(process.cwd(), ".env") });
@@ -132,13 +136,6 @@ async function fetchShopifyProducts(
 // Gear mapping
 // ---------------------------------------------------------------------------
 
-function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
-
 function extractThicknessMm(gear: DbGear): number | null {
   const fromSpecs = gear.specs?.thickness_mm;
   if (typeof fromSpecs === "number") return fromSpecs;
@@ -147,7 +144,27 @@ function extractThicknessMm(gear: DbGear): number | null {
   return match ? Number(match[1]) : null;
 }
 
-function resolveGearSlug(
+function getShopifyHandleFromGear(gear: DbGear): string | null {
+  const handle = gear.specs?.shopify_handle;
+  return typeof handle === "string" && handle.length > 0 ? handle : null;
+}
+
+function resolveHandleForGear(gear: DbGear, retailerName: string): string | null {
+  const fromSpecs = getShopifyHandleFromGear(gear);
+  if (fromSpecs) return fromSpecs;
+
+  const mapping = GEAR_IMAGE_MAP[gear.slug];
+  if (mapping && "handle" in mapping && mapping.retailerName === retailerName) {
+    return mapping.handle;
+  }
+
+  const explicitHandle = Object.entries(GEAR_PRODUCT_MAP[retailerName] ?? {}).find(
+    ([, slug]) => slug === gear.slug,
+  )?.[0];
+  return explicitHandle ?? null;
+}
+
+function resolveGearSlugFromExplicitMap(
   product: ShopifyProduct,
   gears: DbGear[],
   retailerName: string,
@@ -157,29 +174,22 @@ function resolveGearSlug(
     return gears.find((gear) => gear.slug === explicitSlug);
   }
 
-  const brandGears = gears.filter(
-    (gear) => gear.brand.toLowerCase() === retailerName.toLowerCase(),
-  );
-
-  const bySlugSuffix = brandGears.find(
-    (gear) =>
-      gear.slug === normalize(`${retailerName}-${product.handle}`) ||
-      gear.slug.endsWith(`-${product.handle}`) ||
-      gear.slug.includes(product.handle),
-  );
-  if (bySlugSuffix) return bySlugSuffix;
-
-  const normalizedTitle = normalize(product.title);
-  const byModel = brandGears.find((gear) => {
-    const normalizedModel = normalize(gear.model);
-    return (
-      normalizedTitle.includes(normalizedModel) ||
-      normalize(product.title).includes(normalize(gear.model.split(" ")[0]))
-    );
-  });
-  if (byModel) return byModel;
+  for (const [slug, mapping] of Object.entries(GEAR_IMAGE_MAP)) {
+    if (!("handle" in mapping)) continue;
+    if (mapping.retailerName !== retailerName) continue;
+    if (mapping.handle !== product.handle) continue;
+    return gears.find((gear) => gear.slug === slug);
+  }
 
   return undefined;
+}
+
+function isPlausibleOfficialPaddlePrice(
+  product: ShopifyProduct,
+  rawPrice: number,
+): boolean {
+  if (rawPrice >= MIN_PADDLE_PRICE) return true;
+  return /\bpickleball\s+paddle\b/i.test(product.title) || /\bpaddle\b/i.test(product.title);
 }
 
 function extractModelKeywords(model: string): string[] {
@@ -217,12 +227,22 @@ function filterVariantsForGear(
   return candidates;
 }
 
-function selectRepresentativeVariant(
-  variants: ShopifyVariant[],
+function selectVariantForGear(
+  product: ShopifyProduct,
   gear: DbGear,
 ): ShopifyVariant | null {
-  const candidates = filterVariantsForGear(variants, gear).filter(
-    (variant) => parseFloat(variant.price) > 0,
+  const variantId = gear.specs?.shopify_variant_id;
+  if (typeof variantId === "number") {
+    const exact = product.variants.find(
+      (variant) =>
+        variant.id === variantId &&
+        parseShopifyPriceInDollars(variant.price) > 0,
+    );
+    if (exact) return exact;
+  }
+
+  const candidates = filterVariantsForGear(product.variants, gear).filter(
+    (variant) => parseShopifyPriceInDollars(variant.price) > 0,
   );
 
   if (candidates.length === 0) return null;
@@ -231,7 +251,10 @@ function selectRepresentativeVariant(
   const pool = inStock.length > 0 ? inStock : candidates;
 
   return pool.reduce((best, variant) =>
-    parseFloat(variant.price) < parseFloat(best.price) ? variant : best,
+    parseShopifyPriceInDollars(variant.price) <
+    parseShopifyPriceInDollars(best.price)
+      ? variant
+      : best,
   );
 }
 
@@ -257,6 +280,85 @@ function buildProductUrl(storeUrl: string, handle: string): string {
 // Sync logic
 // ---------------------------------------------------------------------------
 
+async function upsertOfficialGearPrice(
+  supabase: ReturnType<typeof createAdminClient>,
+  retailer: DbRetailer,
+  gear: DbGear,
+  product: ShopifyProduct,
+  variant: ShopifyVariant,
+  storeUrl: string,
+  result: SyncResult,
+): Promise<void> {
+  const rawPrice = parseShopifyPriceInDollars(variant.price);
+  if (!isPlausibleOfficialPaddlePrice(product, rawPrice)) {
+    result.skipped += 1;
+    return;
+  }
+
+  const effectivePrice = calculateEffectivePrice(
+    rawPrice,
+    retailer.discount_rate,
+  );
+  const inStock = isInStock(product.variants, gear);
+  const productUrl = buildProductUrl(storeUrl, product.handle);
+  const now = new Date().toISOString();
+  const imageUrl = product.images[0]?.src ?? null;
+
+  if (imageUrl) {
+    const { error: imageError } = await supabase
+      .from("gears")
+      .update({ image_url: imageUrl })
+      .eq("id", gear.id);
+
+    if (imageError) {
+      result.errors.push(
+        `${gear.slug}: image update failed — ${imageError.message}`,
+      );
+    }
+  }
+
+  const { data: upserted, error: upsertError } = await supabase
+    .from("gear_prices")
+    .upsert(
+      {
+        gear_id: gear.id,
+        retailer_id: retailer.id,
+        raw_price: rawPrice,
+        effective_price: effectivePrice,
+        currency: "USD",
+        in_stock: inStock,
+        product_url: productUrl,
+        last_checked_at: now,
+      },
+      { onConflict: "gear_id,retailer_id" },
+    )
+    .select("id")
+    .single();
+
+  if (upsertError) {
+    result.errors.push(`${gear.slug}: upsert failed — ${upsertError.message}`);
+    return;
+  }
+
+  const { error: historyError } = await supabase.from("price_history").insert({
+    gear_id: gear.id,
+    retailer_id: retailer.id,
+    price: rawPrice,
+    recorded_at: now,
+  });
+
+  if (historyError) {
+    result.errors.push(
+      `${gear.slug}: price_history failed — ${historyError.message}`,
+    );
+  }
+
+  result.upserted += 1;
+  console.log(
+    `  ✓ ${gear.model}: $${rawPrice.toFixed(2)} → effective $${effectivePrice.toFixed(2)} (${inStock ? "in stock" : "out of stock"}) [${upserted?.id ?? "ok"}]`,
+  );
+}
+
 async function syncStore(
   supabase: ReturnType<typeof createAdminClient>,
   store: ShopifyStoreConfig,
@@ -275,85 +377,62 @@ async function syncStore(
   const products = await fetchShopifyProducts(store.storeUrl);
   console.log(`  Found ${products.length} Shopify products`);
 
-  for (const product of products) {
-    const gear = resolveGearSlug(product, gears, store.retailerName);
-    if (!gear) continue;
+  const productsByHandle = new Map(products.map((product) => [product.handle, product]));
+  const brandGears = gears.filter(
+    (gear) => gear.brand.toLowerCase() === store.retailerName.toLowerCase(),
+  );
+  const syncedGearIds = new Set<string>();
 
-    result.matched += 1;
+  for (const gear of brandGears) {
+    const handle = resolveHandleForGear(gear, store.retailerName);
+    if (!handle) continue;
 
-    const variant = selectRepresentativeVariant(product.variants, gear);
+    const product = productsByHandle.get(handle);
+    if (!product) {
+      result.skipped += 1;
+      continue;
+    }
+
+    const variant = selectVariantForGear(product, gear);
     if (!variant) {
       result.skipped += 1;
-      result.errors.push(
-        `${product.handle}: no valid variant with price > 0`,
-      );
       continue;
     }
 
-    const rawPrice = parseFloat(variant.price);
-    const effectivePrice = calculateEffectivePrice(
-      rawPrice,
-      retailer.discount_rate,
+    result.matched += 1;
+    syncedGearIds.add(gear.id);
+    await upsertOfficialGearPrice(
+      supabase,
+      retailer,
+      gear,
+      product,
+      variant,
+      store.storeUrl,
+      result,
     );
-    const inStock = isInStock(product.variants, gear);
-    const productUrl = buildProductUrl(store.storeUrl, product.handle);
-    const now = new Date().toISOString();
-    const imageUrl = product.images[0]?.src ?? null;
+  }
 
-    if (imageUrl) {
-      const { error: imageError } = await supabase
-        .from("gears")
-        .update({ image_url: imageUrl })
-        .eq("id", gear.id);
+  for (const product of products) {
+    const gear = resolveGearSlugFromExplicitMap(product, gears, store.retailerName);
+    if (!gear || syncedGearIds.has(gear.id)) continue;
 
-      if (imageError) {
-        result.errors.push(
-          `${product.handle}: image update failed — ${imageError.message}`,
-        );
-      }
-    }
+    result.matched += 1;
+    syncedGearIds.add(gear.id);
 
-    const { data: upserted, error: upsertError } = await supabase
-      .from("gear_prices")
-      .upsert(
-        {
-          gear_id: gear.id,
-          retailer_id: retailer.id,
-          raw_price: rawPrice,
-          effective_price: effectivePrice,
-          currency: "USD",
-          in_stock: inStock,
-          product_url: productUrl,
-          last_checked_at: now,
-        },
-        { onConflict: "gear_id,retailer_id" },
-      )
-      .select("id")
-      .single();
-
-    if (upsertError) {
-      result.errors.push(`${product.handle}: upsert failed — ${upsertError.message}`);
+    const variant = selectVariantForGear(product, gear);
+    if (!variant) {
+      result.skipped += 1;
       continue;
     }
 
-    const { error: historyError } = await supabase
-      .from("price_history")
-      .insert({
-        gear_id: gear.id,
-        retailer_id: retailer.id,
-        price: rawPrice,
-        recorded_at: now,
-      });
-
-    if (historyError) {
-      result.errors.push(
-        `${product.handle}: price_history failed — ${historyError.message}`,
-      );
-    }
-
-    result.upserted += 1;
-    console.log(
-      `  ✓ ${gear.model}: $${rawPrice.toFixed(2)} → effective $${effectivePrice.toFixed(2)} (${inStock ? "in stock" : "out of stock"}) [${upserted?.id ?? "ok"}]`,
+    await upsertOfficialGearPrice(
+      supabase,
+      retailer,
+      gear,
+      product,
+      variant,
+      store.storeUrl,
+      result,
     );
   }
 

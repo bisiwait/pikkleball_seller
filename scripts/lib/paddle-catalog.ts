@@ -71,6 +71,8 @@ const EXCLUDE_TITLE_PATTERNS: RegExp[] = [
   /\b(backpack|duffel|tote\s*bag|gear\s*bag|paddle\s*bag|pro\s*tour\s*bag)\b/i,
   /\b(grip\s*tape|overgrip|edge\s*guard\s*tape|weight\s*tape)\b/i,
   /\b(paddle\s*(cover|sleeve|cleaner|buffer|reset|weight|case))\b/i,
+  /\b(protective\s*tape|paddle\s*protective)\b/i,
+  /\b(ball\s*case|team\s*ball)\b/i,
   /\b(cleaning\s*block|optimization\s*kit)\b/i,
   /\b(sticker|keychain|key\s*chain|plushie|ornament|membership)\b/i,
   /\b(net|court\s*line|ball\s*machine)\b/i,

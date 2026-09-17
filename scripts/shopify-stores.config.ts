@@ -102,6 +102,10 @@ export const GEAR_IMAGE_MAP: Record<string, GearImageMapping> = {
     retailerName: "Gearbox",
     handle: "pro-ultimate-elongated",
   },
+  "gearbox-gbx-power-elongated-summer-edition-gen-3-honeycomb": {
+    retailerName: "Gearbox",
+    handle: "gbx-power-elongated-summer-edition-gen-3-honeycomb",
+  },
   "gearbox-cx14e-ultimate-power": {
     retailerName: "Gearbox",
     handle: "demo-cx14e-ultimate-power",

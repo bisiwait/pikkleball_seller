@@ -10,13 +10,24 @@ const SPEC_LABELS: Record<string, string> = {
   core: "Core Material",
 };
 
+const HIDDEN_SPEC_KEYS = new Set([
+  "shopify_handle",
+  "shopify_product_id",
+  "shopify_variant_id",
+  "face_material",
+]);
+
 interface SpecTableProps {
   specs: Gear["specs"];
 }
 
 export function SpecTable({ specs }: SpecTableProps) {
   const entries = Object.entries(specs).filter(
-    ([, value]) => value !== null && value !== undefined && value !== "",
+    ([key, value]) =>
+      !HIDDEN_SPEC_KEYS.has(key) &&
+      value !== null &&
+      value !== undefined &&
+      value !== "",
   );
 
   if (entries.length === 0) {
