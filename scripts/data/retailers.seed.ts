@@ -4,9 +4,11 @@
  */
 
 import type { ShippingPolicy } from "../../src/lib/shipping/types";
+import type { RetailerMarket } from "../../src/lib/market/types";
 
 export interface RetailerSeed {
   name: string;
+  market: RetailerMarket;
   base_url: string;
   coupon_code: string | null;
   discount_rate: number | null;
@@ -58,9 +60,37 @@ const US_ONLY: ShippingPolicy = {
   },
 };
 
+/** Japan domestic delivery estimates (tax included on product pages; shipping separate). */
+const JP_DOMESTIC: ShippingPolicy = {
+  ships_to: ["JP"],
+  estimates: {
+    JP: {
+      min: 550,
+      max: 1100,
+      currency: "JPY",
+      free_over: 11000,
+      note: "国内配送・目安（離島除く）",
+    },
+  },
+};
+
+const JP_DOMESTIC_FREE_OVER_30K: ShippingPolicy = {
+  ships_to: ["JP"],
+  estimates: {
+    JP: {
+      min: 0,
+      max: 880,
+      currency: "JPY",
+      free_over: 30000,
+      note: "3万円以上で送料無料の場合あり",
+    },
+  },
+};
+
 export const RETAILER_SEEDS: RetailerSeed[] = [
   {
     name: "Six Zero",
+    market: "intl",
     base_url: "https://www.sixzeropickleball.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
@@ -70,6 +100,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Vatic Pro",
+    market: "intl",
     base_url: "https://vaticpro.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
@@ -90,6 +121,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Honolulu Pickleball Company",
+    market: "intl",
     base_url: "https://honolulupickleballcompany.com",
     shopifyBaseUrl: "https://808pickle.com",
     coupon_code: "SAVE10",
@@ -111,6 +143,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Bread & Butter",
+    market: "intl",
     base_url: "https://www.bnbpickleball.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
@@ -120,6 +153,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "11SIX24",
+    market: "intl",
     base_url: "https://11six24.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
@@ -129,6 +163,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Friday",
+    market: "intl",
     base_url: "https://fridaypickle.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,
@@ -138,6 +173,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Pickleball Central",
+    market: "intl",
     base_url: "https://pickleballcentral.com",
     coupon_code: null,
     discount_rate: null,
@@ -148,6 +184,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Pickleball Warehouse",
+    market: "intl",
     base_url: "https://www.pickleballwarehouse.com",
     coupon_code: null,
     discount_rate: null,
@@ -158,6 +195,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "JustPaddles",
+    market: "intl",
     base_url: "https://www.justpaddles.com",
     coupon_code: null,
     discount_rate: null,
@@ -167,6 +205,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Pickleball Superstore",
+    market: "intl",
     base_url: "https://pickleballsuperstore.com",
     coupon_code: null,
     discount_rate: null,
@@ -176,6 +215,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   },
   {
     name: "Amazon",
+    market: "intl",
     base_url: "https://www.amazon.com",
     coupon_code: null,
     discount_rate: null,
@@ -192,6 +232,151 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
         },
       },
     },
+    scraper: "none",
+  },
+
+  // ---------------------------------------------------------------------------
+  // Japan domestic retailers (jp.pbprice.com)
+  // ---------------------------------------------------------------------------
+  {
+    name: "Amazon.co.jp",
+    market: "jp",
+    base_url: "https://www.amazon.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: "?tag=AFF_ID",
+    shipping_policy: {
+      ships_to: ["JP"],
+      estimates: {
+        JP: {
+          min: 0,
+          max: 0,
+          currency: "JPY",
+          note: "Prime 対象品は送料無料の場合あり",
+        },
+      },
+    },
+    scraper: "none",
+  },
+  {
+    name: "楽天市場",
+    market: "jp",
+    base_url: "https://www.rakuten.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "Yahoo!ショッピング",
+    market: "jp",
+    base_url: "https://shopping.yahoo.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "PayPayモール",
+    market: "jp",
+    base_url: "https://paypaymall.yahoo.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "デカトロン",
+    market: "jp",
+    base_url: "https://www.decathlon.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "Pickleball ONE",
+    market: "jp",
+    base_url: "https://pickleball-jpn.shop",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC_FREE_OVER_30K,
+    scraper: "shopify",
+  },
+  {
+    name: "PICKLEMALL",
+    market: "jp",
+    base_url: "https://www.picklemall.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "ヨドバシ.com",
+    market: "jp",
+    base_url: "https://www.yodobashi.com",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: {
+      ships_to: ["JP"],
+      estimates: {
+        JP: {
+          min: 0,
+          max: 550,
+          currency: "JPY",
+          free_over: 10000,
+          note: "1万円以上で送料無料の場合あり",
+        },
+      },
+    },
+    scraper: "none",
+  },
+  {
+    name: "スポーツデポ",
+    market: "jp",
+    base_url: "https://www.sportsdepo.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "ゼビオ",
+    market: "jp",
+    base_url: "https://www.supersports.com",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "ミズノ",
+    market: "jp",
+    base_url: "https://jpn.mizuno.com",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
+    scraper: "none",
+  },
+  {
+    name: "ヨネックス",
+    market: "jp",
+    base_url: "https://www.yonex.co.jp",
+    coupon_code: null,
+    discount_rate: null,
+    affiliate_param_template: null,
+    shipping_policy: JP_DOMESTIC,
     scraper: "none",
   },
 ];

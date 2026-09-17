@@ -1,4 +1,26 @@
-export function SiteFooter() {
+import { getSiteMarket } from "@/lib/market";
+
+export async function SiteFooter() {
+  const market = await getSiteMarket();
+
+  if (market === "jp") {
+    return (
+      <footer className="border-t border-zinc-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-8">
+          <p className="text-sm leading-relaxed text-zinc-600">
+            当サイトの購入リンクには、Amazon.co.jp・楽天市場・Yahoo!ショッピングなどのアフィリエイト（紹介）プログラムを利用している場合があります。リンク経由の購入により、当サイト運営者が報酬を受け取ることがあります。
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-zinc-500">
+            表示価格・在庫は各国内ショップの情報に基づく目安です。送料は国内配送の概算です。購入前に必ず各店舗で最新情報をご確認ください。
+          </p>
+          <p className="mt-6 text-xs text-zinc-400">
+            © {new Date().getFullYear()} GearCompare 日本 · jp.pbprice.com
+          </p>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="border-t border-zinc-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-8">

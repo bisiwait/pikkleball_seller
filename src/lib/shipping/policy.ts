@@ -117,12 +117,16 @@ export function estimateShipping(
     estimate.free_over != null && effectivePrice >= estimate.free_over;
 
   if (freeShippingApplied) {
+    const threshold =
+      estimate.currency === "JPY"
+        ? `${estimate.free_over?.toLocaleString("ja-JP")}円`
+        : `$${estimate.free_over}`;
     return {
       available: true,
       min: 0,
       max: 0,
       currency: estimate.currency,
-      note: estimate.note ?? `$${estimate.free_over} 以上で送料無料`,
+      note: estimate.note ?? `${threshold} 以上で送料無料`,
       freeShippingApplied: true,
     };
   }

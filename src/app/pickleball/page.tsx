@@ -9,6 +9,7 @@ import {
   parseCatalogFilters,
 } from "@/lib/catalog/filters";
 import { getPickleballCatalog } from "@/lib/data/gears";
+import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 
 export const metadata: Metadata = {
@@ -25,7 +26,9 @@ export default async function PickleballCatalogPage({
   searchParams,
 }: PickleballCatalogPageProps) {
   const params = await searchParams;
+  const market = await getSiteMarket();
   const destination = await getDestinationCountry();
+  const isJapanSite = market === "jp";
   const filters = parseCatalogFilters(params);
   const allGears = await getPickleballCatalog();
   const filteredGears = filterGears(allGears, filters, destination);
@@ -41,16 +44,17 @@ export default async function PickleballCatalogPage({
               Pickleball
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-              Paddle Price Comparison
+              {isJapanSite ? "国内ショップ価格比較" : "Paddle Price Comparison"}
             </h1>
             <p className="mt-2 text-zinc-600">
-              配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。
+              {isJapanSite
+                ? "Amazon.co.jp・楽天・専門店など国内ショップの価格を比較。送料は国内配送の目安です。"
+                : "配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。"}
             </p>
           </div>
-          <DestinationSelector
-            value={destination}
-            className="sm:hidden"
-          />
+          {!isJapanSite ? (
+            <DestinationSelector value={destination} className="sm:hidden" />
+          ) : null}
         </div>
       </div>
 

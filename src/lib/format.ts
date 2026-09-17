@@ -1,7 +1,9 @@
 export function formatPrice(amount: number, currency = "USD") {
-  return new Intl.NumberFormat("en-US", {
+  const locale = currency === "JPY" ? "ja-JP" : "en-US";
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency,
+    ...(currency === "JPY" ? { maximumFractionDigits: 0 } : {}),
   }).format(amount);
 }
 

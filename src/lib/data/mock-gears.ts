@@ -4,6 +4,7 @@ export const MOCK_RETAILERS: Retailer[] = [
   {
     id: "amazon",
     name: "Amazon",
+    market: "intl",
     base_url: "https://www.amazon.com",
     affiliate_param_template: null,
     coupon_code: null,
@@ -13,6 +14,7 @@ export const MOCK_RETAILERS: Retailer[] = [
   {
     id: "pickleballcentral",
     name: "Pickleball Central",
+    market: "intl",
     base_url: "https://www.pickleballcentral.com",
     affiliate_param_template: "?utm_campaign=gearcompare",
     coupon_code: "SAVE10",
@@ -22,6 +24,7 @@ export const MOCK_RETAILERS: Retailer[] = [
   {
     id: "fromuth",
     name: "Fromuth Pickleball",
+    market: "intl",
     base_url: "https://www.fromuthpickleball.com",
     affiliate_param_template: null,
     coupon_code: null,

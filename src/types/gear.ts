@@ -15,10 +15,12 @@ export interface Gear {
 }
 
 import type { ShippingPolicy } from "@/lib/shipping/types";
+import type { RetailerMarket } from "@/lib/market/types";
 
 export interface Retailer {
   id: string;
   name: string;
+  market: RetailerMarket;
   base_url: string;
   affiliate_param_template: string | null;
   coupon_code: string | null;

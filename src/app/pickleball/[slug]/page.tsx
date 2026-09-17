@@ -12,6 +12,7 @@ import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { getGearBySlug } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
+import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildPageUrl, buildShareText } from "@/lib/share/gear-share";
 
@@ -66,7 +67,9 @@ export async function generateMetadata({
 
 export default async function PaddleDetailPage({ params }: PaddleDetailPageProps) {
   const { slug } = await params;
+  const market = await getSiteMarket();
   const destination = await getDestinationCountry();
+  const isJapanSite = market === "jp";
   const gear = await getGearBySlug(slug);
 
   if (!gear) {
@@ -117,10 +120,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                 {gear.model}
               </h1>
             </div>
-            <DestinationSelector
-              value={destination}
-              className="sm:hidden"
-            />
+            {!isJapanSite ? (
+              <DestinationSelector value={destination} className="sm:hidden" />
+            ) : null}
           </div>
 
           <div className="mt-4">
@@ -166,7 +168,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                 {bestOffer.couponCode ? ` · クーポン ${bestOffer.couponCode}` : ""}
               </p>
               <p className="mt-2 text-xs text-emerald-100/90">
-                関税・為替・checkout 時の実送料は含みません。
+                {isJapanSite
+                  ? "表示価格・送料は各国内ショップの目安です。購入前に店舗で最新情報を確認してください。"
+                  : "関税・為替・checkout 時の実送料は含みません。"}
               </p>
               <Link
                 href={`/api/redirect/${bestOffer.priceId}`}
@@ -193,7 +197,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           <div>
             <h2 className="text-xl font-semibold text-zinc-900">価格比較</h2>
             <p className="mt-1 text-sm text-zinc-500">
-              商品代・概算送料・概算総額を並べて比較（関税・為替別）
+              {isJapanSite
+                ? "国内ショップの商品代・概算送料・概算総額を比較"
+                : "商品代・概算送料・概算総額を並べて比較（関税・為替別）"}
             </p>
           </div>
         </div>
@@ -201,6 +207,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           prices={gear.gear_prices}
           bestPriceId={bestOffer?.priceId}
           destination={destination}
+          siteMarket={market}
         />
       </div>
     </div>

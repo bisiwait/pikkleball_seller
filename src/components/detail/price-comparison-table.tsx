@@ -8,12 +8,14 @@ import {
 } from "@/lib/format";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type { DestinationCountry } from "@/lib/shipping";
+import type { SiteMarket } from "@/lib/market/types";
 import type { GearPriceWithRetailer } from "@/types/gear";
 
 interface PriceComparisonTableProps {
   prices: GearPriceWithRetailer[];
   bestPriceId?: string;
   destination: DestinationCountry;
+  siteMarket?: SiteMarket;
 }
 
 interface RankedPrice {
@@ -64,13 +66,17 @@ export function PriceComparisonTable({
   prices,
   bestPriceId,
   destination,
+  siteMarket = "intl",
 }: PriceComparisonTableProps) {
   const ranked = rankPrices(prices, destination);
+  const isJapanSite = siteMarket === "jp";
 
   if (ranked.length === 0) {
     return (
       <p className="rounded-xl border border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-500">
-        価格情報がありません。
+        {isJapanSite
+          ? "国内ショップの価格データは順次追加中です。"
+          : "価格情報がありません。"}
       </p>
     );
   }
@@ -79,8 +85,9 @@ export function PriceComparisonTable({
     return (
       <div className="space-y-3">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          現在この商品は 1 ショップ分の価格のみです。Pickleball Central /
-          Warehouse など他店舗の価格は順次追加予定です。
+          {isJapanSite
+            ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天・専門店など他店の価格は順次追加予定です。"
+            : "現在この商品は 1 ショップ分の価格のみです。Pickleball Central / Warehouse など他店舗の価格は順次追加予定です。"}
         </div>
         {comparisonTable(ranked, bestPriceId)}
       </div>
@@ -90,8 +97,9 @@ export function PriceComparisonTable({
   return (
     <div className="space-y-3">
       <p className="text-xs text-zinc-500">
-        概算送料・総額はリテイラー別の目安です。関税・為替・実際の checkout
-        条件は含みません。
+        {isJapanSite
+          ? "概算送料・総額は各国内ショップの目安です。ポイント還元は含みません。"
+          : "概算送料・総額はリテイラー別の目安です。関税・為替・実際の checkout 条件は含みません。"}
       </p>
       {comparisonTable(ranked, bestPriceId)}
     </div>

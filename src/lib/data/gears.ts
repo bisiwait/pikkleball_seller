@@ -1,5 +1,8 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
+import { getSiteMarket } from "@/lib/market/server";
+import { inferRetailerMarket } from "@/lib/market/retailers";
+import type { SiteMarket } from "@/lib/market/types";
 import type { ShippingPolicy } from "@/lib/shipping/types";
 import type {
   GearPriceWithRetailer,
@@ -37,6 +40,11 @@ const GEAR_SELECT = `
   )
 `;
 
+const GEAR_SELECT_WITH_MARKET = GEAR_SELECT.replace(
+  "name,",
+  "name,\n      market,",
+);
+
 function normalizeShippingPolicy(value: unknown): ShippingPolicy | null {
   if (!value || typeof value !== "object") return null;
 
@@ -57,6 +65,7 @@ function normalizeRetailer(
 
   return {
     ...row,
+    market: inferRetailerMarket(row.name, row.market),
     shipping_policy: normalizeShippingPolicy(row.shipping_policy),
   };
 }
@@ -82,35 +91,93 @@ function normalizeGear(row: Record<string, unknown>): GearWithPrices {
   };
 }
 
-export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
+export function filterGearPricesForMarket(
+  gear: GearWithPrices,
+  market: SiteMarket,
+): GearWithPrices {
+  return {
+    ...gear,
+    gear_prices: gear.gear_prices.filter(
+      (price) => price.retailers.market === market,
+    ),
+  };
+}
+
+function applyMarketFilter(
+  gears: GearWithPrices[],
+  market: SiteMarket,
+): GearWithPrices[] {
+  return gears.map((gear) => filterGearPricesForMarket(gear, market));
+}
+
+async function fetchPickleballGears(): Promise<GearWithPrices[]> {
   const supabase = createAdminClient();
 
-  const { data, error } = await supabase
+  const primary = await supabase
+    .from("gears")
+    .select(GEAR_SELECT_WITH_MARKET)
+    .eq("sport_id", "pickleball")
+    .order("brand")
+    .order("model");
+
+  if (!primary.error?.message.includes("market")) {
+    if (primary.error) {
+      console.error("Failed to fetch catalog:", primary.error.message);
+      return [];
+    }
+    return (primary.data ?? []).map((row) =>
+      normalizeGear(row as unknown as Record<string, unknown>),
+    );
+  }
+
+  const fallback = await supabase
     .from("gears")
     .select(GEAR_SELECT)
     .eq("sport_id", "pickleball")
     .order("brand")
     .order("model");
 
-  if (error) {
-    console.error("Failed to fetch catalog:", error.message);
+  if (fallback.error) {
+    console.error("Failed to fetch catalog:", fallback.error.message);
     return [];
   }
 
-  return (data ?? [])
-    .map((row) => normalizeGear(row as Record<string, unknown>))
-    .filter((gear) => isPickleballPaddleGear(gear));
+  return (fallback.data ?? []).map((row) =>
+    normalizeGear(row as unknown as Record<string, unknown>),
+  );
+}
+
+export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
+  const market = await getSiteMarket();
+  const gears = await fetchPickleballGears();
+
+  return applyMarketFilter(
+    gears.filter((gear) => isPickleballPaddleGear(gear)),
+    market,
+  );
 }
 
 export async function getGearBySlug(slug: string): Promise<GearWithPrices | null> {
+  const market = await getSiteMarket();
   const supabase = createAdminClient();
 
-  const { data, error } = await supabase
+  let primary = await supabase
     .from("gears")
-    .select(GEAR_SELECT)
+    .select(GEAR_SELECT_WITH_MARKET)
     .eq("sport_id", "pickleball")
     .eq("slug", slug)
     .maybeSingle();
+
+  if (primary.error?.message.includes("market")) {
+    primary = await supabase
+      .from("gears")
+      .select(GEAR_SELECT)
+      .eq("sport_id", "pickleball")
+      .eq("slug", slug)
+      .maybeSingle();
+  }
+
+  const { data, error } = primary;
 
   if (error) {
     console.error("Failed to fetch gear:", error.message);
@@ -119,7 +186,10 @@ export async function getGearBySlug(slug: string): Promise<GearWithPrices | null
 
   if (!data) return null;
 
-  const gear = normalizeGear(data as Record<string, unknown>);
+  const gear = filterGearPricesForMarket(
+    normalizeGear(data as unknown as Record<string, unknown>),
+    market,
+  );
   if (!isPickleballPaddleGear(gear)) return null;
 
   return gear;
@@ -135,6 +205,8 @@ export async function getGearPriceById(priceId: string) {
       id,
       product_url,
       retailers (
+        name,
+        market,
         affiliate_param_template,
         coupon_code
       )

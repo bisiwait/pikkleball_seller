@@ -142,9 +142,17 @@ async function mergeRetailerNames(
   return "merged";
 }
 
+async function retailerSupportsMarketColumn(
+  supabase: SupabaseClient,
+): Promise<boolean> {
+  const { error } = await supabase.from("retailers").select("market").limit(1);
+  return !error?.message.includes("market");
+}
+
 async function upsertRetailer(
   supabase: SupabaseClient,
   seed: (typeof RETAILER_SEEDS)[number],
+  supportsMarket: boolean,
 ): Promise<"inserted" | "updated"> {
   const { data: existing, error: selectError } = await supabase
     .from("retailers")
@@ -156,7 +164,7 @@ async function upsertRetailer(
     throw new Error(`Lookup failed for ${seed.name}: ${selectError.message}`);
   }
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     name: seed.name,
     base_url: seed.base_url.replace(/\/$/, ""),
     coupon_code: seed.coupon_code,
@@ -164,6 +172,10 @@ async function upsertRetailer(
     affiliate_param_template: seed.affiliate_param_template,
     shipping_policy: seed.shipping_policy,
   };
+
+  if (supportsMarket) {
+    payload.market = seed.market;
+  }
 
   if (existing?.id) {
     const { error } = await supabase
@@ -189,6 +201,12 @@ async function main() {
   console.log("====================");
 
   const supabase = createAdminClient();
+  const supportsMarket = await retailerSupportsMarketColumn(supabase);
+  if (!supportsMarket) {
+    console.warn(
+      "⚠ retailers.market column missing — run supabase/migrations/20260917000001_retailer_market.sql",
+    );
+  }
 
   console.log("\nMerge legacy retailer names");
   for (const [aliasName, canonicalName] of Object.entries(RETAILER_NAME_ALIASES)) {
@@ -214,7 +232,7 @@ async function main() {
   console.log("\nUpsert retailer seeds");
   for (const seed of RETAILER_SEEDS) {
     try {
-      const result = await upsertRetailer(supabase, seed);
+      const result = await upsertRetailer(supabase, seed, supportsMarket);
       if (result === "inserted") {
         inserted += 1;
         console.log(`  + ${seed.name}`);
