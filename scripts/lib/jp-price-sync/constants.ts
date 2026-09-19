@@ -10,6 +10,6 @@ export const AMAZON_API_DELAY_MS = 1100;
 export const RAKUTEN_API_DELAY_MS = 1100;
 
 /** Pause between Yahoo Shopping API calls. */
-export const YAHOO_API_DELAY_MS = 600;
+export const YAHOO_API_DELAY_MS = 1100;
 
 export const JP_SYNC_RETAILER_ORDER = [...JP_AFFILIATE_RETAILER_NAMES] as const;

@@ -13,6 +13,18 @@ export async function SiteFooter() {
           <p className="mt-3 text-sm leading-relaxed text-zinc-500">
             表示価格・在庫は各国内ショップの情報に基づく目安です。送料は国内配送の概算です。購入前に必ず各店舗で最新情報をご確認ください。
           </p>
+          <p className="mt-3 text-xs text-zinc-400">
+            価格情報の取得に{" "}
+            <a
+              href="https://developer.yahoo.co.jp/sitemap/"
+              className="underline hover:text-zinc-600"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Yahoo! JAPAN Webサービス
+            </a>
+            を利用しています。
+          </p>
           <p className="mt-6 text-xs text-zinc-400">
             © {new Date().getFullYear()} GearCompare 日本 · jp.pbprice.com
           </p>

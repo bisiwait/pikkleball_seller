@@ -1,5 +1,6 @@
 import type { ExternalProductInput } from "../../../src/lib/matching/matcher";
 import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
+import { sanitizeRakutenKeyword } from "./gear-search";
 
 const SEARCH_ENDPOINT =
   "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch";
@@ -51,15 +52,21 @@ export async function searchYahooShoppingProducts(
   keyword: string,
   appId: string,
 ): Promise<ExternalProductInput[]> {
+  const sanitized = sanitizeRakutenKeyword(keyword);
+  if (!sanitized) {
+    throw new Error("Yahoo Shopping search failed: keyword is empty after sanitization");
+  }
+
   const params = new URLSearchParams({
     appid: appId,
-    query: keyword,
+    query: sanitized,
     sort: "+price",
-    results: "10",
+    results: "30",
+    price_from: String(MIN_JP_PADDLE_PRICE_YEN),
   });
 
   const response = await fetch(`${SEARCH_ENDPOINT}?${params.toString()}`, {
-    headers: { Accept: "application/json", "User-Agent": "GearCompare/1.0" },
+    headers: { Accept: "application/json", "User-Agent": "PBPrice/1.0" },
   });
 
   const body = (await response.json()) as YahooShoppingSearchResponse;
