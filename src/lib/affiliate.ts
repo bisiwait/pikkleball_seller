@@ -74,6 +74,9 @@ export function buildAffiliateProductUrl(
   if (retailerName === "楽天市場") {
     const affiliateId = readAffiliateId(retailerName);
     if (affiliateId) {
+      if (/hb\.afl\.rakuten\.co\.jp/i.test(productUrl)) {
+        return productUrl;
+      }
       return wrapRakutenAffiliateUrl(productUrl, affiliateId);
     }
   }

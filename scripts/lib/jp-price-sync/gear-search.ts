@@ -1,10 +1,32 @@
 import {
-  matchExternalProduct,
-  MATCH_THRESHOLDS,
+  detectBrandFromText,
+  extractThicknessMm,
+  isThicknessCompatible,
+  matchGearCandidate,
+  normalizeComparisonText,
   type ExternalProductInput,
   type MasterGearRecord,
 } from "../../../src/lib/matching/matcher";
 import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
+
+/** Minimum model-token coverage for JP marketplace titles (often katakana). */
+const JP_MODEL_TOKEN_COVERAGE_MIN = 0.34;
+
+/** Katakana / romaji hints for model tokens stripped by normalizeComparisonText. */
+const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
+  hyperion: ["ハイペリオン", "hyperion"],
+  scorpeus: ["スコーピアス", "scorpeus"],
+  perseus: ["ペルセウス", "perseus"],
+  vision: ["ビジョン", "vision"],
+  magnus: ["マグナス", "magnus"],
+  infinity: ["インフィニティ", "infinity"],
+  alpha: ["アルファ", "alpha"],
+  prism: ["プリズム", "prism"],
+  challenger: ["チャレンジャー", "challenger"],
+  tempest: ["テンペスト", "tempest"],
+  graphite: ["グラフ", "graphite"],
+  champion: ["チャンピオン", "champion"],
+};
 
 export function buildJpSearchKeyword(gear: MasterGearRecord): string {
   return `${gear.brand} ${gear.model} ピックルボール パドル`;
@@ -25,6 +47,55 @@ export function sanitizeRakutenKeyword(keyword: string): string {
     .trim();
 }
 
+function gearThicknessMm(gear: MasterGearRecord): number | null {
+  const raw = gear.specs?.thickness_mm;
+  if (typeof raw === "number" && Number.isFinite(raw)) return raw;
+  if (typeof raw === "string") {
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return extractThicknessMm(gear.model);
+}
+
+function modelTokenCoverage(model: string, title: string): number {
+  const tokens = normalizeComparisonText(model)
+    .split(/\s+/)
+    .filter((token) => token.length >= 2 && token !== "pickleball" && token !== "paddle");
+
+  if (tokens.length === 0) return 0;
+
+  const titleLower = title.toLowerCase();
+  let hits = 0;
+
+  for (const token of tokens) {
+    const hints = JP_MODEL_TOKEN_HINTS[token] ?? [token];
+    if (hints.some((hint) => titleLower.includes(hint.toLowerCase()) || title.includes(hint))) {
+      hits += 1;
+    }
+  }
+
+  return hits / tokens.length;
+}
+
+function scoreJpListingForGear(
+  external: ExternalProductInput,
+  targetGear: MasterGearRecord,
+  knownBrands: string[],
+): number {
+  const detectedBrand = detectBrandFromText(external.title, knownBrands);
+  if (detectedBrand !== targetGear.brand) return 0;
+
+  const listingThickness = extractThicknessMm(external.title);
+  const gearThickness = gearThicknessMm(targetGear);
+  if (!isThicknessCompatible(listingThickness, gearThickness)) return 0;
+
+  const tokenCoverage = modelTokenCoverage(targetGear.model, external.title);
+  if (tokenCoverage < JP_MODEL_TOKEN_COVERAGE_MIN) return 0;
+
+  const match = matchGearCandidate(external, targetGear, knownBrands);
+  return Math.max(match.score, tokenCoverage);
+}
+
 export function isLikelyJpPaddleListing(external: ExternalProductInput): boolean {
   if (external.currency === "JPY" && external.price < MIN_JP_PADDLE_PRICE_YEN) {
     return false;
@@ -43,17 +114,17 @@ export function pickBestListingForGear(
   targetGear: MasterGearRecord,
   allGears: MasterGearRecord[],
 ): ExternalProductInput | null {
+  const knownBrands = [...new Set(allGears.map((gear) => gear.brand))];
   let best: { external: ExternalProductInput; score: number } | null = null;
 
   for (const external of candidates) {
     if (!isLikelyJpPaddleListing(external)) continue;
 
-    const match = matchExternalProduct(external, allGears);
-    if (match.gear?.id !== targetGear.id) continue;
-    if (match.tier !== "auto" && match.score < MATCH_THRESHOLDS.auto) continue;
+    const score = scoreJpListingForGear(external, targetGear, knownBrands);
+    if (score < JP_MODEL_TOKEN_COVERAGE_MIN) continue;
 
-    if (!best || match.score > best.score) {
-      best = { external, score: match.score };
+    if (!best || score > best.score) {
+      best = { external, score };
     }
   }
 

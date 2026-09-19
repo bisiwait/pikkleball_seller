@@ -87,10 +87,6 @@ export async function searchRakutenProducts(
     minPrice: String(MIN_JP_PADDLE_PRICE_YEN),
   });
 
-  if (config.affiliateId) {
-    params.set("affiliateId", config.affiliateId);
-  }
-
   const response = await fetch(`${SEARCH_ENDPOINT}?${params.toString()}`, {
     headers: { Accept: "application/json", "User-Agent": "PBPrice/1.0" },
   });

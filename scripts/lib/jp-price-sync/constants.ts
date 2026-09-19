@@ -7,7 +7,7 @@ export const MIN_JP_PADDLE_PRICE_YEN = 10000;
 export const AMAZON_API_DELAY_MS = 1100;
 
 /** Pause between Rakuten Ichiba API calls. */
-export const RAKUTEN_API_DELAY_MS = 600;
+export const RAKUTEN_API_DELAY_MS = 1100;
 
 /** Pause between Yahoo Shopping API calls. */
 export const YAHOO_API_DELAY_MS = 600;
