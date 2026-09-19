@@ -1,7 +1,10 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
 import { getSiteMarket } from "@/lib/market/server";
-import { inferRetailerMarket } from "@/lib/market/retailers";
+import {
+  inferRetailerMarket,
+  isJpAffiliateRetailer,
+} from "@/lib/market/retailers";
 import type { SiteMarket } from "@/lib/market/types";
 import type { ShippingPolicy } from "@/lib/shipping/types";
 import type {
@@ -97,9 +100,13 @@ export function filterGearPricesForMarket(
 ): GearWithPrices {
   return {
     ...gear,
-    gear_prices: gear.gear_prices.filter(
-      (price) => price.retailers.market === market,
-    ),
+    gear_prices: gear.gear_prices.filter((price) => {
+      if (price.retailers.market !== market) return false;
+      if (market === "jp" && !isJpAffiliateRetailer(price.retailers.name)) {
+        return false;
+      }
+      return true;
+    }),
   };
 }
 
@@ -107,7 +114,11 @@ function applyMarketFilter(
   gears: GearWithPrices[],
   market: SiteMarket,
 ): GearWithPrices[] {
-  return gears.map((gear) => filterGearPricesForMarket(gear, market));
+  const filtered = gears.map((gear) => filterGearPricesForMarket(gear, market));
+  if (market === "jp") {
+    return filtered.filter((gear) => gear.gear_prices.length > 0);
+  }
+  return filtered;
 }
 
 async function fetchPickleballGears(): Promise<GearWithPrices[]> {

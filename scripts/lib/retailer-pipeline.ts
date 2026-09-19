@@ -3,6 +3,7 @@
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { formatPrice } from "../../src/lib/format";
 import {
   matchExternalProduct,
   MATCH_THRESHOLDS,
@@ -140,7 +141,7 @@ async function upsertGearPrice(
       retailer_id: input.retailerId,
       raw_price: input.external.price,
       effective_price: input.effectivePrice,
-      currency: "USD",
+      currency: input.external.currency ?? "USD",
       in_stock: input.external.inStock ?? true,
       product_url: input.external.url,
       last_checked_at: now,
@@ -178,6 +179,7 @@ export async function processRetailerListings(
       if (existing) {
         const freshMatch = matchExternalProduct(external, gears);
         let gearId = existing.gear_id;
+        let verified = existing.is_verified;
 
         if (
           freshMatch.gear &&
@@ -193,12 +195,19 @@ export async function processRetailerListings(
             isVerified: true,
           });
           gearId = freshMatch.gear.id;
+          verified = true;
           stats.autoMatched += 1;
           console.log(
             `  ↺ remapped ${truncate(external.title, 48)} → ${freshMatch.gear.model} (${freshMatch.score})`,
           );
         } else {
           stats.mappedExisting += 1;
+        }
+
+        const shouldPublishPrice =
+          verified || freshMatch.tier === "auto";
+        if (!shouldPublishPrice) {
+          continue;
         }
 
         await upsertGearPrice(supabase, {
@@ -209,9 +218,9 @@ export async function processRetailerListings(
         });
         stats.pricesUpdated += 1;
         console.log(
-          `  ↻ mapped ${truncate(external.title, 58)} — $${external.price.toFixed(2)}` +
+          `  ↻ mapped ${truncate(external.title, 58)} — ${formatListingPrice(external)}` +
             (retailer.discount_rate
-              ? ` → $${effectivePrice.toFixed(2)}`
+              ? ` → ${formatPrice(effectivePrice, external.currency ?? "USD")}`
               : ""),
         );
         continue;
@@ -236,9 +245,9 @@ export async function processRetailerListings(
         stats.autoMatched += 1;
         stats.pricesUpdated += 1;
         console.log(
-          `  ✓ auto ${match.gear.model} (${match.score}) — $${external.price.toFixed(2)}` +
+          `  ✓ auto ${match.gear.model} (${match.score}) — ${formatListingPrice(external)}` +
             (retailer.discount_rate
-              ? ` → $${effectivePrice.toFixed(2)}`
+              ? ` → ${formatPrice(effectivePrice, external.currency ?? "USD")}`
               : ""),
         );
         continue;
@@ -337,6 +346,10 @@ export function printGrandSummary(all: RetailerPipelineStats[]): void {
   console.log(`  Prices updated:        ${totals.pricesUpdated}`);
   console.log(`  Retailers skipped:     ${totals.skippedScrape}`);
   console.log(`  Errors:                ${totals.errors}`);
+}
+
+function formatListingPrice(external: ExternalProductInput): string {
+  return formatPrice(external.price, external.currency ?? "USD");
 }
 
 function truncate(text: string, max: number): string {

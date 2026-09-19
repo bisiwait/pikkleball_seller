@@ -7,6 +7,7 @@ import {
   getAvailableBrands,
   getBrandsWithInventory,
   parseCatalogFilters,
+  PRICE_PRESETS_JPY,
 } from "@/lib/catalog/filters";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
@@ -48,7 +49,7 @@ export default async function PickleballCatalogPage({
             </h1>
             <p className="mt-2 text-zinc-600">
               {isJapanSite
-                ? "Amazon.co.jp・楽天・専門店など国内ショップの価格を比較。送料は国内配送の目安です。"
+                ? "Amazon.co.jp・楽天市場・Yahoo!ショッピングの価格を比較。送料は国内配送の目安です。"
                 : "配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。"}
             </p>
           </div>
@@ -63,11 +64,13 @@ export default async function PickleballCatalogPage({
           filters={filters}
           availableBrands={availableBrands}
           brandsWithInventory={brandsWithInventory}
+          pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
         />
 
         <section>
           <p className="mb-4 text-sm text-zinc-500">
-            {filteredGears.length} / {allGears.length} paddles
+            {filteredGears.length} / {allGears.length}{" "}
+            {isJapanSite ? "本（国内取扱）" : "paddles"}
           </p>
 
           {filteredGears.length > 0 ? (

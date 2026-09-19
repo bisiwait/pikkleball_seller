@@ -10,6 +10,7 @@ import { resolve } from "node:path";
 import { config as loadEnv } from "dotenv";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RETAILER_SEEDS } from "./data/retailers.seed";
+import { DEPRECATED_JP_RETAILER_NAMES } from "../src/lib/market/retailers";
 import { createAdminClient } from "./lib/supabase-admin";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
@@ -142,6 +143,47 @@ async function mergeRetailerNames(
   return "merged";
 }
 
+async function pruneDeprecatedJpRetailers(supabase: SupabaseClient): Promise<void> {
+  console.log("\nPrune deprecated Japan retailers");
+  for (const name of DEPRECATED_JP_RETAILER_NAMES) {
+    const retailerId = await loadRetailerIdByName(supabase, name);
+    if (!retailerId) continue;
+
+    const { error: pricesError } = await supabase
+      .from("gear_prices")
+      .delete()
+      .eq("retailer_id", retailerId);
+    if (pricesError) {
+      throw new Error(`Failed to delete prices for ${name}: ${pricesError.message}`);
+    }
+
+    const { error: mappingsError } = await supabase
+      .from("retailer_product_mappings")
+      .delete()
+      .eq("retailer_id", retailerId);
+    if (mappingsError) {
+      throw new Error(
+        `Failed to delete mappings for ${name}: ${mappingsError.message}`,
+      );
+    }
+
+    await supabase
+      .from("price_history")
+      .delete()
+      .eq("retailer_id", retailerId);
+
+    const { error: deleteError } = await supabase
+      .from("retailers")
+      .delete()
+      .eq("id", retailerId);
+    if (deleteError) {
+      throw new Error(`Failed to delete retailer ${name}: ${deleteError.message}`);
+    }
+
+    console.log(`  - removed ${name}`);
+  }
+}
+
 async function retailerSupportsMarketColumn(
   supabase: SupabaseClient,
 ): Promise<boolean> {
@@ -224,6 +266,8 @@ async function main() {
       process.exit(1);
     }
   }
+
+  await pruneDeprecatedJpRetailers(supabase);
 
   let inserted = 0;
   let updated = 0;

@@ -8,5 +8,12 @@ export {
   MARKET_SITE_NAMES,
   parseSiteMarket,
 } from "./config";
-export { inferRetailerMarket, JP_DOMESTIC_RETAILER_NAMES } from "./retailers";
+export {
+  DEPRECATED_JP_RETAILER_NAMES,
+  inferRetailerMarket,
+  isJpAffiliateRetailer,
+  JP_AFFILIATE_RETAILER_NAMES,
+  JP_AFFILIATE_RETAILER_SET,
+  JP_DOMESTIC_RETAILER_NAMES,
+} from "./retailers";
 export { getSiteMarket } from "./server";

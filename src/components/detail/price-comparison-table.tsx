@@ -86,7 +86,7 @@ export function PriceComparisonTable({
       <div className="space-y-3">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {isJapanSite
-            ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天・専門店など他店の価格は順次追加予定です。"
+            ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天市場・Yahoo!ショッピングの他店価格は順次追加予定です。"
             : "現在この商品は 1 ショップ分の価格のみです。Pickleball Central / Warehouse など他店舗の価格は順次追加予定です。"}
         </div>
         {comparisonTable(ranked, bestPriceId)}

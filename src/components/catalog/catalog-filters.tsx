@@ -17,6 +17,11 @@ interface CatalogFiltersProps {
   filters: CatalogFilters;
   availableBrands: string[];
   brandsWithInventory: Set<string>;
+  pricePresets?: readonly {
+    label: string;
+    min: number | undefined;
+    max: number | undefined;
+  }[];
 }
 
 function toggleValue<T extends string | number>(
@@ -32,6 +37,7 @@ export function CatalogFiltersPanel({
   filters,
   availableBrands,
   brandsWithInventory,
+  pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -52,7 +58,7 @@ export function CatalogFiltersPanel({
     });
   }
 
-  const activePricePreset = PRICE_PRESETS.find(
+  const activePricePreset = pricePresets.find(
     (preset) =>
       preset.min === filters.minPrice && preset.max === filters.maxPrice,
   )?.label;
@@ -146,7 +152,7 @@ export function CatalogFiltersPanel({
 
       <FilterSection title="実質価格帯">
         <div className="space-y-2">
-          {PRICE_PRESETS.map((preset) => (
+          {pricePresets.map((preset) => (
             <label key={preset.label} className="flex items-center gap-2 text-sm">
               <input
                 type="radio"

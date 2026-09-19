@@ -6,6 +6,7 @@
  *   npm run scrape:retailers
  *   npm run scrape:retailers -- --retailer "Pickleball Central"
  *   npm run scrape:retailers -- --retailer "Pickleball Superstore" --retailer "Pickleball Central"
+ *   npm run scrape:retailers -- --retailer "Pickleball ONE" --reset
  */
 
 import { resolve } from "node:path";
@@ -37,6 +38,35 @@ function parseRetailerFilters(): string[] {
     }
   }
   return names;
+}
+
+function wantsReset(): boolean {
+  return process.argv.includes("--reset");
+}
+
+async function resetRetailerListings(
+  supabase: SupabaseClient,
+  retailer: DbRetailer,
+): Promise<void> {
+  const { error: priceError } = await supabase
+    .from("gear_prices")
+    .delete()
+    .eq("retailer_id", retailer.id);
+  if (priceError) {
+    throw new Error(`Failed to reset prices for ${retailer.name}: ${priceError.message}`);
+  }
+
+  const { error: mappingError } = await supabase
+    .from("retailer_product_mappings")
+    .delete()
+    .eq("retailer_id", retailer.id);
+  if (mappingError) {
+    throw new Error(
+      `Failed to reset mappings for ${retailer.name}: ${mappingError.message}`,
+    );
+  }
+
+  console.log(`  reset existing prices and mappings for ${retailer.name}`);
 }
 
 async function loadGears(supabase: SupabaseClient): Promise<MasterGearRecord[]> {
@@ -115,6 +145,9 @@ async function main() {
       console.log(`  collected: ${scrapeResult.products.length} paddle listings`);
 
       const retailer = await loadRetailerByName(supabase, seed.name);
+      if (wantsReset()) {
+        await resetRetailerListings(supabase, retailer);
+      }
       const stats = await processRetailerListings(
         supabase,
         retailer,

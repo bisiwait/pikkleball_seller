@@ -40,6 +40,13 @@ export const PRICE_PRESETS = [
   { label: "$200+", min: 200, max: undefined },
 ] as const;
 
+export const PRICE_PRESETS_JPY = [
+  { label: "指定なし", min: undefined, max: undefined },
+  { label: "3万円未満", min: undefined, max: 30000 },
+  { label: "3〜4.5万円", min: 30000, max: 45000 },
+  { label: "4.5万円以上", min: 45000, max: undefined },
+] as const;
+
 export type ThicknessFilter = (typeof THICKNESS_OPTIONS)[number];
 export type ShapeFilter = (typeof SHAPE_OPTIONS)[number];
 

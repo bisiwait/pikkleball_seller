@@ -1,0 +1,41 @@
+name: Sync Japan Retailer Prices
+
+on:
+  schedule:
+    # Every day at 07:00 UTC (16:00 JST) — after US retailer scrape
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-jp-retailers
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Amazon.co.jp → Rakuten → Yahoo Shopping
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync Japan affiliate retailer prices
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          AMAZON_PA_API_ACCESS_KEY: ${{ secrets.AMAZON_PA_API_ACCESS_KEY }}
+          AMAZON_PA_API_SECRET_KEY: ${{ secrets.AMAZON_PA_API_SECRET_KEY }}
+          AFFILIATE_AMAZON_JP_TAG: ${{ secrets.AFFILIATE_AMAZON_JP_TAG }}
+          RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
+          YAHOO_SHOPPING_APP_ID: ${{ secrets.YAHOO_SHOPPING_APP_ID }}
+        run: npm run sync:jp

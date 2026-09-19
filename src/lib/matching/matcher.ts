@@ -8,6 +8,7 @@ export interface ExternalProductInput {
   price: number;
   url: string;
   inStock?: boolean;
+  currency?: string;
 }
 
 export interface MasterGearRecord {
@@ -32,10 +33,11 @@ export interface GearMatchResult {
   extractedBrand: string | null;
 }
 
-const AUTO_MATCH_THRESHOLD = 0.85;
+const AUTO_MATCH_THRESHOLD = 0.8;
 const CANDIDATE_THRESHOLD = 0.6;
 
 const NOISE_PATTERNS: RegExp[] = [
+  /\b\d+(?:\.\d+)?\s*mm\b/gi,
   /\bpickleball\s*paddle\b/gi,
   /\bpickleball\b/gi,
   /\bpaddle\b/gi,
@@ -54,6 +56,9 @@ const NOISE_PATTERNS: RegExp[] = [
   /\bwith\s+cover\b/gi,
   /\bincludes\s+paddle\s+cover\b/gi,
   /\bpre[- ]?order\b/gi,
+  /\brainbow\b/gi,
+  /\bsummer\b/gi,
+  /\basia\b/gi,
   /\b(black|white|blue|red|purple|pink|green|gold|silver|orange|yellow|violet|ultraviolet|infrared|electric)\b/gi,
 ];
 
@@ -61,12 +66,18 @@ const BRAND_ALIASES: Record<string, string> = {
   sixzero: "Six Zero",
   "six zero": "Six Zero",
   "6.0": "Six Zero",
+  "bread&butter": "Bread & Butter",
   "b&b": "Bread & Butter",
   "bread and butter": "Bread & Butter",
   "bread & butter": "Bread & Butter",
   bnb: "Bread & Butter",
-  vatic: "Vatic Pro",
+  vaticpro: "Vatic Pro",
   "vatic pro": "Vatic Pro",
+  vatic: "Vatic Pro",
+  "honolulu pickleball company": "Honolulu",
+  "honolulu pickleball co.": "Honolulu",
+  "honolulu pickleball co": "Honolulu",
+  "honolulu pickleball": "Honolulu",
   honolulu: "Honolulu",
   hpc: "Honolulu",
   "808 pickle": "Honolulu",
@@ -82,9 +93,6 @@ const BRAND_ALIASES: Record<string, string> = {
   head: "Head",
   wilson: "Wilson",
   friday: "Friday",
-  "honolulu pickleball company": "Honolulu",
-  "honolulu pickleball co": "Honolulu",
-  "honolulu pickleball co.": "Honolulu",
 };
 
 const MODEL_ALIASES: Record<string, string> = {
@@ -150,6 +158,7 @@ export function normalizeBrandName(raw: string): string {
 
 export function normalizeComparisonText(raw: string): string {
   let text = stripDiacritics(raw).toLowerCase();
+  text = text.replace(/[\u3040-\u30ff\u3400-\u9fff]/g, " ");
   for (const pattern of NOISE_PATTERNS) {
     text = text.replace(pattern, " ");
   }
@@ -167,10 +176,19 @@ export function normalizeComparisonText(raw: string): string {
 }
 
 export function extractThicknessMm(text: string): number | null {
-  const match = text.match(/(\d+(?:\.\d+)?)\s*mm\b/i);
-  if (!match) return null;
-  const value = Number(match[1]);
-  return Number.isFinite(value) ? value : null;
+  const explicit = text.match(/(\d+(?:\.\d+)?)\s*(?:mm|ミリ)\b/i);
+  if (explicit) {
+    const value = Number(explicit[1]);
+    if (Number.isFinite(value)) return value;
+  }
+
+  const compact = text.match(/\b(?:hybrid|pro|max)[\s-]*(\d{2}(?:\.\d)?)\b/i);
+  if (compact) {
+    const value = Number(compact[1]);
+    if (Number.isFinite(value) && value >= 8 && value <= 22) return value;
+  }
+
+  return null;
 }
 
 function gearThicknessMm(gear: MasterGearRecord): number | null {

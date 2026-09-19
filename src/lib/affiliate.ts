@@ -4,6 +4,8 @@ import { appendAffiliateParams } from "@/lib/format";
 export const RETAILER_AFFILIATE_ENV: Record<string, string> = {
   Amazon: "AFFILIATE_AMAZON_TAG",
   "Amazon.co.jp": "AFFILIATE_AMAZON_JP_TAG",
+  "楽天市場": "AFFILIATE_RAKUTEN_ID",
+  "Yahoo!ショッピング": "VALUECOMMERCE_SID",
   "Pickleball Central": "AFFILIATE_PICKLEBALL_CENTRAL",
   "Pickleball Warehouse": "AFFILIATE_PICKLEBALL_WAREHOUSE",
   JustPaddles: "AFFILIATE_JUSTPADDLES",
@@ -19,6 +21,24 @@ function readAffiliateId(retailerName: string): string | null {
 
   const value = process.env[envKey]?.trim();
   return value || null;
+}
+
+function wrapRakutenAffiliateUrl(productUrl: string, affiliateId: string): string {
+  const params = new URLSearchParams({ pc: productUrl });
+  return `https://hb.afl.rakuten.co.jp/hgc/${affiliateId}/?${params.toString()}`;
+}
+
+function wrapValueCommerceUrl(
+  productUrl: string,
+  sid: string,
+  pid: string,
+): string {
+  const params = new URLSearchParams({
+    sid,
+    pid,
+    vc_url: productUrl,
+  });
+  return `https://ck.jp.ap.valuecommerce.com/sclick?${params.toString()}`;
 }
 
 /**
@@ -51,6 +71,21 @@ export function buildAffiliateProductUrl(
   retailerName: string,
   template: string | null,
 ): string {
+  if (retailerName === "楽天市場") {
+    const affiliateId = readAffiliateId(retailerName);
+    if (affiliateId) {
+      return wrapRakutenAffiliateUrl(productUrl, affiliateId);
+    }
+  }
+
+  if (retailerName === "Yahoo!ショッピング") {
+    const sid = readAffiliateId(retailerName);
+    const pid = (process.env.VALUECOMMERCE_YAHOO_PID ?? "").trim();
+    if (sid && pid) {
+      return wrapValueCommerceUrl(productUrl, sid, pid);
+    }
+  }
+
   const resolved = resolveAffiliateTemplate(retailerName, template);
   return appendAffiliateParams(productUrl, resolved);
 }

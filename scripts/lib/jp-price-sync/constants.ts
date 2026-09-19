@@ -1,0 +1,15 @@
+import { JP_AFFILIATE_RETAILER_NAMES } from "../../../src/lib/market/retailers";
+
+/** Minimum listing price (yen) to treat as a paddle, not an accessory. */
+export const MIN_JP_PADDLE_PRICE_YEN = 10000;
+
+/** Pause between Amazon PA-API calls (1 req/s limit). */
+export const AMAZON_API_DELAY_MS = 1100;
+
+/** Pause between Rakuten Ichiba API calls. */
+export const RAKUTEN_API_DELAY_MS = 600;
+
+/** Pause between Yahoo Shopping API calls. */
+export const YAHOO_API_DELAY_MS = 600;
+
+export const JP_SYNC_RETAILER_ORDER = [...JP_AFFILIATE_RETAILER_NAMES] as const;

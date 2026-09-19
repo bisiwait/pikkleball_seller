@@ -16,6 +16,7 @@
     "db:prune-non-paddles": "tsx scripts/prune-non-paddle-gears.ts",
     "seed:retailers": "tsx scripts/seed-retailers.ts",
     "scrape:retailers": "tsx scripts/scrape-and-match-retailers.ts",
+    "sync:jp": "tsx scripts/sync-jp-retailers.ts",
     "check:security": "tsx scripts/check-env-security.ts",
     "verify:production": "tsx scripts/verify-production.ts",
     "test:matching": "tsx scripts/test-matching.ts",

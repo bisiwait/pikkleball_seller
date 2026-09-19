@@ -47,20 +47,35 @@ export interface PaddleImportRow {
 
 const MIN_PADDLE_PRICE = 50;
 
-/** Some Shopify stores return integer cents (e.g. "34800" → $348). */
-export function parseShopifyPriceInDollars(priceStr: string): number {
+export type ShopifyPriceCurrency = "USD" | "JPY";
+
+/** Parse a Shopify variant price in the store's currency. */
+export function parseShopifyPrice(
+  priceStr: string,
+  currency: ShopifyPriceCurrency = "USD",
+): number {
   const value = parseFloat(priceStr);
   if (!Number.isFinite(value) || value <= 0) return 0;
+
+  if (currency === "JPY") {
+    return Math.round(value);
+  }
 
   if (priceStr.includes(".")) {
     return value;
   }
 
+  // Some USD stores return integer cents (e.g. "34800" → $348).
   if (value >= 100) {
     return Math.round(value) / 100;
   }
 
   return value;
+}
+
+/** Some Shopify stores return integer cents (e.g. "34800" → $348). */
+export function parseShopifyPriceInDollars(priceStr: string): number {
+  return parseShopifyPrice(priceStr, "USD");
 }
 
 const EXCLUDE_TITLE_PATTERNS: RegExp[] = [
