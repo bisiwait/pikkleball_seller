@@ -29,7 +29,7 @@ import {
   sleep,
 } from "./lib/jp-price-sync/gear-search";
 import {
-  resolveRakutenApplicationId,
+  resolveRakutenApiConfig,
   searchRakutenProducts,
 } from "./lib/jp-price-sync/rakuten-search";
 import {
@@ -209,18 +209,20 @@ async function syncRakuten(
   gears: MasterGearRecord[],
   limit: number | null,
 ): Promise<RetailerPipelineStats> {
-  const applicationId = resolveRakutenApplicationId();
-  if (!applicationId) {
+  const rakutenConfig = resolveRakutenApiConfig();
+  if (!rakutenConfig) {
     const stats = createEmptyPipelineStats("楽天市場");
     stats.skippedScrape = 1;
-    console.log("\n⚠ 楽天市場 skipped — set RAKUTEN_APPLICATION_ID");
+    console.log(
+      "\n⚠ 楽天市場 skipped — set RAKUTEN_APPLICATION_ID and RAKUTEN_ACCESS_KEY",
+    );
     return stats;
   }
 
   return syncMarketplaceByGearSearch(supabase, gears, {
     retailerName: "楽天市場",
     stepLabel: "[2/3]",
-    search: (keyword) => searchRakutenProducts(keyword, applicationId),
+    search: (keyword) => searchRakutenProducts(keyword, rakutenConfig),
     delayMs: RAKUTEN_API_DELAY_MS,
     limit,
   });

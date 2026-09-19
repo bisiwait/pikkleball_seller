@@ -10,6 +10,21 @@ export function buildJpSearchKeyword(gear: MasterGearRecord): string {
   return `${gear.brand} ${gear.model} ピックルボール パドル`;
 }
 
+/** Rakuten rejects some tokens (e.g. "&", single-byte "V") — normalize before search. */
+export function sanitizeRakutenKeyword(keyword: string): string {
+  return keyword
+    .replace(/&/g, " ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .filter((token) => {
+      if (!token) return false;
+      if (/^[\x00-\x7F]+$/.test(token)) return token.length >= 2;
+      return token.length >= 1;
+    })
+    .join(" ")
+    .trim();
+}
+
 export function isLikelyJpPaddleListing(external: ExternalProductInput): boolean {
   if (external.currency === "JPY" && external.price < MIN_JP_PADDLE_PRICE_YEN) {
     return false;

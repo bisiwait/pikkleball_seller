@@ -1,12 +1,33 @@
 import type { ExternalProductInput } from "../../../src/lib/matching/matcher";
 import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
+import { sanitizeRakutenKeyword } from "./gear-search";
 
 const SEARCH_ENDPOINT =
-  "https://app.rakuten.co.jp/services/api/IchibaItem/Search/20170706";
+  "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701";
 
+export interface RakutenApiConfig {
+  applicationId: string;
+  accessKey: string;
+  affiliateId: string | null;
+}
+
+export function resolveRakutenApiConfig(): RakutenApiConfig | null {
+  const applicationId = (process.env.RAKUTEN_APPLICATION_ID ?? "").trim();
+  const accessKey = (process.env.RAKUTEN_ACCESS_KEY ?? "").trim();
+  const affiliateId = (process.env.AFFILIATE_RAKUTEN_ID ?? "").trim();
+
+  if (!applicationId || !accessKey) return null;
+
+  return {
+    applicationId,
+    accessKey,
+    affiliateId: affiliateId || null,
+  };
+}
+
+/** @deprecated Use resolveRakutenApiConfig */
 export function resolveRakutenApplicationId(): string | null {
-  const appId = (process.env.RAKUTEN_APPLICATION_ID ?? "").trim();
-  return appId || null;
+  return resolveRakutenApiConfig()?.applicationId ?? null;
 }
 
 interface RakutenItem {
@@ -17,7 +38,8 @@ interface RakutenItem {
 }
 
 interface RakutenSearchResponse {
-  Items?: Array<{ Item?: RakutenItem }>;
+  Items?: RakutenItem[];
+  items?: RakutenItem[];
   error?: string;
   error_description?: string;
 }
@@ -46,18 +68,31 @@ function itemToExternalProduct(item: RakutenItem): ExternalProductInput | null {
 
 export async function searchRakutenProducts(
   keyword: string,
-  applicationId: string,
+  config: RakutenApiConfig,
 ): Promise<ExternalProductInput[]> {
+  const sanitized = sanitizeRakutenKeyword(keyword);
+  if (!sanitized) {
+    throw new Error("Rakuten search failed: keyword is empty after sanitization");
+  }
+
   const params = new URLSearchParams({
-    applicationId,
-    keyword,
+    applicationId: config.applicationId,
+    accessKey: config.accessKey,
+    keyword: sanitized,
     sort: "+itemPrice",
     hits: "10",
     formatVersion: "2",
+    format: "json",
+    availability: "1",
+    minPrice: String(MIN_JP_PADDLE_PRICE_YEN),
   });
 
+  if (config.affiliateId) {
+    params.set("affiliateId", config.affiliateId);
+  }
+
   const response = await fetch(`${SEARCH_ENDPOINT}?${params.toString()}`, {
-    headers: { Accept: "application/json", "User-Agent": "GearCompare/1.0" },
+    headers: { Accept: "application/json", "User-Agent": "PBPrice/1.0" },
   });
 
   const body = (await response.json()) as RakutenSearchResponse;
@@ -67,10 +102,11 @@ export async function searchRakutenProducts(
     throw new Error(`Rakuten search failed: ${message}`);
   }
 
+  const rows = body.Items ?? body.items ?? [];
   const products: ExternalProductInput[] = [];
 
-  for (const row of body.Items ?? []) {
-    const external = itemToExternalProduct(row.Item ?? {});
+  for (const item of rows) {
+    const external = itemToExternalProduct(item);
     if (external) products.push(external);
   }
 
