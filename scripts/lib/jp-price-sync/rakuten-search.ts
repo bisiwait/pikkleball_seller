@@ -80,7 +80,7 @@ export async function searchRakutenProducts(
     accessKey: config.accessKey,
     keyword: sanitized,
     sort: "+itemPrice",
-    hits: "10",
+    hits: "30",
     formatVersion: "2",
     format: "json",
     availability: "1",

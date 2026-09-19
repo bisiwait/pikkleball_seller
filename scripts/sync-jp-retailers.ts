@@ -25,7 +25,8 @@ import {
 } from "./lib/jp-price-sync/amazon-paapi";
 import {
   buildJpSearchKeyword,
-  pickBestListingForGear,
+  buildJpSearchKeywordFallback,
+  pickBestListingMatch,
   sleep,
 } from "./lib/jp-price-sync/gear-search";
 import {
@@ -40,8 +41,9 @@ import {
   createEmptyPipelineStats,
   printGrandSummary,
   printPipelineSummary,
-  processRetailerListings,
+  processJpGearSearchMatches,
   type DbRetailer,
+  type JpGearSearchMatch,
   type RetailerPipelineStats,
 } from "./lib/retailer-pipeline";
 import { createAdminClient } from "./lib/supabase-admin";
@@ -139,7 +141,7 @@ async function syncMarketplaceByGearSearch(
 ): Promise<RetailerPipelineStats> {
   const retailer = await loadRetailerByName(supabase, input.retailerName);
   const targetGears = input.limit ? gears.slice(0, input.limit) : gears;
-  const listings: import("../src/lib/matching/matcher").ExternalProductInput[] = [];
+  const matches: JpGearSearchMatch[] = [];
 
   console.log(
     `\n${input.stepLabel} ${input.retailerName} — searching ${targetGears.length} gears`,
@@ -147,15 +149,25 @@ async function syncMarketplaceByGearSearch(
 
   for (let index = 0; index < targetGears.length; index += 1) {
     const gear = targetGears[index];
-    const keyword = buildJpSearchKeyword(gear);
 
     try {
-      const candidates = await input.search(keyword);
-      const best = pickBestListingForGear(candidates, gear, gears);
-      if (best) {
-        listings.push(best);
+      let candidates = await input.search(buildJpSearchKeyword(gear));
+      let picked = pickBestListingMatch(candidates, gear, gears);
+
+      if (!picked) {
+        const fallbackKeyword = buildJpSearchKeywordFallback(gear);
+        const primaryKeyword = buildJpSearchKeyword(gear);
+        if (fallbackKeyword !== primaryKeyword) {
+          await sleep(input.delayMs);
+          candidates = await input.search(fallbackKeyword);
+          picked = pickBestListingMatch(candidates, gear, gears);
+        }
+      }
+
+      if (picked) {
+        matches.push({ gear, external: picked.external, score: picked.score });
         console.log(
-          `  ✓ ${gear.brand} ${gear.model} — ¥${best.price.toLocaleString("ja-JP")}`,
+          `  ✓ ${gear.brand} ${gear.model} — ¥${picked.external.price.toLocaleString("ja-JP")}`,
         );
       } else {
         console.warn(`  ✗ ${gear.brand} ${gear.model} — no match`);
@@ -170,12 +182,7 @@ async function syncMarketplaceByGearSearch(
     }
   }
 
-  const stats = await processRetailerListings(
-    supabase,
-    retailer,
-    listings,
-    gears,
-  );
+  const stats = await processJpGearSearchMatches(supabase, retailer, matches);
   printPipelineSummary(stats);
   return stats;
 }

@@ -10,7 +10,7 @@ import {
 import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
 
 /** Minimum model-token coverage for JP marketplace titles (often katakana). */
-const JP_MODEL_TOKEN_COVERAGE_MIN = 0.34;
+const JP_MODEL_TOKEN_COVERAGE_MIN = 0.25;
 
 /** Katakana / romaji hints for model tokens stripped by normalizeComparisonText. */
 const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
@@ -26,10 +26,45 @@ const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
   tempest: ["テンペスト", "tempest"],
   graphite: ["グラフ", "graphite"],
   champion: ["チャンピオン", "champion"],
+  ruby: ["ルビー", "ruby"],
+  invicta: ["インビクタ", "invicta"],
+  halogen: ["ハロゲン", "halogen"],
+  wave: ["ウェーブ", "wave"],
+  warrior: ["ウォリアー", "warrior"],
+  edge: ["エッジ", "edge"],
+  blucore: ["ブルーコア", "blucore"],
+  rush: ["ラッシュ", "rush"],
+  nexus: ["ネクサス", "nexus"],
+  helix: ["ヘリックス", "helix"],
+  power: ["パワー", "power"],
+  control: ["コントロール", "control"],
+  elongated: ["イロンゲイテッド", "elongated"],
+  standard: ["スタンダード", "standard"],
+  pro: ["プロ", "pro"],
+  cfs: ["cfs"],
+  c2: ["c2"],
+  cgs: ["cgs"],
+  cas: ["cas"],
+  ss25: ["ss25"],
 };
 
 export function buildJpSearchKeyword(gear: MasterGearRecord): string {
-  return `${gear.brand} ${gear.model} ピックルボール パドル`;
+  const modelCore = gear.model
+    .replace(/pickleball paddle/gi, " ")
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/\s+-\s+(?:standard|complete set|preorder).*$/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return `${gear.brand} ${modelCore} ピックルボール パドル`;
+}
+
+/** Shorter fallback when the full model string returns no usable hits. */
+export function buildJpSearchKeywordFallback(gear: MasterGearRecord): string {
+  const tokens = normalizeComparisonText(gear.model)
+    .split(/\s+/)
+    .filter((token) => token.length >= 2 && token !== "pickleball" && token !== "paddle")
+    .slice(0, 3);
+  return `${gear.brand} ${tokens.join(" ")} パドル`;
 }
 
 /** Rakuten rejects some tokens (e.g. "&", single-byte "V") — normalize before search. */
@@ -114,6 +149,14 @@ export function pickBestListingForGear(
   targetGear: MasterGearRecord,
   allGears: MasterGearRecord[],
 ): ExternalProductInput | null {
+  return pickBestListingMatch(candidates, targetGear, allGears)?.external ?? null;
+}
+
+export function pickBestListingMatch(
+  candidates: ExternalProductInput[],
+  targetGear: MasterGearRecord,
+  allGears: MasterGearRecord[],
+): { external: ExternalProductInput; score: number } | null {
   const knownBrands = [...new Set(allGears.map((gear) => gear.brand))];
   let best: { external: ExternalProductInput; score: number } | null = null;
 
@@ -128,7 +171,7 @@ export function pickBestListingForGear(
     }
   }
 
-  return best?.external ?? null;
+  return best;
 }
 
 export function sleep(ms: number): Promise<void> {

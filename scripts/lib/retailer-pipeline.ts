@@ -154,6 +154,61 @@ async function upsertGearPrice(
   }
 }
 
+export interface JpGearSearchMatch {
+  gear: MasterGearRecord;
+  external: ExternalProductInput;
+  score: number;
+}
+
+export async function processJpGearSearchMatches(
+  supabase: SupabaseClient,
+  retailer: DbRetailer,
+  matches: JpGearSearchMatch[],
+): Promise<RetailerPipelineStats> {
+  const stats = createEmptyPipelineStats(retailer.name);
+  stats.scraped = matches.length;
+  stats.total = matches.length;
+
+  console.log(`\n→ ${retailer.name} (${matches.length} gear matches)`);
+
+  for (const match of matches) {
+    try {
+      const effectivePrice = calculateEffectivePrice(
+        match.external.price,
+        retailer.discount_rate,
+      );
+
+      await upsertMapping(supabase, {
+        retailerId: retailer.id,
+        external: match.external,
+        gearId: match.gear.id,
+        score: match.score,
+        isVerified: true,
+      });
+      await upsertGearPrice(supabase, {
+        gearId: match.gear.id,
+        retailerId: retailer.id,
+        external: match.external,
+        effectivePrice,
+      });
+
+      stats.autoMatched += 1;
+      stats.pricesUpdated += 1;
+      console.log(
+        `  ✓ ${match.gear.brand} ${match.gear.model} (${match.score}) — ${formatListingPrice(match.external)}`,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      stats.errors.push(`${match.external.url}: ${message}`);
+      console.error(
+        `  ✗ ${truncate(match.gear.model, 48)}: ${message}`,
+      );
+    }
+  }
+
+  return stats;
+}
+
 export async function processRetailerListings(
   supabase: SupabaseClient,
   retailer: DbRetailer,
