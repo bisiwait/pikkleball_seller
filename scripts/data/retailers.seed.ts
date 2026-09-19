@@ -74,19 +74,6 @@ const JP_DOMESTIC: ShippingPolicy = {
   },
 };
 
-const JP_DOMESTIC_FREE_OVER_30K: ShippingPolicy = {
-  ships_to: ["JP"],
-  estimates: {
-    JP: {
-      min: 0,
-      max: 880,
-      currency: "JPY",
-      free_over: 30000,
-      note: "3万円以上で送料無料の場合あり",
-    },
-  },
-};
-
 export const RETAILER_SEEDS: RetailerSeed[] = [
   {
     name: "Six Zero",
@@ -277,16 +264,6 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
     affiliate_param_template: null,
     shipping_policy: JP_DOMESTIC,
     scraper: "none",
-  },
-  {
-    name: "Pickleball ONE",
-    market: "jp",
-    base_url: "https://pickleball-jpn.shop",
-    coupon_code: null,
-    discount_rate: null,
-    affiliate_param_template: null,
-    shipping_policy: JP_DOMESTIC_FREE_OVER_30K,
-    scraper: "shopify",
   },
 ];
 

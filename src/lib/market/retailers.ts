@@ -3,7 +3,6 @@ export const JP_AFFILIATE_RETAILER_NAMES = [
   "Amazon.co.jp",
   "楽天市場",
   "Yahoo!ショッピング",
-  "Pickleball ONE",
 ] as const;
 
 export type JpAffiliateRetailerName = (typeof JP_AFFILIATE_RETAILER_NAMES)[number];
@@ -14,6 +13,7 @@ export const JP_AFFILIATE_RETAILER_SET = new Set<string>(
 
 /** Legacy JP retailers removed from the Japan site (pruned by seed:retailers). */
 export const DEPRECATED_JP_RETAILER_NAMES = [
+  "Pickleball ONE",
   "PayPayモール",
   "デカトロン",
   "PICKLEMALL",
