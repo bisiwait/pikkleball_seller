@@ -174,6 +174,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               </p>
               <Link
                 href={`/api/redirect/${bestOffer.priceId}`}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
                 ショップへ行く

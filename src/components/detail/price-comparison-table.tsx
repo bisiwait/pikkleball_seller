@@ -232,6 +232,8 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                   <div className="w-full lg:w-auto">
                     <Link
                       href={`/api/redirect/${price.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
                       {isSearchLink ? "Amazonで探す" : "ショップへ"}
