@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
 import { getSiteMarket } from "@/lib/market/server";
@@ -158,9 +159,15 @@ async function fetchPickleballGears(): Promise<GearWithPrices[]> {
   );
 }
 
+const getCachedPickleballGears = unstable_cache(
+  async () => fetchPickleballGears(),
+  ["pickleball-gears"],
+  { revalidate: 300 },
+);
+
 export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
   const market = await getSiteMarket();
-  const gears = await fetchPickleballGears();
+  const gears = await getCachedPickleballGears();
 
   return applyMarketFilter(
     gears.filter((gear) => isPickleballPaddleGear(gear)),

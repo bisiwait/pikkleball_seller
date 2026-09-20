@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
-import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
+import { Suspense } from "react";
+import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { DestinationSelector } from "@/components/shared/destination-selector";
-import {
-  filterGears,
-  getAvailableBrands,
-  getBrandsWithInventory,
-  parseCatalogFilters,
-  PRICE_PRESETS_JPY,
-} from "@/lib/catalog/filters";
+import { parseCatalogFilters } from "@/lib/catalog/filters";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
@@ -32,9 +26,6 @@ export default async function PickleballCatalogPage({
   const isJapanSite = market === "jp";
   const filters = parseCatalogFilters(params);
   const allGears = await getPickleballCatalog();
-  const filteredGears = filterGears(allGears, filters, destination);
-  const availableBrands = getAvailableBrands(allGears);
-  const brandsWithInventory = getBrandsWithInventory(allGears);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -59,45 +50,20 @@ export default async function PickleballCatalogPage({
         </div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
-        <CatalogFiltersPanel
-          filters={filters}
-          availableBrands={availableBrands}
-          brandsWithInventory={brandsWithInventory}
-          catalogGears={allGears}
-          showProfileFilters={isJapanSite}
-          pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
+      <Suspense
+        fallback={
+          <div className="rounded-xl border border-zinc-200 bg-white px-6 py-16 text-center text-sm text-zinc-500">
+            カタログを読み込み中…
+          </div>
+        }
+      >
+        <PickleballCatalogClient
+          gears={allGears}
+          destination={destination}
+          siteMarket={market}
+          initialFilters={filters}
         />
-
-        <section>
-          <p className="mb-4 text-sm text-zinc-500">
-            {filteredGears.length} / {allGears.length}{" "}
-            {isJapanSite ? "本（国内取扱）" : "paddles"}
-          </p>
-
-          {filteredGears.length > 0 ? (
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {filteredGears.map((gear) => (
-                <CatalogGearCard
-                  key={gear.id}
-                  gear={gear}
-                  destination={destination}
-                  siteMarket={market}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
-              <p className="font-medium text-zinc-900">
-                条件に一致するパドルがありません
-              </p>
-              <p className="mt-2 text-sm text-zinc-500">
-                フィルターを変更するか、クリアしてください。
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
+      </Suspense>
     </div>
   );
 }

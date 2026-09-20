@@ -8,6 +8,7 @@ interface SpecTagsProps {
   model: string;
   specs: Gear["specs"];
   siteMarket?: SiteMarket;
+  profileTags?: string[];
 }
 
 export function SpecTags({
@@ -15,6 +16,7 @@ export function SpecTags({
   model,
   specs,
   siteMarket = "intl",
+  profileTags,
 }: SpecTagsProps) {
   const tags: string[] = [];
   const isJapanSite = siteMarket === "jp";
@@ -27,7 +29,9 @@ export function SpecTags({
   if (specs.weight_avg_oz) tags.push(`${specs.weight_avg_oz} oz`);
 
   if (isJapanSite) {
-    for (const tag of getProfileTagLabels({ brand, model, specs })) {
+    const extraTags =
+      profileTags ?? getProfileTagLabels({ brand, model, specs });
+    for (const tag of extraTags) {
       if (!tags.includes(tag)) tags.push(tag);
     }
   }

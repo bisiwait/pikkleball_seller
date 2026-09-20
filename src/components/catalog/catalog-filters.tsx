@@ -1,13 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  buildFilterSearchParams,
   brandHasInventory,
   filtersAreActive,
-  getProfileFilterInventory,
   PRICE_PRESETS,
   SHAPE_OPTIONS,
   THICKNESS_OPTIONS,
@@ -18,16 +15,24 @@ import {
   GENERATION_OPTIONS,
   PLAY_STYLE_OPTIONS,
   SURFACE_FILTER_OPTIONS,
+  type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
 import { formatShape } from "@/lib/format";
-import type { GearWithPrices } from "@/types/gear";
+
+interface ProfileInventory {
+  playStyles: Set<PlayStyle>;
+  generations: Set<string>;
+  surfaces: Set<string>;
+  cores: Set<string>;
+}
 
 interface CatalogFiltersProps {
   filters: CatalogFilters;
   availableBrands: string[];
   brandsWithInventory: Set<string>;
-  catalogGears: GearWithPrices[];
+  profileInventory: ProfileInventory;
   showProfileFilters?: boolean;
+  onApply: (filters: CatalogFilters) => void;
   pricePresets?: readonly {
     label: string;
     min: number | undefined;
@@ -59,24 +64,33 @@ export function CatalogFiltersPanel({
   filters,
   availableBrands,
   brandsWithInventory,
-  catalogGears,
+  profileInventory,
   showProfileFilters = false,
+  onApply,
   pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const profileInventory = getProfileFilterInventory(catalogGears);
+  const [queryInput, setQueryInput] = useState(filters.query);
+  const filtersRef = useRef(filters);
+  filtersRef.current = filters;
 
-  function apply(next: CatalogFilters) {
-    const params = buildFilterSearchParams(next);
-    const query = params.toString();
-    startTransition(() => {
-      router.push(query ? `/pickleball?${query}` : "/pickleball");
-    });
-  }
+  useEffect(() => {
+    setQueryInput(filters.query);
+  }, [filters.query]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const nextQuery = queryInput.trim();
+      if (nextQuery !== filtersRef.current.query) {
+        onApply({ ...filtersRef.current, query: nextQuery });
+      }
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [queryInput, onApply]);
 
   function clearAll() {
-    apply(EMPTY_FILTERS);
+    setQueryInput("");
+    onApply(EMPTY_FILTERS);
   }
 
   const activePricePreset = pricePresets.find(
@@ -85,9 +99,7 @@ export function CatalogFiltersPanel({
   )?.label;
 
   return (
-    <aside
-      className={`space-y-6 rounded-xl border border-zinc-200 bg-white p-5 ${isPending ? "opacity-60" : ""}`}
-    >
+    <aside className="space-y-6 rounded-xl border border-zinc-200 bg-white p-5">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-zinc-900">絞り込み</h2>
         {filtersAreActive(filters) && (
@@ -103,29 +115,13 @@ export function CatalogFiltersPanel({
 
       {showProfileFilters ? (
         <FilterSection title="キーワード">
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              const formData = new FormData(event.currentTarget);
-              apply({
-                ...filters,
-                query: String(formData.get("q") ?? "").trim(),
-              });
-            }}
-          >
-            <input
-              name="q"
-              defaultValue={filters.query}
-              placeholder="例: Hyperion 攻撃型 カーボン"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-            />
-            <button
-              type="submit"
-              className="mt-2 w-full rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white hover:bg-zinc-700"
-            >
-              検索
-            </button>
-          </form>
+          <input
+            value={queryInput}
+            onChange={(event) => setQueryInput(event.target.value)}
+            placeholder="例: Hyperion 攻撃型 カーボン"
+            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          />
+          <p className="mt-2 text-xs text-zinc-400">入力後すぐに絞り込みます</p>
         </FilterSection>
       ) : null}
 
@@ -149,7 +145,7 @@ export function CatalogFiltersPanel({
                   checked={isChecked}
                   disabled={!hasInventory}
                   onChange={() =>
-                    apply({
+                    onApply({
                       ...filters,
                       brands: toggleValue(filters.brands, brand),
                     })
@@ -173,7 +169,7 @@ export function CatalogFiltersPanel({
                 active={filters.playStyles.includes(option.value)}
                 disabled={!profileInventory.playStyles.has(option.value)}
                 onClick={() =>
-                  apply({
+                  onApply({
                     ...filters,
                     playStyles: toggleValue(filters.playStyles, option.value),
                   })
@@ -194,7 +190,7 @@ export function CatalogFiltersPanel({
                 active={filters.generations.includes(option.value)}
                 disabled={!profileInventory.generations.has(option.value)}
                 onClick={() =>
-                  apply({
+                  onApply({
                     ...filters,
                     generations: toggleValue(filters.generations, option.value),
                   })
@@ -213,7 +209,7 @@ export function CatalogFiltersPanel({
               label={`${value}mm`}
               active={filters.thickness.includes(value)}
               onClick={() =>
-                apply({
+                onApply({
                   ...filters,
                   thickness: toggleValue(filters.thickness, value),
                 })
@@ -231,7 +227,7 @@ export function CatalogFiltersPanel({
               label={formatShape(shape)}
               active={filters.shapes.includes(shape)}
               onClick={() =>
-                apply({
+                onApply({
                   ...filters,
                   shapes: toggleValue(filters.shapes, shape),
                 })
@@ -251,7 +247,7 @@ export function CatalogFiltersPanel({
                 active={filters.surfaces.includes(option.value)}
                 disabled={!profileInventory.surfaces.has(option.value)}
                 onClick={() =>
-                  apply({
+                  onApply({
                     ...filters,
                     surfaces: toggleValue(filters.surfaces, option.value),
                   })
@@ -272,7 +268,7 @@ export function CatalogFiltersPanel({
                 active={filters.cores.includes(option.value)}
                 disabled={!profileInventory.cores.has(option.value)}
                 onClick={() =>
-                  apply({
+                  onApply({
                     ...filters,
                     cores: toggleValue(filters.cores, option.value),
                   })
@@ -292,7 +288,7 @@ export function CatalogFiltersPanel({
                 name="price"
                 checked={activePricePreset === preset.label}
                 onChange={() =>
-                  apply({
+                  onApply({
                     ...filters,
                     minPrice: preset.min,
                     maxPrice: preset.max,

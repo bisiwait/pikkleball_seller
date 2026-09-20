@@ -5,20 +5,24 @@ import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
-import type { GearWithPrices } from "@/types/gear";
+import type { GearWithPrices, LowestOffer } from "@/types/gear";
 
 interface CatalogGearCardProps {
   gear: GearWithPrices;
   destination: DestinationCountry;
   siteMarket?: SiteMarket;
+  offer?: LowestOffer | null;
+  profileTags?: string[];
 }
 
 export function CatalogGearCard({
   gear,
   destination,
   siteMarket = "intl",
+  offer: offerProp,
+  profileTags,
 }: CatalogGearCardProps) {
-  const offer = getLowestOffer(gear, destination);
+  const offer = offerProp ?? getLowestOffer(gear, destination);
 
   return (
     <Link
@@ -45,6 +49,7 @@ export function CatalogGearCard({
           model={gear.model}
           specs={gear.specs}
           siteMarket={siteMarket}
+          profileTags={profileTags}
         />
       </div>
 
