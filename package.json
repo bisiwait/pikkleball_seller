@@ -21,7 +21,8 @@
     "verify:production": "tsx scripts/verify-production.ts",
     "test:matching": "tsx scripts/test-matching.ts",
     "test:affiliate": "tsx scripts/test-affiliate-links.ts",
-    "test:comparison": "tsx scripts/test-price-comparison.ts"
+    "test:comparison": "tsx scripts/test-price-comparison.ts",
+    "bootstrap:amazon-jp": "tsx scripts/bootstrap-amazon-jp-search-links.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

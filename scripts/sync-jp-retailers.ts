@@ -24,6 +24,11 @@ import {
   searchAmazonJpProducts,
 } from "./lib/jp-price-sync/amazon-paapi";
 import {
+  loadAmazonJpRetailerId,
+  loadGearsWithOtherJpPrices,
+  upsertAmazonJpSearchLinks,
+} from "./lib/jp-price-sync/amazon-search-links";
+import {
   buildJpSearchKeyword,
   buildJpSearchKeywordFallback,
   pickBestListingMatch,
@@ -194,11 +199,35 @@ async function syncAmazonJp(
 ): Promise<RetailerPipelineStats> {
   const config = resolveAmazonPaApiConfig();
   if (!config) {
-    const stats = createEmptyPipelineStats("Amazon.co.jp");
-    stats.skippedScrape = 1;
+    const affiliateTag = (process.env.AFFILIATE_AMAZON_JP_TAG ?? "").trim();
+    if (!affiliateTag) {
+      const stats = createEmptyPipelineStats("Amazon.co.jp");
+      stats.skippedScrape = 1;
+      console.log(
+        "\n⚠ Amazon.co.jp skipped — set AFFILIATE_AMAZON_JP_TAG (PA-API keys optional until full approval)",
+      );
+      return stats;
+    }
+
     console.log(
-      "\n⚠ Amazon.co.jp skipped — set AMAZON_PA_API_ACCESS_KEY, AMAZON_PA_API_SECRET_KEY, AFFILIATE_AMAZON_JP_TAG",
+      "\n[1/3] Amazon.co.jp — PA-API unavailable, bootstrapping search affiliate links",
     );
+
+    const amazonRetailerId = await loadAmazonJpRetailerId(supabase);
+    const candidates = await loadGearsWithOtherJpPrices(supabase);
+    const targetGears = limit ? candidates.slice(0, limit) : candidates;
+
+    const upserted = await upsertAmazonJpSearchLinks(
+      supabase,
+      targetGears,
+      amazonRetailerId,
+    );
+
+    const stats = createEmptyPipelineStats("Amazon.co.jp");
+    stats.total = targetGears.length;
+    stats.pricesUpdated = upserted;
+    stats.autoMatched = upserted;
+    printPipelineSummary(stats);
     return stats;
   }
 

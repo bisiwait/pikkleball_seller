@@ -1,3 +1,4 @@
+import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
 import type { DestinationCountry } from "@/lib/shipping";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type {
@@ -138,12 +139,17 @@ function compareOffers(a: LowestOffer, b: LowestOffer): number {
   return a.effectivePrice - b.effectivePrice;
 }
 
+function hasComparablePrice(price: GearPriceWithRetailer): boolean {
+  return !isAmazonJpSearchUrl(price.product_url);
+}
+
 export function getLowestOffer(
   gear: GearWithPrices,
   destination: DestinationCountry = "JP",
 ): LowestOffer | null {
-  const inStock = gear.gear_prices.filter((price) => price.in_stock);
-  const pool = inStock.length > 0 ? inStock : gear.gear_prices;
+  const comparable = gear.gear_prices.filter(hasComparablePrice);
+  const inStock = comparable.filter((price) => price.in_stock);
+  const pool = inStock.length > 0 ? inStock : comparable;
   if (pool.length === 0) return null;
 
   const offers = pool.map((price) => buildLowestOffer(price, destination));

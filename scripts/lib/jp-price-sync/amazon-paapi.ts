@@ -74,22 +74,8 @@ function getSignatureKey(
   return hmac(kService, "aws4_request");
 }
 
-function buildAffiliateUrl(detailPageUrl: string, partnerTag: string): string {
-  try {
-    const url = new URL(detailPageUrl);
-    if (!url.searchParams.has("tag")) {
-      url.searchParams.set("tag", partnerTag);
-    }
-    return url.toString();
-  } catch {
-    const separator = detailPageUrl.includes("?") ? "&" : "?";
-    return `${detailPageUrl}${separator}tag=${encodeURIComponent(partnerTag)}`;
-  }
-}
-
 function itemToExternalProduct(
   item: PaApiSearchItem,
-  partnerTag: string,
 ): ExternalProductInput | null {
   const listing = item.Offers?.Listings?.[0];
   const price = listing?.Price;
@@ -115,7 +101,7 @@ function itemToExternalProduct(
     title,
     brand: item.ItemInfo?.ByLineInfo?.Brand?.DisplayValue?.trim(),
     price: Math.round(amount),
-    url: buildAffiliateUrl(detailUrl, partnerTag),
+    url: detailUrl,
     inStock,
     currency,
   };
@@ -214,7 +200,7 @@ export async function searchAmazonJpProducts(
   const products: ExternalProductInput[] = [];
 
   for (const item of items) {
-    const external = itemToExternalProduct(item, config.partnerTag);
+    const external = itemToExternalProduct(item);
     if (external) products.push(external);
   }
 

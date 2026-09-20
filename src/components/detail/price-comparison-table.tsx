@@ -6,6 +6,7 @@ import {
   formatPriceRange,
   formatShippingEstimate,
 } from "@/lib/format";
+import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
@@ -34,14 +35,18 @@ function rankPrices(
 ): RankedPrice[] {
   return prices
     .map((price) => {
+      const isSearchLink = isAmazonJpSearchUrl(price.product_url);
       const landed = calculateLandedPrice(
         price.effective_price,
         price.retailers,
         destination,
         price.currency,
       );
-      const sortKey =
-        landed.landedMin != null ? landed.landedMin : price.effective_price;
+      const sortKey = isSearchLink
+        ? Number.POSITIVE_INFINITY
+        : landed.landedMin != null
+          ? landed.landedMin
+          : price.effective_price;
 
       return {
         price,
@@ -123,8 +128,11 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
         <div className="divide-y divide-zinc-100">
           {ranked.map((row) => {
             const { price } = row;
-            const discount = price.raw_price - price.effective_price;
-            const isBest = price.id === bestPriceId && price.in_stock;
+            const isSearchLink = isAmazonJpSearchUrl(price.product_url);
+            const discount =
+              isSearchLink ? 0 : price.raw_price - price.effective_price;
+            const isBest =
+              !isSearchLink && price.id === bestPriceId && price.in_stock;
             const unavailable = !row.shipsToDestination;
 
             return (
@@ -152,22 +160,32 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                       )}
                     </div>
                     <p className="mt-1 text-xs text-zinc-500 lg:hidden">
-                      実質 {formatPrice(price.effective_price, price.currency)}
+                      {isSearchLink
+                        ? "価格 要確認"
+                        : `実質 ${formatPrice(price.effective_price, price.currency)}`}
                     </p>
                   </div>
 
                   <p className="hidden text-sm text-zinc-500 line-through lg:block">
-                    {formatPrice(price.raw_price, price.currency)}
+                    {isSearchLink
+                      ? "—"
+                      : formatPrice(price.raw_price, price.currency)}
                   </p>
 
                   <div>
-                    <p className="text-base font-semibold text-emerald-700 lg:text-sm">
-                      {formatPrice(price.effective_price, price.currency)}
-                    </p>
-                    {discount > 0 && (
-                      <p className="text-xs font-medium text-emerald-600">
-                        −{formatPrice(discount, price.currency)} OFF
-                      </p>
+                    {isSearchLink ? (
+                      <p className="text-sm font-medium text-zinc-500">要確認</p>
+                    ) : (
+                      <>
+                        <p className="text-base font-semibold text-emerald-700 lg:text-sm">
+                          {formatPrice(price.effective_price, price.currency)}
+                        </p>
+                        {discount > 0 && (
+                          <p className="text-xs font-medium text-emerald-600">
+                            −{formatPrice(discount, price.currency)} OFF
+                          </p>
+                        )}
+                      </>
                     )}
                   </div>
 
@@ -184,7 +202,9 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                   </div>
 
                   <div>
-                    {row.landedMin != null && row.landedMax != null ? (
+                    {isSearchLink ? (
+                      <p className="text-sm text-zinc-400">—</p>
+                    ) : row.landedMin != null && row.landedMax != null ? (
                       <p className="text-base font-bold text-zinc-900 lg:text-sm">
                         {formatPriceRange(
                           row.landedMin,
@@ -214,7 +234,7 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                       href={`/api/redirect/${price.id}`}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
-                      ショップへ
+                      {isSearchLink ? "Amazonで探す" : "ショップへ"}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                   </div>
