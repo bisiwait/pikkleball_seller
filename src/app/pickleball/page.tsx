@@ -80,6 +80,7 @@ export default async function PickleballCatalogPage({
                   key={gear.id}
                   gear={gear}
                   destination={destination}
+                  siteMarket={market}
                 />
               ))}
             </div>

@@ -496,6 +496,7 @@ export function expandProductToImportRows(
 ): PaddleImportRow[] {
   const baseText = productSearchText(product);
   const baseSpecs = parseSpecsFromText(baseText);
+  const productDescription = stripHtml(product.body_html).slice(0, 500) || undefined;
   const imageUrl = product.images[0]?.src ?? null;
   const productUrlBase = `${shopifyBaseUrl.replace(/\/$/, "")}/products/${product.handle}`;
   const groups = groupVariantsByThickness(product);
@@ -516,6 +517,7 @@ export function expandProductToImportRows(
     const specs = {
       ...baseSpecs,
       ...parseSpecsFromText(variantText),
+      ...(productDescription ? { product_description: productDescription } : {}),
     };
     if (thickness != null) {
       specs.thickness_mm = thickness;

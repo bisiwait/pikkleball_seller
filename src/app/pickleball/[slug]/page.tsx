@@ -5,11 +5,13 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
+import { PaddleProfile } from "@/components/detail/paddle-profile";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
 import { ShareOffer } from "@/components/detail/share-offer";
 import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getLowestOffer } from "@/lib/catalog/filters";
+import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { getGearBySlug } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
@@ -25,6 +27,7 @@ export async function generateMetadata({
 }: PaddleDetailPageProps): Promise<Metadata> {
   const { slug } = await params;
   const destination = await getDestinationCountry();
+  const market = await getSiteMarket();
   const gear = await getGearBySlug(slug);
 
   if (!gear) {
@@ -32,6 +35,14 @@ export async function generateMetadata({
   }
 
   const bestOffer = getLowestOffer(gear, destination);
+  const profile =
+    market === "jp"
+      ? buildPaddleProfile({
+          brand: gear.brand,
+          model: gear.model,
+          specs: gear.specs,
+        })
+      : null;
   const priceText =
     bestOffer?.usesLandedPrice &&
     bestOffer.landedMin != null &&
@@ -46,8 +57,11 @@ export async function generateMetadata({
         : null;
 
   const description = priceText
-    ? `${gear.brand} ${gear.model} — 概算最安 ${priceText}（送料目安込み・関税別）。複数ショップの価格・クーポンを比較。`
-    : `Compare prices for ${gear.brand} ${gear.model} across retailers.`;
+    ? profile
+      ? `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}。概算最安 ${priceText}。国内ショップ価格比較。`
+      : `${gear.brand} ${gear.model} — 概算最安 ${priceText}（送料目安込み・関税別）。複数ショップの価格・クーポンを比較。`
+    : profile?.description ??
+      `Compare prices for ${gear.brand} ${gear.model} across retailers.`;
 
   return {
     title: `${gear.brand} ${gear.model} — GearCompare`,
@@ -126,7 +140,12 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           </div>
 
           <div className="mt-4">
-            <SpecTags specs={gear.specs} />
+            <SpecTags
+              brand={gear.brand}
+              model={gear.model}
+              specs={gear.specs}
+              siteMarket={market}
+            />
           </div>
 
           {bestOffer && (
@@ -190,8 +209,23 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         </div>
       </div>
 
+      {isJapanSite ? (
+        <div className="mt-10">
+          <PaddleProfile
+            brand={gear.brand}
+            model={gear.model}
+            specs={gear.specs}
+          />
+        </div>
+      ) : null}
+
       <div className="mt-10">
-        <SpecTable specs={gear.specs} />
+        <SpecTable
+          brand={gear.brand}
+          model={gear.model}
+          specs={gear.specs}
+          siteMarket={market}
+        />
       </div>
 
       <div className="mt-10">

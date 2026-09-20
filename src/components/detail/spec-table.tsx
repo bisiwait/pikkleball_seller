@@ -1,4 +1,11 @@
 import { formatShape } from "@/lib/format";
+import {
+  buildPaddleProfile,
+  formatSpecValueJa,
+  getProfileTagLabels,
+  JP_SPEC_LABELS,
+} from "@/lib/catalog/paddle-specs";
+import type { SiteMarket } from "@/lib/market/types";
 import type { Gear } from "@/types/gear";
 
 const SPEC_LABELS: Record<string, string> = {
@@ -15,13 +22,27 @@ const HIDDEN_SPEC_KEYS = new Set([
   "shopify_product_id",
   "shopify_variant_id",
   "face_material",
+  "description",
+  "description_ja",
+  "product_description",
 ]);
 
 interface SpecTableProps {
+  brand: string;
+  model: string;
   specs: Gear["specs"];
+  siteMarket?: SiteMarket;
 }
 
-export function SpecTable({ specs }: SpecTableProps) {
+export function SpecTable({
+  brand,
+  model,
+  specs,
+  siteMarket = "intl",
+}: SpecTableProps) {
+  const isJapanSite = siteMarket === "jp";
+  const profile = isJapanSite ? buildPaddleProfile({ brand, model, specs }) : null;
+
   const entries = Object.entries(specs).filter(
     ([key, value]) =>
       !HIDDEN_SPEC_KEYS.has(key) &&
@@ -30,6 +51,13 @@ export function SpecTable({ specs }: SpecTableProps) {
       value !== "",
   );
 
+  if (isJapanSite && profile?.playStyleLabel) {
+    entries.push(["play_style", profile.playStyle]);
+  }
+  if (isJapanSite && profile?.generation) {
+    entries.push(["generation", profile.generation]);
+  }
+
   if (entries.length === 0) {
     return null;
   }
@@ -37,7 +65,9 @@ export function SpecTable({ specs }: SpecTableProps) {
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
       <div className="border-b border-zinc-200 px-4 py-3">
-        <h2 className="text-sm font-semibold text-zinc-900">スペック</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">
+          {isJapanSite ? "スペック" : "Specifications"}
+        </h2>
       </div>
       <dl className="divide-y divide-zinc-100">
         {entries.map(([key, value]) => (
@@ -46,10 +76,14 @@ export function SpecTable({ specs }: SpecTableProps) {
             className="grid grid-cols-2 gap-4 px-4 py-3 text-sm sm:grid-cols-[180px_1fr]"
           >
             <dt className="font-medium text-zinc-500">
-              {SPEC_LABELS[key] ?? key.replace(/_/g, " ")}
+              {isJapanSite
+                ? (JP_SPEC_LABELS[key] ?? key.replace(/_/g, " "))
+                : (SPEC_LABELS[key] ?? key.replace(/_/g, " "))}
             </dt>
             <dd className="font-medium text-zinc-900">
-              {formatSpecValue(key, value)}
+              {isJapanSite
+                ? formatSpecValueJa(key, value)
+                : formatSpecValue(key, value)}
             </dd>
           </div>
         ))}
