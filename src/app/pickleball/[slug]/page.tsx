@@ -8,11 +8,13 @@ import { SpecTags } from "@/components/catalog/spec-tags";
 import { PaddleProfile } from "@/components/detail/paddle-profile";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
 import { ShareOffer } from "@/components/detail/share-offer";
+import { SimilarPaddles } from "@/components/detail/similar-paddles";
 import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
-import { getGearBySlug } from "@/lib/data/gears";
+import { findSimilarPaddles } from "@/lib/catalog/paddle-similarity";
+import { getGearBySlug, getPickleballCatalog } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
@@ -89,6 +91,11 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   if (!gear) {
     notFound();
   }
+
+  const catalog = isJapanSite ? await getPickleballCatalog() : [];
+  const similarMatches = isJapanSite
+    ? findSimilarPaddles(gear, catalog, 4)
+    : [];
 
   const bestOffer = getLowestOffer(gear, destination);
   const requestHeaders = await headers();
@@ -246,6 +253,14 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           siteMarket={market}
         />
       </div>
+
+      {isJapanSite ? (
+        <SimilarPaddles
+          currentGear={gear}
+          matches={similarMatches}
+          destination={destination}
+        />
+      ) : null}
     </div>
   );
 }

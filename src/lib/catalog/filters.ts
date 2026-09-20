@@ -1,4 +1,9 @@
 import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
+import {
+  gearMatchesQuery,
+  getPaddleProfileTraits,
+  type PlayStyle,
+} from "@/lib/catalog/paddle-specs";
 import type { DestinationCountry } from "@/lib/shipping";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type {
@@ -55,6 +60,11 @@ export interface CatalogFilters {
   brands: string[];
   thickness: ThicknessFilter[];
   shapes: ShapeFilter[];
+  playStyles: PlayStyle[];
+  generations: string[];
+  surfaces: string[];
+  cores: string[];
+  query: string;
   minPrice?: number;
   maxPrice?: number;
 }
@@ -74,11 +84,24 @@ export function parseCatalogFilters(
 
   const minPrice = parseNumber(searchParams.min);
   const maxPrice = parseNumber(searchParams.max);
+  const playStyles = parseList(searchParams.style).filter(
+    (value): value is PlayStyle =>
+      ["power", "control", "all_court", "spin"].includes(value),
+  );
+  const generations = parseList(searchParams.gen);
+  const surfaces = parseList(searchParams.surface);
+  const cores = parseList(searchParams.core);
+  const query = parseQuery(searchParams.q);
 
   return {
     brands,
     thickness,
     shapes,
+    playStyles,
+    generations,
+    surfaces,
+    cores,
+    query,
     minPrice,
     maxPrice,
   };
@@ -97,6 +120,11 @@ function parseNumber(value: string | string[] | undefined): number | undefined {
   if (!value || Array.isArray(value)) return undefined;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function parseQuery(value: string | string[] | undefined): string {
+  if (!value || Array.isArray(value)) return "";
+  return value.trim();
 }
 
 function buildLowestOffer(
@@ -198,6 +226,50 @@ export function filterGears(
       return false;
     }
 
+    const traits = getPaddleProfileTraits({
+      brand: gear.brand,
+      model: gear.model,
+      specs: gear.specs,
+    });
+
+    if (
+      filters.playStyles.length > 0 &&
+      (!traits.playStyle || !filters.playStyles.includes(traits.playStyle))
+    ) {
+      return false;
+    }
+
+    if (
+      filters.generations.length > 0 &&
+      (!traits.generationKey || !filters.generations.includes(traits.generationKey))
+    ) {
+      return false;
+    }
+
+    if (
+      filters.surfaces.length > 0 &&
+      (!traits.surfaceKey || !filters.surfaces.includes(traits.surfaceKey))
+    ) {
+      return false;
+    }
+
+    if (
+      filters.cores.length > 0 &&
+      (!traits.coreKey || !filters.cores.includes(traits.coreKey))
+    ) {
+      return false;
+    }
+
+    if (
+      filters.query &&
+      !gearMatchesQuery(
+        { brand: gear.brand, model: gear.model, specs: gear.specs },
+        filters.query,
+      )
+    ) {
+      return false;
+    }
+
     const effectivePrice = getEffectivePriceForFilter(gear, destination);
     if (effectivePrice == null) return false;
 
@@ -238,9 +310,35 @@ export function buildFilterSearchParams(filters: CatalogFilters): URLSearchParam
     params.set("thickness", filters.thickness.join(","));
   }
   if (filters.shapes.length > 0) params.set("shape", filters.shapes.join(","));
+  if (filters.playStyles.length > 0) params.set("style", filters.playStyles.join(","));
+  if (filters.generations.length > 0) params.set("gen", filters.generations.join(","));
+  if (filters.surfaces.length > 0) params.set("surface", filters.surfaces.join(","));
+  if (filters.cores.length > 0) params.set("core", filters.cores.join(","));
+  if (filters.query) params.set("q", filters.query);
   if (filters.minPrice != null) params.set("min", String(filters.minPrice));
   if (filters.maxPrice != null) params.set("max", String(filters.maxPrice));
   return params;
+}
+
+export function getProfileFilterInventory(gears: GearWithPrices[]) {
+  const playStyles = new Set<PlayStyle>();
+  const generations = new Set<string>();
+  const surfaces = new Set<string>();
+  const cores = new Set<string>();
+
+  for (const gear of gears) {
+    const traits = getPaddleProfileTraits({
+      brand: gear.brand,
+      model: gear.model,
+      specs: gear.specs,
+    });
+    if (traits.playStyle) playStyles.add(traits.playStyle);
+    if (traits.generationKey) generations.add(traits.generationKey);
+    if (traits.surfaceKey) surfaces.add(traits.surfaceKey);
+    if (traits.coreKey) cores.add(traits.coreKey);
+  }
+
+  return { playStyles, generations, surfaces, cores };
 }
 
 export function filtersAreActive(filters: CatalogFilters): boolean {
@@ -248,6 +346,11 @@ export function filtersAreActive(filters: CatalogFilters): boolean {
     filters.brands.length > 0 ||
     filters.thickness.length > 0 ||
     filters.shapes.length > 0 ||
+    filters.playStyles.length > 0 ||
+    filters.generations.length > 0 ||
+    filters.surfaces.length > 0 ||
+    filters.cores.length > 0 ||
+    filters.query.length > 0 ||
     filters.minPrice != null ||
     filters.maxPrice != null
   );

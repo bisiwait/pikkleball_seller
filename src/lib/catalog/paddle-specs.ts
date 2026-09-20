@@ -3,6 +3,48 @@ import type { Gear } from "@/types/gear";
 
 export type PlayStyle = "power" | "control" | "all_court" | "spin";
 
+export const PLAY_STYLE_OPTIONS: { value: PlayStyle; label: string }[] = [
+  { value: "power", label: "パワー（攻撃型）" },
+  { value: "control", label: "コントロール（守備・精密型）" },
+  { value: "all_court", label: "オールラウンド" },
+  { value: "spin", label: "スピン重視" },
+];
+
+export const GENERATION_OPTIONS: { value: string; label: string }[] = [
+  { value: "gen5", label: "第5世代" },
+  { value: "gen4", label: "第4世代" },
+  { value: "gen3", label: "第3世代" },
+  { value: "gen2", label: "第2世代" },
+  { value: "gen1", label: "第1世代" },
+];
+
+export const SURFACE_FILTER_OPTIONS: { value: string; label: string }[] = [
+  { value: "raw_carbon", label: "ローカーボン" },
+  { value: "carbon_fiber", label: "カーボン繊維" },
+  { value: "toray_t700", label: "東レ T700 カーボン" },
+  { value: "graphite", label: "グラファイト" },
+  { value: "fiberglass", label: "ガラス繊維" },
+  { value: "kevlar", label: "ケブラ" },
+  { value: "composite", label: "コンポジット" },
+];
+
+export const CORE_FILTER_OPTIONS: { value: string; label: string }[] = [
+  { value: "polymer_honeycomb", label: "ポリマーハニカム" },
+  { value: "honeyfoam", label: "ハニフォーム" },
+  { value: "honeycomb", label: "ハニカム" },
+  { value: "nomex", label: "ノメックスハニカム" },
+];
+
+export interface PaddleProfileTraits {
+  playStyle: PlayStyle | null;
+  generationKey: string | null;
+  generationLabel: string | null;
+  surfaceKey: string | null;
+  surfaceLabel: string | null;
+  coreKey: string | null;
+  coreLabel: string | null;
+}
+
 export interface PaddleProfileInput {
   brand: string;
   model: string;
@@ -21,12 +63,9 @@ export interface PaddleProfile {
   highlights: string[];
 }
 
-const PLAY_STYLE_LABELS: Record<PlayStyle, string> = {
-  power: "パワー（攻撃型）",
-  control: "コントロール（守備・精密型）",
-  all_court: "オールラウンド",
-  spin: "スピン重視",
-};
+const PLAY_STYLE_LABELS: Record<PlayStyle, string> = Object.fromEntries(
+  PLAY_STYLE_OPTIONS.map((option) => [option.value, option.label]),
+) as Record<PlayStyle, string>;
 
 const CORE_LABELS: Record<string, string> = {
   polymer_honeycomb: "ポリマーハニカム",
@@ -97,22 +136,28 @@ function asString(value: unknown): string | null {
 }
 
 export function inferGeneration(model: string, brand: string): string | null {
+  const key = inferGenerationKey(model, brand);
+  if (!key) return null;
+  return GENERATION_OPTIONS.find((option) => option.value === key)?.label ?? null;
+}
+
+export function inferGenerationKey(model: string, brand: string): string | null {
   const text = `${brand} ${model}`;
 
   if (/\bpro\s*iv\b|\bpro\s*4\b|\biv\b(?!\s*mm)/i.test(text) && !/\bpro\s*v\b/i.test(text)) {
-    return "第4世代";
+    return "gen4";
   }
   if (/\bpro\s*v\b|\bgen(?:eration)?\s*5\b|\b5th\s*gen\b/i.test(text)) {
-    return "第5世代";
+    return "gen5";
   }
   if (/\b3s\b|\bpro\s*iii\b|\bgen(?:eration)?\s*3\b|\bgen-3\b|\bgen\s*3\b/i.test(text)) {
-    return "第3世代";
+    return "gen3";
   }
   if (/\bpro\s*ii\b|\bgen(?:eration)?\s*2\b|\bgen-2\b|\bgen\s*2\b/i.test(text)) {
-    return "第2世代";
+    return "gen2";
   }
   if (/\bpro\s*i\b|\bgen(?:eration)?\s*1\b|\bgen-1\b|\bgen\s*1\b/i.test(text)) {
-    return "第1世代";
+    return "gen1";
   }
 
   return null;
@@ -144,6 +189,77 @@ export function inferPlayStyle(input: PaddleProfileInput): PlayStyle | null {
   if (shape === "hybrid") return "all_court";
 
   return "all_court";
+}
+
+export function inferSurfaceKey(
+  specs: Gear["specs"],
+  model: string,
+): string | null {
+  const surface = asString(specs.surface)?.toLowerCase();
+  if (surface && SURFACE_LABELS[surface]) return surface;
+
+  const faceMaterial = asString(specs.face_material)?.toLowerCase();
+  if (faceMaterial && SURFACE_LABELS[faceMaterial]) return faceMaterial;
+
+  if (specs.raw_carbon === true) return "raw_carbon";
+  if (/\bgraphite\b/i.test(model)) return "graphite";
+  if (/\bfiberglass\b/i.test(model)) return "fiberglass";
+  if (/\bcarbon\b/i.test(model)) return "carbon_fiber";
+
+  return null;
+}
+
+export function inferCoreKey(specs: Gear["specs"], model: string): string | null {
+  const core = asString(specs.core)?.toLowerCase();
+  if (core && CORE_LABELS[core]) return core;
+  if (/\bhoneyfoam\b/i.test(model)) return "honeyfoam";
+  return "polymer_honeycomb";
+}
+
+export function getPaddleProfileTraits(input: PaddleProfileInput): PaddleProfileTraits {
+  const playStyle = inferPlayStyle(input);
+  const generationKey = inferGenerationKey(input.model, input.brand);
+  const surfaceKey = inferSurfaceKey(input.specs, input.model);
+  const coreKey = inferCoreKey(input.specs, input.model);
+
+  return {
+    playStyle,
+    generationKey,
+    generationLabel: generationKey
+      ? (GENERATION_OPTIONS.find((option) => option.value === generationKey)?.label ??
+        null)
+      : null,
+    surfaceKey,
+    surfaceLabel: surfaceKey ? (SURFACE_LABELS[surfaceKey] ?? null) : null,
+    coreKey,
+    coreLabel: coreKey ? (CORE_LABELS[coreKey] ?? null) : null,
+  };
+}
+
+export function gearMatchesQuery(input: PaddleProfileInput, query: string): boolean {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) return true;
+
+  const profile = buildPaddleProfile(input);
+  const traits = getPaddleProfileTraits(input);
+  const haystack = [
+    input.brand,
+    input.model,
+    profile.description,
+    profile.playStyleLabel,
+    traits.generationLabel,
+    traits.surfaceLabel,
+    traits.coreLabel,
+    profile.shapeLabel,
+    profile.thicknessLabel,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return normalized
+    .split(/\s+/)
+    .every((token) => haystack.includes(token));
 }
 
 export function formatCoreMaterialJa(
@@ -262,17 +378,17 @@ function buildGeneratedDescription(input: PaddleProfileInput, profile: Omit<Padd
 }
 
 export function buildPaddleProfile(input: PaddleProfileInput): PaddleProfile {
-  const playStyle = inferPlayStyle(input);
-  const generation = inferGeneration(input.model, input.brand);
+  const traits = getPaddleProfileTraits(input);
+  const playStyle = traits.playStyle;
   const thickness = asNumber(input.specs.thickness_mm);
   const shape = asString(input.specs.shape);
 
   const base = {
     playStyle,
     playStyleLabel: playStyle ? PLAY_STYLE_LABELS[playStyle] : null,
-    generation,
-    surfaceLabel: formatSurfaceMaterialJa(input.specs, input.model),
-    coreLabel: formatCoreMaterialJa(input.specs, input.model),
+    generation: traits.generationLabel,
+    surfaceLabel: traits.surfaceLabel ?? formatSurfaceMaterialJa(input.specs, input.model),
+    coreLabel: traits.coreLabel ?? formatCoreMaterialJa(input.specs, input.model),
     shapeLabel: shape ? formatShape(shape) : null,
     thicknessLabel: thickness != null ? `${thickness}mm` : null,
   };

@@ -49,7 +49,7 @@ export default async function PickleballCatalogPage({
             </h1>
             <p className="mt-2 text-zinc-600">
               {isJapanSite
-                ? "Amazon.co.jp・楽天市場・Yahoo!ショッピングの価格を比較。送料は国内配送の目安です。"
+                ? "Amazon.co.jp・楽天市場の価格比較。プレースタイル・世代・素材でも絞り込めます。"
                 : "配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。"}
             </p>
           </div>
@@ -64,6 +64,8 @@ export default async function PickleballCatalogPage({
           filters={filters}
           availableBrands={availableBrands}
           brandsWithInventory={brandsWithInventory}
+          catalogGears={allGears}
+          showProfileFilters={isJapanSite}
           pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
         />
 

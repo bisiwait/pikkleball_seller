@@ -1,0 +1,113 @@
+import Link from "next/link";
+import { GearImage } from "@/components/gear/gear-image";
+import { SpecTags } from "@/components/catalog/spec-tags";
+import { getLowestOffer } from "@/lib/catalog/filters";
+import {
+  buildCompareUrl,
+  type SimilarPaddleMatch,
+} from "@/lib/catalog/paddle-similarity";
+import { formatPrice } from "@/lib/format";
+import type { DestinationCountry } from "@/lib/shipping";
+import type { GearWithPrices } from "@/types/gear";
+
+interface SimilarPaddlesProps {
+  currentGear: GearWithPrices;
+  matches: SimilarPaddleMatch[];
+  destination: DestinationCountry;
+}
+
+export function SimilarPaddles({
+  currentGear,
+  matches,
+  destination,
+}: SimilarPaddlesProps) {
+  if (matches.length === 0) return null;
+
+  return (
+    <section className="mt-10">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold text-zinc-900">類似パドル</h2>
+          <p className="mt-1 text-sm text-zinc-500">
+            プレースタイル・コア厚・形状・素材が近いモデル
+          </p>
+        </div>
+        {matches.length >= 2 ? (
+          <Link
+            href={buildCompareUrl([
+              currentGear.slug,
+              ...matches.slice(0, 2).map((match) => match.gear.slug),
+            ])}
+            className="rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+          >
+            上位3本を比較
+          </Link>
+        ) : null}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {matches.map((match) => {
+          const offer = getLowestOffer(match.gear, destination);
+
+          return (
+            <div
+              key={match.gear.id}
+              className="flex flex-col rounded-xl border border-zinc-200 bg-white p-4"
+            >
+              <Link href={`/pickleball/${match.gear.slug}`} className="group">
+                <GearImage
+                  imageUrl={match.gear.image_url}
+                  alt={`${match.gear.brand} ${match.gear.model}`}
+                  brand={match.gear.brand}
+                  className="mb-3 aspect-[4/3] rounded-lg"
+                />
+                <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  {match.gear.brand}
+                </p>
+                <h3 className="mt-1 text-sm font-semibold text-zinc-900 group-hover:text-emerald-700">
+                  {match.gear.model}
+                </h3>
+              </Link>
+
+              <div className="mt-3">
+                <SpecTags
+                  brand={match.gear.brand}
+                  model={match.gear.model}
+                  specs={match.gear.specs}
+                  siteMarket="jp"
+                />
+              </div>
+
+              {match.reasons.length > 0 && (
+                <p className="mt-3 text-xs text-zinc-500">
+                  {match.reasons.join(" · ")}
+                </p>
+              )}
+
+              {offer ? (
+                <p className="mt-3 text-sm font-semibold text-emerald-700">
+                  {formatPrice(offer.effectivePrice, offer.currency)}
+                </p>
+              ) : null}
+
+              <div className="mt-4 flex gap-2">
+                <Link
+                  href={`/pickleball/${match.gear.slug}`}
+                  className="flex-1 rounded-lg bg-zinc-100 px-3 py-2 text-center text-xs font-medium text-zinc-700 hover:bg-zinc-200"
+                >
+                  詳細
+                </Link>
+                <Link
+                  href={buildCompareUrl([currentGear.slug, match.gear.slug])}
+                  className="flex-1 rounded-lg bg-zinc-900 px-3 py-2 text-center text-xs font-medium text-white hover:bg-zinc-700"
+                >
+                  比較
+                </Link>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
