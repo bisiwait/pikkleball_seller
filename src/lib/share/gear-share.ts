@@ -35,11 +35,17 @@ export function buildShareText(options: {
 }
 
 export function buildPageUrl(slug: string, host: string | null): string {
-  const base =
-    process.env.NEXT_PUBLIC_SITE_URL ??
-    (host ? `http://${host}` : "http://localhost:3000");
+  if (host) {
+    const protocol =
+      host.includes("localhost") || host.startsWith("127.0.0.1") ? "http" : "https";
+    return `${protocol}://${host}/pickleball/${slug}`;
+  }
 
-  return `${base.replace(/\/$/, "")}/pickleball/${slug}`;
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+    "http://localhost:3000";
+
+  return `${base}/pickleball/${slug}`;
 }
 
 export function getThicknessLabel(gear: GearWithPrices): string | null {
