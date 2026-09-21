@@ -1,5 +1,6 @@
 import { GoogleAnalyticsPageView } from "@/components/shared/google-analytics-page-view";
 import {
+  GA_LOADER_PATH,
   GA_TRANSPORT_PATH,
   getGaMeasurementId,
   isGaDebugEnabled,
@@ -17,7 +18,7 @@ export function GoogleAnalyticsScripts() {
     <>
       <script
         async
-        src={`${GA_TRANSPORT_PATH}/gtag/js?id=${gaId}`}
+        src={`${GA_LOADER_PATH}?id=${gaId}`}
       />
       <script
         dangerouslySetInnerHTML={{

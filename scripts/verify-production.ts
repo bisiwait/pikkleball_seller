@@ -129,7 +129,7 @@ async function runChecks(baseUrl: string, slug: string): Promise<CheckResult[]> 
   if (catalog.status === 200) {
     const html = await fetch(catalogUrl).then((response) => response.text());
     const expectedGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
-    const hasFirstPartyLoader = html.includes("/analytics/gtag/js");
+    const hasFirstPartyLoader = html.includes("/vc/a.js");
     const hasInlineConfig =
       html.includes("send_page_view") &&
       html.includes("window.gtag = gtag") &&
@@ -145,7 +145,7 @@ async function runChecks(baseUrl: string, slug: string): Promise<CheckResult[]> 
     });
 
     if (expectedGaId) {
-      const proxyUrl = `${baseUrl}/analytics/g/collect?v=2&tid=${encodeURIComponent(expectedGaId)}&en=page_view&dl=${encodeURIComponent(catalogUrl)}`;
+      const proxyUrl = `${baseUrl}/vc/g/collect?v=2&tid=${encodeURIComponent(expectedGaId)}&en=page_view&dl=${encodeURIComponent(catalogUrl)}`;
       const proxy = await fetchStatus(proxyUrl);
       const proxyOk = proxy.status === 204 || proxy.status === 200;
       results.push({
