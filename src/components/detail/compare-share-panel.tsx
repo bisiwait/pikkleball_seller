@@ -13,5 +13,5 @@ export function CompareSharePanel({
   content,
   siteMarket,
 }: CompareSharePanelProps) {
-  return <SharePanel content={content} siteMarket={siteMarket} />;
+  return <SharePanel content={content} siteMarket={siteMarket} pageType="compare" />;
 }

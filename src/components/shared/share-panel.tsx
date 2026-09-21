@@ -2,6 +2,7 @@
 
 import { Check, Link2, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { trackShare } from "@/lib/analytics/events";
 import type { SiteMarket } from "@/lib/market/types";
 import type { ShareContent } from "@/lib/share/gear-share";
 import {
@@ -14,6 +15,7 @@ import {
 interface SharePanelProps {
   content: ShareContent;
   siteMarket?: SiteMarket;
+  pageType?: "product" | "compare" | "catalog";
   variant?: "default" | "compact";
 }
 
@@ -62,6 +64,7 @@ function LineIcon({ className }: { className?: string }) {
 export function SharePanel({
   content,
   siteMarket = "intl",
+  pageType = "product",
   variant = "default",
 }: SharePanelProps) {
   const [copied, setCopied] = useState(false);
@@ -76,6 +79,7 @@ export function SharePanel({
     appendShareUtm(content.url, medium);
 
   async function handleCopy() {
+    trackShare({ medium: "copy", pageType });
     await navigator.clipboard.writeText(
       `${content.body.split("\n").slice(0, -1).join("\n")}\n${shareUrl("copy")}`,
     );
@@ -84,6 +88,7 @@ export function SharePanel({
   }
 
   async function handleNativeShare() {
+    trackShare({ medium: "native", pageType });
     const url = shareUrl("native");
     await navigator.share({
       title: content.headline,
@@ -118,6 +123,7 @@ export function SharePanel({
         href={buildXShareUrl(content.headline, shareUrl("x"))}
         target="_blank"
         rel="noopener noreferrer"
+        onClick={() => trackShare({ medium: "x", pageType })}
         className={
           variant === "compact"
             ? buttonClass
@@ -133,6 +139,7 @@ export function SharePanel({
           href={buildLineShareUrl(content.headline, shareUrl("line"))}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackShare({ medium: "line", pageType })}
           className={
             variant === "compact"
               ? `${buttonClass} border-[#06C755] text-[#06C755] hover:bg-[#06C755]/5`

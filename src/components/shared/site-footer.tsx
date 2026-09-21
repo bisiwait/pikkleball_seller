@@ -1,5 +1,7 @@
 import { getSiteMarket } from "@/lib/market";
 
+const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+
 export async function SiteFooter() {
   const market = await getSiteMarket();
 
@@ -25,6 +27,12 @@ export async function SiteFooter() {
             </a>
             を利用しています。
           </p>
+          {gaEnabled ? (
+            <p className="mt-3 text-xs text-zinc-400">
+              アクセス解析のため Google Analytics を利用しています（Cookie
+              を使用する場合があります）。
+            </p>
+          ) : null}
           <p className="mt-6 text-xs text-zinc-400">
             © {new Date().getFullYear()} GearCompare 日本 · jp.pbprice.com
           </p>
@@ -48,6 +56,11 @@ export async function SiteFooter() {
           Please confirm the latest details on the retailer&apos;s site before
           purchasing.
         </p>
+        {gaEnabled ? (
+          <p className="mt-3 text-xs text-zinc-400">
+            We use Google Analytics to measure traffic (may use cookies).
+          </p>
+        ) : null}
         <p className="mt-6 text-xs text-zinc-400">
           © {new Date().getFullYear()} GearCompare · pbprice.com
         </p>

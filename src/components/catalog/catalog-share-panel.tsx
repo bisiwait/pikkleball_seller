@@ -36,7 +36,12 @@ export function CatalogSharePanel({
       <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
         {siteMarket === "jp" ? "この一覧をシェア" : "Share this list"}
       </p>
-      <SharePanel content={content} siteMarket={siteMarket} variant="compact" />
+      <SharePanel
+        content={content}
+        siteMarket={siteMarket}
+        pageType="catalog"
+        variant="compact"
+      />
     </div>
   );
 }

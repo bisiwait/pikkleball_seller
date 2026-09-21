@@ -212,7 +212,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           )}
 
           {shareContent && (
-            <SharePanel content={shareContent} siteMarket={market} />
+            <SharePanel content={shareContent} siteMarket={market} pageType="product" />
           )}
         </div>
       </div>
