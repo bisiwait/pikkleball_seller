@@ -1,19 +1,43 @@
 import type { ReactNode } from "react";
-import { buildPaddleProfile, type PaddleProfileInput } from "@/lib/catalog/paddle-specs";
+import {
+  buildPaddleProfile,
+  type PaddleProfileInput,
+} from "@/lib/catalog/paddle-specs";
+import type { SiteMarket } from "@/lib/market/types";
 
 interface PaddleProfileProps {
   brand: string;
   model: string;
   specs: PaddleProfileInput["specs"];
+  siteMarket?: SiteMarket;
 }
 
-export function PaddleProfile({ brand, model, specs }: PaddleProfileProps) {
-  const profile = buildPaddleProfile({ brand, model, specs });
+const COPY = {
+  jp: {
+    title: "パドルの特徴",
+    disclaimer:
+      "モデル名・スペック情報から自動生成しています。購入前に各ショップの最新情報もご確認ください。",
+  },
+  intl: {
+    title: "Paddle Profile",
+    disclaimer:
+      "Generated from model name and spec data. Confirm details on each retailer before buying.",
+  },
+} as const;
+
+export function PaddleProfile({
+  brand,
+  model,
+  specs,
+  siteMarket = "jp",
+}: PaddleProfileProps) {
+  const profile = buildPaddleProfile({ brand, model, specs }, siteMarket);
+  const copy = COPY[siteMarket];
 
   return (
     <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
       <div className="border-b border-zinc-200 px-4 py-3">
-        <h2 className="text-sm font-semibold text-zinc-900">パドルの特徴</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
       </div>
 
       <div className="space-y-4 px-4 py-4">
@@ -47,9 +71,7 @@ export function PaddleProfile({ brand, model, specs }: PaddleProfileProps) {
           </ul>
         )}
 
-        <p className="text-xs text-zinc-400">
-          モデル名・スペック情報から自動生成しています。購入前に各ショップの最新情報もご確認ください。
-        </p>
+        <p className="text-xs text-zinc-400">{copy.disclaimer}</p>
       </div>
     </section>
   );

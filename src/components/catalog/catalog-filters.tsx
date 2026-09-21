@@ -11,13 +11,14 @@ import {
   type CatalogFilters,
 } from "@/lib/catalog/filters";
 import {
-  CORE_FILTER_OPTIONS,
-  GENERATION_OPTIONS,
-  PLAY_STYLE_OPTIONS,
-  SURFACE_FILTER_OPTIONS,
+  getCoreFilterOptions,
+  getGenerationOptions,
+  getPlayStyleOptions,
+  getSurfaceFilterOptions,
   type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
 import { formatShape, formatShapeJa } from "@/lib/format";
+import type { SiteMarket } from "@/lib/market/types";
 
 interface ProfileInventory {
   playStyles: Set<PlayStyle>;
@@ -31,6 +32,7 @@ interface CatalogFiltersProps {
   availableBrands: string[];
   brandsWithInventory: Set<string>;
   profileInventory: ProfileInventory;
+  siteMarket?: SiteMarket;
   showProfileFilters?: boolean;
   onApply: (filters: CatalogFilters) => void;
   pricePresets?: readonly {
@@ -39,6 +41,41 @@ interface CatalogFiltersProps {
     max: number | undefined;
   }[];
 }
+
+const FILTER_COPY = {
+  jp: {
+    title: "絞り込み",
+    clear: "クリア",
+    keyword: "キーワード",
+    keywordPlaceholder: "例: Hyperion 攻撃型 カーボン",
+    keywordHint: "入力後すぐに絞り込みます",
+    brand: "ブランド",
+    playStyle: "プレースタイル",
+    generation: "世代",
+    thickness: "コア厚",
+    shape: "形状",
+    surface: "フェイス素材",
+    core: "コア素材",
+    price: "実質価格帯",
+    compareLink: "パドル比較ページへ",
+  },
+  intl: {
+    title: "Filters",
+    clear: "Clear",
+    keyword: "Keywords",
+    keywordPlaceholder: "e.g. Hyperion power carbon",
+    keywordHint: "Filters update as you type",
+    brand: "Brand",
+    playStyle: "Play Style",
+    generation: "Generation",
+    thickness: "Core Thickness",
+    shape: "Shape",
+    surface: "Face Material",
+    core: "Core Material",
+    price: "Price Range",
+    compareLink: "Open compare page",
+  },
+} as const;
 
 function toggleValue<T extends string | number>(
   list: T[],
@@ -65,13 +102,19 @@ export function CatalogFiltersPanel({
   availableBrands,
   brandsWithInventory,
   profileInventory,
-  showProfileFilters = false,
+  siteMarket = "jp",
+  showProfileFilters = true,
   onApply,
   pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
   const [queryInput, setQueryInput] = useState(filters.query);
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
+  const copy = FILTER_COPY[siteMarket];
+  const playStyleOptions = getPlayStyleOptions(siteMarket);
+  const generationOptions = getGenerationOptions(siteMarket);
+  const surfaceOptions = getSurfaceFilterOptions(siteMarket);
+  const coreOptions = getCoreFilterOptions(siteMarket);
 
   useEffect(() => {
     setQueryInput(filters.query);
@@ -101,31 +144,31 @@ export function CatalogFiltersPanel({
   return (
     <aside className="space-y-6 rounded-xl border border-zinc-200 bg-white p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-900">絞り込み</h2>
+        <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
         {filtersAreActive(filters) && (
           <button
             type="button"
             onClick={clearAll}
             className="text-xs text-zinc-500 hover:text-zinc-900"
           >
-            クリア
+            {copy.clear}
           </button>
         )}
       </div>
 
       {showProfileFilters ? (
-        <FilterSection title="キーワード">
+        <FilterSection title={copy.keyword}>
           <input
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
-            placeholder="例: Hyperion 攻撃型 カーボン"
+            placeholder={copy.keywordPlaceholder}
             className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           />
-          <p className="mt-2 text-xs text-zinc-400">入力後すぐに絞り込みます</p>
+          <p className="mt-2 text-xs text-zinc-400">{copy.keywordHint}</p>
         </FilterSection>
       ) : null}
 
-      <FilterSection title="ブランド">
+      <FilterSection title={copy.brand}>
         <div className="space-y-2">
           {availableBrands.map((brand) => {
             const hasInventory = brandHasInventory(brand, brandsWithInventory);
@@ -160,9 +203,9 @@ export function CatalogFiltersPanel({
       </FilterSection>
 
       {showProfileFilters ? (
-        <FilterSection title="プレースタイル">
+        <FilterSection title={copy.playStyle}>
           <div className="flex flex-wrap gap-2">
-            {PLAY_STYLE_OPTIONS.map((option) => (
+            {playStyleOptions.map((option) => (
               <FilterChip
                 key={option.value}
                 label={option.label}
@@ -181,9 +224,9 @@ export function CatalogFiltersPanel({
       ) : null}
 
       {showProfileFilters ? (
-        <FilterSection title="世代">
+        <FilterSection title={copy.generation}>
           <div className="flex flex-wrap gap-2">
-            {GENERATION_OPTIONS.map((option) => (
+            {generationOptions.map((option) => (
               <FilterChip
                 key={option.value}
                 label={option.label}
@@ -201,7 +244,7 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title="コア厚">
+      <FilterSection title={copy.thickness}>
         <div className="flex flex-wrap gap-2">
           {THICKNESS_OPTIONS.map((value) => (
             <FilterChip
@@ -219,12 +262,14 @@ export function CatalogFiltersPanel({
         </div>
       </FilterSection>
 
-      <FilterSection title="形状">
+      <FilterSection title={copy.shape}>
         <div className="flex flex-wrap gap-2">
           {SHAPE_OPTIONS.map((shape) => (
             <FilterChip
               key={shape}
-              label={showProfileFilters ? formatShapeJa(shape) : formatShape(shape)}
+              label={
+                siteMarket === "jp" ? formatShapeJa(shape) : formatShape(shape)
+              }
               active={filters.shapes.includes(shape)}
               onClick={() =>
                 onApply({
@@ -238,9 +283,9 @@ export function CatalogFiltersPanel({
       </FilterSection>
 
       {showProfileFilters ? (
-        <FilterSection title="フェイス素材">
+        <FilterSection title={copy.surface}>
           <div className="flex flex-wrap gap-2">
-            {SURFACE_FILTER_OPTIONS.map((option) => (
+            {surfaceOptions.map((option) => (
               <FilterChip
                 key={option.value}
                 label={option.label}
@@ -259,9 +304,9 @@ export function CatalogFiltersPanel({
       ) : null}
 
       {showProfileFilters ? (
-        <FilterSection title="コア素材">
+        <FilterSection title={copy.core}>
           <div className="flex flex-wrap gap-2">
-            {CORE_FILTER_OPTIONS.map((option) => (
+            {coreOptions.map((option) => (
               <FilterChip
                 key={option.value}
                 label={option.label}
@@ -279,7 +324,7 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title="実質価格帯">
+      <FilterSection title={copy.price}>
         <div className="space-y-2">
           {pricePresets.map((preset) => (
             <label key={preset.label} className="flex items-center gap-2 text-sm">
@@ -307,7 +352,7 @@ export function CatalogFiltersPanel({
           href="/pickleball/compare"
           className="block rounded-lg border border-zinc-200 px-3 py-2 text-center text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
         >
-          パドル比較ページへ
+          {copy.compareLink}
         </Link>
       ) : null}
     </aside>

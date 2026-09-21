@@ -1,4 +1,4 @@
-import { formatShapeJa } from "@/lib/format";
+import { formatShape, formatShapeJa } from "@/lib/format";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import {
   getPaddleProfileTraits,
@@ -7,6 +7,7 @@ import {
   type PaddleProfileTraits,
   type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
+import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
 import type { CatalogFilters } from "./filters";
@@ -29,14 +30,22 @@ function asString(value: unknown): string | null {
 function buildSearchText(
   input: PaddleProfileInput,
   traits: PaddleProfileTraits,
+  market: SiteMarket,
 ): string {
   const playStyleLabel = traits.playStyle
-    ? {
-        power: "パワー 攻撃型",
-        control: "コントロール 守備 精密型",
-        all_court: "オールラウンド",
-        spin: "スピン",
-      }[traits.playStyle]
+    ? market === "jp"
+      ? {
+          power: "パワー 攻撃型",
+          control: "コントロール 守備 精密型",
+          all_court: "オールラウンド",
+          spin: "スピン",
+        }[traits.playStyle]
+      : {
+          power: "power offensive",
+          control: "control defensive",
+          all_court: "all court",
+          spin: "spin",
+        }[traits.playStyle]
     : null;
 
   return [
@@ -47,8 +56,14 @@ function buildSearchText(
     traits.surfaceLabel,
     traits.coreLabel,
     input.specs.thickness_mm != null ? `${input.specs.thickness_mm}mm` : null,
-    input.specs.shape ? formatShapeJa(String(input.specs.shape)) : null,
-    asString(input.specs.description_ja),
+    input.specs.shape
+      ? market === "jp"
+        ? formatShapeJa(String(input.specs.shape))
+        : formatShape(String(input.specs.shape))
+      : null,
+    market === "jp"
+      ? asString(input.specs.description_ja)
+      : asString(input.specs.product_description),
   ]
     .filter(Boolean)
     .join(" ")
@@ -58,6 +73,7 @@ function buildSearchText(
 export function buildCatalogIndex(
   gears: GearWithPrices[],
   destination: DestinationCountry,
+  market: SiteMarket = "jp",
 ): CatalogGearIndexEntry[] {
   return gears.map((gear) => {
     const input: PaddleProfileInput = {
@@ -65,13 +81,13 @@ export function buildCatalogIndex(
       model: gear.model,
       specs: gear.specs,
     };
-    const traits = getPaddleProfileTraits(input);
+    const traits = getPaddleProfileTraits(input, market);
     const offer = getLowestOffer(gear, destination);
 
     return {
       gear,
       traits,
-      searchText: buildSearchText(input, traits),
+      searchText: buildSearchText(input, traits, market),
       offer,
       effectivePrice:
         offer == null
@@ -79,7 +95,7 @@ export function buildCatalogIndex(
           : offer.usesLandedPrice && offer.landedMin != null
             ? offer.landedMin
             : offer.effectivePrice,
-      profileTags: getProfileTagLabels(input),
+      profileTags: getProfileTagLabels(input, market),
     };
   });
 }

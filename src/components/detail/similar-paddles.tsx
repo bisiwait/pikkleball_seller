@@ -7,6 +7,7 @@ import {
   type SimilarPaddleMatch,
 } from "@/lib/catalog/paddle-similarity";
 import { formatPrice } from "@/lib/format";
+import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
 
@@ -14,23 +15,42 @@ interface SimilarPaddlesProps {
   currentGear: GearWithPrices;
   matches: SimilarPaddleMatch[];
   destination: DestinationCountry;
+  siteMarket?: SiteMarket;
 }
+
+const COPY = {
+  jp: {
+    title: "類似パドル",
+    subtitle: "プレースタイル・コア厚・形状・素材が近いモデル",
+    compareTop3: "上位3本を比較",
+    details: "詳細",
+    compare: "比較",
+  },
+  intl: {
+    title: "Similar Paddles",
+    subtitle: "Models with similar play style, core thickness, shape, and materials",
+    compareTop3: "Compare top 3",
+    details: "Details",
+    compare: "Compare",
+  },
+} as const;
 
 export function SimilarPaddles({
   currentGear,
   matches,
   destination,
+  siteMarket = "jp",
 }: SimilarPaddlesProps) {
   if (matches.length === 0) return null;
+
+  const copy = COPY[siteMarket];
 
   return (
     <section className="mt-10">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-zinc-900">類似パドル</h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            プレースタイル・コア厚・形状・素材が近いモデル
-          </p>
+          <h2 className="text-xl font-semibold text-zinc-900">{copy.title}</h2>
+          <p className="mt-1 text-sm text-zinc-500">{copy.subtitle}</p>
         </div>
         {matches.length >= 2 ? (
           <Link
@@ -40,7 +60,7 @@ export function SimilarPaddles({
             ])}
             className="rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
           >
-            上位3本を比較
+            {copy.compareTop3}
           </Link>
         ) : null}
       </div>
@@ -74,7 +94,7 @@ export function SimilarPaddles({
                   brand={match.gear.brand}
                   model={match.gear.model}
                   specs={match.gear.specs}
-                  siteMarket="jp"
+                  siteMarket={siteMarket}
                 />
               </div>
 
@@ -95,13 +115,13 @@ export function SimilarPaddles({
                   href={`/pickleball/${match.gear.slug}`}
                   className="flex-1 rounded-lg bg-zinc-100 px-3 py-2 text-center text-xs font-medium text-zinc-700 hover:bg-zinc-200"
                 >
-                  詳細
+                  {copy.details}
                 </Link>
                 <Link
                   href={buildCompareUrl([currentGear.slug, match.gear.slug])}
                   className="flex-1 rounded-lg bg-zinc-900 px-3 py-2 text-center text-xs font-medium text-white hover:bg-zinc-700"
                 >
-                  比較
+                  {copy.compare}
                 </Link>
               </div>
             </div>

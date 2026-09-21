@@ -3,7 +3,8 @@ import {
   type PaddleProfileInput,
   type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
-import { formatShapeJa } from "@/lib/format";
+import { formatShape, formatShapeJa } from "@/lib/format";
+import type { SiteMarket } from "@/lib/market/types";
 import type { GearWithPrices } from "@/types/gear";
 
 export interface SimilarPaddleMatch {
@@ -31,21 +32,31 @@ function toProfileInput(gear: GearWithPrices): PaddleProfileInput {
   };
 }
 
-function playStyleReason(style: PlayStyle): string {
+function playStyleReason(style: PlayStyle, market: SiteMarket): string {
+  if (market === "jp") {
+    return {
+      power: "同じ攻撃型",
+      control: "同じ守備・精密型",
+      all_court: "同じオールラウンド",
+      spin: "同じスピン重視",
+    }[style];
+  }
+
   return {
-    power: "同じ攻撃型",
-    control: "同じ守備・精密型",
-    all_court: "同じオールラウンド",
-    spin: "同じスピン重視",
+    power: "Same power profile",
+    control: "Same control profile",
+    all_court: "Same all-court profile",
+    spin: "Same spin profile",
   }[style];
 }
 
 export function computeSimilarityScore(
   base: PaddleProfileInput,
   candidate: PaddleProfileInput,
+  market: SiteMarket = "jp",
 ): { score: number; reasons: string[] } {
-  const baseTraits = getPaddleProfileTraits(base);
-  const candidateTraits = getPaddleProfileTraits(candidate);
+  const baseTraits = getPaddleProfileTraits(base, market);
+  const candidateTraits = getPaddleProfileTraits(candidate, market);
   let score = 0;
   const reasons: string[] = [];
 
@@ -54,7 +65,7 @@ export function computeSimilarityScore(
     baseTraits.playStyle === candidateTraits.playStyle
   ) {
     score += 30;
-    reasons.push(playStyleReason(baseTraits.playStyle));
+    reasons.push(playStyleReason(baseTraits.playStyle, market));
   }
 
   const baseThickness = asNumber(base.specs.thickness_mm);
@@ -65,14 +76,22 @@ export function computeSimilarityScore(
     baseThickness === candidateThickness
   ) {
     score += 25;
-    reasons.push(`${baseThickness}mm コア`);
+    reasons.push(
+      market === "jp"
+        ? `${baseThickness}mm コア`
+        : `${baseThickness}mm core`,
+    );
   }
 
   const baseShape = asString(base.specs.shape)?.toLowerCase();
   const candidateShape = asString(candidate.specs.shape)?.toLowerCase();
   if (baseShape && candidateShape && baseShape === candidateShape) {
     score += 20;
-    reasons.push(`同じ${formatShapeJa(baseShape)}形状`);
+    const shapeLabel =
+      market === "jp" ? formatShapeJa(baseShape) : formatShape(baseShape);
+    reasons.push(
+      market === "jp" ? `同じ${shapeLabel}形状` : `Same ${shapeLabel} shape`,
+    );
   }
 
   if (
@@ -80,7 +99,10 @@ export function computeSimilarityScore(
     baseTraits.generationKey === candidateTraits.generationKey
   ) {
     score += 15;
-    reasons.push(baseTraits.generationLabel ?? "同じ世代");
+    reasons.push(
+      baseTraits.generationLabel ??
+        (market === "jp" ? "同じ世代" : "Same generation"),
+    );
   }
 
   if (
@@ -88,17 +110,22 @@ export function computeSimilarityScore(
     baseTraits.surfaceKey === candidateTraits.surfaceKey
   ) {
     score += 10;
-    reasons.push(candidateTraits.surfaceLabel ?? "同じフェイス素材");
+    reasons.push(
+      candidateTraits.surfaceLabel ??
+        (market === "jp" ? "同じフェイス素材" : "Same face material"),
+    );
   }
 
   if (baseTraits.coreKey && baseTraits.coreKey === candidateTraits.coreKey) {
     score += 10;
-    reasons.push(candidateTraits.coreLabel ?? "同じコア");
+    reasons.push(
+      candidateTraits.coreLabel ?? (market === "jp" ? "同じコア" : "Same core"),
+    );
   }
 
   if (base.brand.toLowerCase() === candidate.brand.toLowerCase()) {
     score += 5;
-    reasons.push("同ブランド");
+    reasons.push(market === "jp" ? "同ブランド" : "Same brand");
   }
 
   return { score, reasons: reasons.slice(0, 3) };
@@ -108,13 +135,18 @@ export function findSimilarPaddles(
   gear: GearWithPrices,
   catalog: GearWithPrices[],
   limit = 4,
+  market: SiteMarket = "jp",
 ): SimilarPaddleMatch[] {
   const base = toProfileInput(gear);
 
   return catalog
     .filter((candidate) => candidate.id !== gear.id)
     .map((candidate) => {
-      const { score, reasons } = computeSimilarityScore(base, toProfileInput(candidate));
+      const { score, reasons } = computeSimilarityScore(
+        base,
+        toProfileInput(candidate),
+        market,
+      );
       return { gear: candidate, score, reasons };
     })
     .filter((match) => match.score >= 25)

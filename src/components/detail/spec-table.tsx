@@ -1,22 +1,13 @@
-import { formatShape } from "@/lib/format";
 import {
   buildPaddleProfile,
-  formatSpecValueJa,
+  formatSpecValue,
   JP_SPEC_LABELS,
+  SPEC_LABELS_INTL,
 } from "@/lib/catalog/paddle-specs";
 import type { SiteMarket } from "@/lib/market/types";
 import type { Gear } from "@/types/gear";
 
-const SPEC_LABELS: Record<string, string> = {
-  thickness_mm: "Core Thickness",
-  shape: "Shape",
-  weight_avg_oz: "Avg. Weight",
-  raw_carbon: "Raw Carbon",
-  surface: "Surface",
-  core: "Core Material",
-};
-
-const JP_VISIBLE_SPEC_KEYS = new Set([
+const PROFILE_SPEC_KEYS = new Set([
   "thickness_mm",
   "shape",
   "weight_avg_oz",
@@ -51,7 +42,7 @@ export function SpecTable({
   siteMarket = "intl",
 }: SpecTableProps) {
   const isJapanSite = siteMarket === "jp";
-  const profile = isJapanSite ? buildPaddleProfile({ brand, model, specs }) : null;
+  const profile = buildPaddleProfile({ brand, model, specs }, siteMarket);
 
   const entries = Object.entries(specs).filter(
     ([key, value]) =>
@@ -59,19 +50,21 @@ export function SpecTable({
       value !== null &&
       value !== undefined &&
       value !== "" &&
-      (!isJapanSite || JP_VISIBLE_SPEC_KEYS.has(key)),
+      PROFILE_SPEC_KEYS.has(key),
   );
 
-  if (isJapanSite && profile?.playStyleLabel) {
+  if (profile.playStyleLabel) {
     entries.push(["play_style", profile.playStyle]);
   }
-  if (isJapanSite && profile?.generation) {
+  if (profile.generation) {
     entries.push(["generation", profile.generation]);
   }
 
   if (entries.length === 0) {
     return null;
   }
+
+  const specLabels = isJapanSite ? JP_SPEC_LABELS : SPEC_LABELS_INTL;
 
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
@@ -87,29 +80,14 @@ export function SpecTable({
             className="grid grid-cols-2 gap-4 px-4 py-3 text-sm sm:grid-cols-[180px_1fr]"
           >
             <dt className="font-medium text-zinc-500">
-              {isJapanSite
-                ? (JP_SPEC_LABELS[key] ?? key.replace(/_/g, " "))
-                : (SPEC_LABELS[key] ?? key.replace(/_/g, " "))}
+              {specLabels[key] ?? key.replace(/_/g, " ")}
             </dt>
             <dd className="font-medium text-zinc-900">
-              {isJapanSite
-                ? formatSpecValueJa(key, value)
-                : formatSpecValue(key, value)}
+              {formatSpecValue(key, value, siteMarket)}
             </dd>
           </div>
         ))}
       </dl>
     </div>
   );
-}
-
-function formatSpecValue(key: string, value: unknown): string {
-  if (key === "shape") return formatShape(String(value));
-  if (key === "raw_carbon") return value ? "Yes" : "No";
-  if (key === "thickness_mm") return `${value}mm`;
-  if (key === "weight_avg_oz") return `${value} oz`;
-  if (key === "surface" || key === "core") {
-    return String(value).replace(/_/g, " ");
-  }
-  return String(value);
 }

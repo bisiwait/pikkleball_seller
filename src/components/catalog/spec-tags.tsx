@@ -36,12 +36,10 @@ export function SpecTags({
     );
   }
 
-  if (isJapanSite) {
-    const extraTags =
-      profileTags ?? getProfileTagLabels({ brand, model, specs });
-    for (const tag of extraTags) {
-      if (!tags.includes(tag)) tags.push(tag);
-    }
+  const extraTags =
+    profileTags ?? getProfileTagLabels({ brand, model, specs }, siteMarket);
+  for (const tag of extraTags) {
+    if (!tags.includes(tag)) tags.push(tag);
   }
 
   if (tags.length === 0) return null;

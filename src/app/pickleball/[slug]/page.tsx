@@ -37,14 +37,14 @@ export async function generateMetadata({
   }
 
   const bestOffer = getLowestOffer(gear, destination);
-  const profile =
-    market === "jp"
-      ? buildPaddleProfile({
-          brand: gear.brand,
-          model: gear.model,
-          specs: gear.specs,
-        })
-      : null;
+  const profile = buildPaddleProfile(
+    {
+      brand: gear.brand,
+      model: gear.model,
+      specs: gear.specs,
+    },
+    market,
+  );
   const priceText =
     bestOffer?.usesLandedPrice &&
     bestOffer.landedMin != null &&
@@ -59,11 +59,13 @@ export async function generateMetadata({
         : null;
 
   const description = priceText
-    ? profile
+    ? market === "jp"
       ? `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}。概算最安 ${priceText}。国内ショップ価格比較。`
-      : `${gear.brand} ${gear.model} — 概算最安 ${priceText}（送料目安込み・関税別）。複数ショップの価格・クーポンを比較。`
-    : profile?.description ??
-      `Compare prices for ${gear.brand} ${gear.model} across retailers.`;
+      : `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "paddle"}${profile.generation ? ` / ${profile.generation}` : ""}. Best est. ${priceText}. Compare retailer prices.`
+    : profile.description ||
+      (market === "jp"
+        ? `${gear.brand} ${gear.model} の価格比較。`
+        : `Compare prices for ${gear.brand} ${gear.model} across retailers.`);
 
   return {
     title: `${gear.brand} ${gear.model} — GearCompare`,
@@ -92,10 +94,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
     notFound();
   }
 
-  const catalog = isJapanSite ? await getPickleballCatalog() : [];
-  const similarMatches = isJapanSite
-    ? findSimilarPaddles(gear, catalog, 4)
-    : [];
+  const catalog = await getPickleballCatalog();
+  const similarMatches = findSimilarPaddles(gear, catalog, 4, market);
 
   const bestOffer = getLowestOffer(gear, destination);
   const requestHeaders = await headers();
@@ -118,7 +118,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         href="/pickleball"
         className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"
       >
-        ← カタログに戻る
+        {isJapanSite ? "← カタログに戻る" : "← Back to catalog"}
       </Link>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2">
@@ -216,15 +216,14 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         </div>
       </div>
 
-      {isJapanSite ? (
-        <div className="mt-10">
-          <PaddleProfile
-            brand={gear.brand}
-            model={gear.model}
-            specs={gear.specs}
-          />
-        </div>
-      ) : null}
+      <div className="mt-10">
+        <PaddleProfile
+          brand={gear.brand}
+          model={gear.model}
+          specs={gear.specs}
+          siteMarket={market}
+        />
+      </div>
 
       <div className="mt-10">
         <SpecTable
@@ -238,7 +237,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
       <div className="mt-10">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold text-zinc-900">価格比較</h2>
+            <h2 className="text-xl font-semibold text-zinc-900">
+              {isJapanSite ? "価格比較" : "Price Comparison"}
+            </h2>
             <p className="mt-1 text-sm text-zinc-500">
               {isJapanSite
                 ? "国内ショップの商品代・概算送料・概算総額を比較"
@@ -254,13 +255,12 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         />
       </div>
 
-      {isJapanSite ? (
-        <SimilarPaddles
-          currentGear={gear}
-          matches={similarMatches}
-          destination={destination}
-        />
-      ) : null}
+      <SimilarPaddles
+        currentGear={gear}
+        matches={similarMatches}
+        destination={destination}
+        siteMarket={market}
+      />
     </div>
   );
 }

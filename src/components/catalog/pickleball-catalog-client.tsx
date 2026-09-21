@@ -53,8 +53,8 @@ export function PickleballCatalogClient({
   }, [searchParams]);
 
   const catalogIndex = useMemo(
-    () => buildCatalogIndex(gears, destination),
-    [gears, destination],
+    () => buildCatalogIndex(gears, destination, siteMarket),
+    [gears, destination, siteMarket],
   );
 
   const filteredGears = useMemo(
@@ -87,7 +87,8 @@ export function PickleballCatalogClient({
         availableBrands={availableBrands}
         brandsWithInventory={brandsWithInventory}
         profileInventory={profileInventory}
-        showProfileFilters={isJapanSite}
+        siteMarket={siteMarket}
+        showProfileFilters
         pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
         onApply={handleApply}
       />
@@ -108,10 +109,14 @@ export function PickleballCatalogClient({
         ) : (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
             <p className="font-medium text-zinc-900">
-              条件に一致するパドルがありません
+              {isJapanSite
+                ? "条件に一致するパドルがありません"
+                : "No paddles match your filters"}
             </p>
             <p className="mt-2 text-sm text-zinc-500">
-              フィルターを変更するか、クリアしてください。
+              {isJapanSite
+                ? "フィルターを変更するか、クリアしてください。"
+                : "Try changing filters or clear them."}
             </p>
           </div>
         )}

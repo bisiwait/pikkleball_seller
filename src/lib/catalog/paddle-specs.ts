@@ -1,16 +1,24 @@
-import { formatShapeJa } from "@/lib/format";
+import { formatShape, formatShapeJa } from "@/lib/format";
+import type { SiteMarket } from "@/lib/market/types";
 import type { Gear } from "@/types/gear";
 
 export type PlayStyle = "power" | "control" | "all_court" | "spin";
 
-export const PLAY_STYLE_OPTIONS: { value: PlayStyle; label: string }[] = [
+export const PLAY_STYLE_OPTIONS_JP: { value: PlayStyle; label: string }[] = [
   { value: "power", label: "パワー（攻撃型）" },
   { value: "control", label: "コントロール（守備・精密型）" },
   { value: "all_court", label: "オールラウンド" },
   { value: "spin", label: "スピン重視" },
 ];
 
-export const GENERATION_OPTIONS: { value: string; label: string }[] = [
+export const PLAY_STYLE_OPTIONS_INTL: { value: PlayStyle; label: string }[] = [
+  { value: "power", label: "Power" },
+  { value: "control", label: "Control" },
+  { value: "all_court", label: "All-Court" },
+  { value: "spin", label: "Spin" },
+];
+
+export const GENERATION_OPTIONS_JP: { value: string; label: string }[] = [
   { value: "gen5", label: "第5世代" },
   { value: "gen4", label: "第4世代" },
   { value: "gen3", label: "第3世代" },
@@ -18,7 +26,15 @@ export const GENERATION_OPTIONS: { value: string; label: string }[] = [
   { value: "gen1", label: "第1世代" },
 ];
 
-export const SURFACE_FILTER_OPTIONS: { value: string; label: string }[] = [
+export const GENERATION_OPTIONS_INTL: { value: string; label: string }[] = [
+  { value: "gen5", label: "Gen 5" },
+  { value: "gen4", label: "Gen 4" },
+  { value: "gen3", label: "Gen 3" },
+  { value: "gen2", label: "Gen 2" },
+  { value: "gen1", label: "Gen 1" },
+];
+
+export const SURFACE_FILTER_OPTIONS_JP: { value: string; label: string }[] = [
   { value: "raw_carbon", label: "ローカーボン" },
   { value: "carbon_fiber", label: "カーボン繊維" },
   { value: "toray_t700", label: "東レ T700 カーボン" },
@@ -28,12 +44,54 @@ export const SURFACE_FILTER_OPTIONS: { value: string; label: string }[] = [
   { value: "composite", label: "コンポジット" },
 ];
 
-export const CORE_FILTER_OPTIONS: { value: string; label: string }[] = [
+export const SURFACE_FILTER_OPTIONS_INTL: { value: string; label: string }[] = [
+  { value: "raw_carbon", label: "Raw Carbon" },
+  { value: "carbon_fiber", label: "Carbon Fiber" },
+  { value: "toray_t700", label: "Toray T700 Carbon" },
+  { value: "graphite", label: "Graphite" },
+  { value: "fiberglass", label: "Fiberglass" },
+  { value: "kevlar", label: "Kevlar" },
+  { value: "composite", label: "Composite" },
+];
+
+export const CORE_FILTER_OPTIONS_JP: { value: string; label: string }[] = [
   { value: "polymer_honeycomb", label: "ポリマーハニカム" },
   { value: "honeyfoam", label: "ハニフォーム" },
   { value: "honeycomb", label: "ハニカム" },
   { value: "nomex", label: "ノメックスハニカム" },
 ];
+
+export const CORE_FILTER_OPTIONS_INTL: { value: string; label: string }[] = [
+  { value: "polymer_honeycomb", label: "Polymer Honeycomb" },
+  { value: "honeyfoam", label: "Honeyfoam" },
+  { value: "honeycomb", label: "Honeycomb" },
+  { value: "nomex", label: "Nomex Honeycomb" },
+];
+
+/** @deprecated Use getPlayStyleOptions(market) */
+export const PLAY_STYLE_OPTIONS = PLAY_STYLE_OPTIONS_JP;
+/** @deprecated Use getGenerationOptions(market) */
+export const GENERATION_OPTIONS = GENERATION_OPTIONS_JP;
+/** @deprecated Use getSurfaceFilterOptions(market) */
+export const SURFACE_FILTER_OPTIONS = SURFACE_FILTER_OPTIONS_JP;
+/** @deprecated Use getCoreFilterOptions(market) */
+export const CORE_FILTER_OPTIONS = CORE_FILTER_OPTIONS_JP;
+
+export function getPlayStyleOptions(market: SiteMarket) {
+  return market === "jp" ? PLAY_STYLE_OPTIONS_JP : PLAY_STYLE_OPTIONS_INTL;
+}
+
+export function getGenerationOptions(market: SiteMarket) {
+  return market === "jp" ? GENERATION_OPTIONS_JP : GENERATION_OPTIONS_INTL;
+}
+
+export function getSurfaceFilterOptions(market: SiteMarket) {
+  return market === "jp" ? SURFACE_FILTER_OPTIONS_JP : SURFACE_FILTER_OPTIONS_INTL;
+}
+
+export function getCoreFilterOptions(market: SiteMarket) {
+  return market === "jp" ? CORE_FILTER_OPTIONS_JP : CORE_FILTER_OPTIONS_INTL;
+}
 
 export interface PaddleProfileTraits {
   playStyle: PlayStyle | null;
@@ -63,11 +121,15 @@ export interface PaddleProfile {
   highlights: string[];
 }
 
-const PLAY_STYLE_LABELS: Record<PlayStyle, string> = Object.fromEntries(
-  PLAY_STYLE_OPTIONS.map((option) => [option.value, option.label]),
+const PLAY_STYLE_LABELS_JP: Record<PlayStyle, string> = Object.fromEntries(
+  PLAY_STYLE_OPTIONS_JP.map((option) => [option.value, option.label]),
 ) as Record<PlayStyle, string>;
 
-const CORE_LABELS: Record<string, string> = {
+const PLAY_STYLE_LABELS_INTL: Record<PlayStyle, string> = Object.fromEntries(
+  PLAY_STYLE_OPTIONS_INTL.map((option) => [option.value, option.label]),
+) as Record<PlayStyle, string>;
+
+const CORE_LABELS_JP: Record<string, string> = {
   polymer_honeycomb: "ポリマーハニカム",
   honeycomb: "ハニカム",
   honeyfoam: "ハニフォーム",
@@ -75,7 +137,15 @@ const CORE_LABELS: Record<string, string> = {
   nomex: "ノメックスハニカム",
 };
 
-const SURFACE_LABELS: Record<string, string> = {
+const CORE_LABELS_INTL: Record<string, string> = {
+  polymer_honeycomb: "Polymer Honeycomb",
+  honeycomb: "Honeycomb",
+  honeyfoam: "Honeyfoam",
+  foam: "Foam",
+  nomex: "Nomex Honeycomb",
+};
+
+const SURFACE_LABELS_JP: Record<string, string> = {
   raw_carbon: "ローカーボン",
   carbon_fiber: "カーボン繊維",
   toray_t700: "東レ T700 カーボン",
@@ -85,6 +155,33 @@ const SURFACE_LABELS: Record<string, string> = {
   graphite: "グラファイト",
   composite: "コンポジット",
 };
+
+const SURFACE_LABELS_INTL: Record<string, string> = {
+  raw_carbon: "Raw Carbon",
+  carbon_fiber: "Carbon Fiber",
+  toray_t700: "Toray T700 Carbon",
+  fiberglass: "Fiberglass",
+  kevlar: "Kevlar",
+  aramid: "Aramid",
+  graphite: "Graphite",
+  composite: "Composite",
+};
+
+function getPlayStyleLabels(market: SiteMarket): Record<PlayStyle, string> {
+  return market === "jp" ? PLAY_STYLE_LABELS_JP : PLAY_STYLE_LABELS_INTL;
+}
+
+function getCoreLabels(market: SiteMarket): Record<string, string> {
+  return market === "jp" ? CORE_LABELS_JP : CORE_LABELS_INTL;
+}
+
+function getSurfaceLabels(market: SiteMarket): Record<string, string> {
+  return market === "jp" ? SURFACE_LABELS_JP : SURFACE_LABELS_INTL;
+}
+
+function formatShapeLabel(shape: string, market: SiteMarket): string {
+  return market === "jp" ? formatShapeJa(shape) : formatShape(shape);
+}
 
 const POWER_MODEL_PATTERNS = [
   /\bpower\b/i,
@@ -146,7 +243,7 @@ function looksJapanese(text: string): boolean {
 function resolveMaterialKey(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const normalized = normalizeSpecToken(raw);
-  if (SURFACE_LABELS[normalized] || CORE_LABELS[normalized]) return normalized;
+  if (CORE_LABELS_JP[normalized] || SURFACE_LABELS_JP[normalized]) return normalized;
 
   const aliases: Record<string, string> = {
     carbon: "carbon_fiber",
@@ -162,10 +259,14 @@ function resolveMaterialKey(raw: string | null | undefined): string | null {
   return aliases[normalized] ?? null;
 }
 
-export function inferGeneration(model: string, brand: string): string | null {
+export function inferGeneration(
+  model: string,
+  brand: string,
+  market: SiteMarket = "jp",
+): string | null {
   const key = inferGenerationKey(model, brand);
   if (!key) return null;
-  return GENERATION_OPTIONS.find((option) => option.value === key)?.label ?? null;
+  return getGenerationOptions(market).find((option) => option.value === key)?.label ?? null;
 }
 
 export function inferGenerationKey(model: string, brand: string): string | null {
@@ -222,11 +323,12 @@ export function inferSurfaceKey(
   specs: Gear["specs"],
   model: string,
 ): string | null {
+  const surfaceLabels = SURFACE_LABELS_JP;
   const surfaceKey = resolveMaterialKey(asString(specs.surface));
-  if (surfaceKey && SURFACE_LABELS[surfaceKey]) return surfaceKey;
+  if (surfaceKey && surfaceLabels[surfaceKey]) return surfaceKey;
 
   const faceMaterialKey = resolveMaterialKey(asString(specs.face_material));
-  if (faceMaterialKey && SURFACE_LABELS[faceMaterialKey]) return faceMaterialKey;
+  if (faceMaterialKey && surfaceLabels[faceMaterialKey]) return faceMaterialKey;
 
   if (specs.raw_carbon === true) return "raw_carbon";
   if (/\bgraphite\b/i.test(model)) return "graphite";
@@ -238,37 +340,46 @@ export function inferSurfaceKey(
 
 export function inferCoreKey(specs: Gear["specs"], model: string): string | null {
   const coreKey = resolveMaterialKey(asString(specs.core));
-  if (coreKey && CORE_LABELS[coreKey]) return coreKey;
+  if (coreKey && CORE_LABELS_JP[coreKey]) return coreKey;
   if (/\bhoneyfoam\b/i.test(model)) return "honeyfoam";
   return "polymer_honeycomb";
 }
 
-export function getPaddleProfileTraits(input: PaddleProfileInput): PaddleProfileTraits {
+export function getPaddleProfileTraits(
+  input: PaddleProfileInput,
+  market: SiteMarket = "jp",
+): PaddleProfileTraits {
   const playStyle = inferPlayStyle(input);
   const generationKey = inferGenerationKey(input.model, input.brand);
   const surfaceKey = inferSurfaceKey(input.specs, input.model);
   const coreKey = inferCoreKey(input.specs, input.model);
+  const surfaceLabels = getSurfaceLabels(market);
+  const coreLabels = getCoreLabels(market);
 
   return {
     playStyle,
     generationKey,
     generationLabel: generationKey
-      ? (GENERATION_OPTIONS.find((option) => option.value === generationKey)?.label ??
-        null)
+      ? (getGenerationOptions(market).find((option) => option.value === generationKey)
+          ?.label ?? null)
       : null,
     surfaceKey,
-    surfaceLabel: surfaceKey ? (SURFACE_LABELS[surfaceKey] ?? null) : null,
+    surfaceLabel: surfaceKey ? (surfaceLabels[surfaceKey] ?? null) : null,
     coreKey,
-    coreLabel: coreKey ? (CORE_LABELS[coreKey] ?? null) : null,
+    coreLabel: coreKey ? (coreLabels[coreKey] ?? null) : null,
   };
 }
 
-export function gearMatchesQuery(input: PaddleProfileInput, query: string): boolean {
+export function gearMatchesQuery(
+  input: PaddleProfileInput,
+  query: string,
+  market: SiteMarket = "jp",
+): boolean {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return true;
 
-  const profile = buildPaddleProfile(input);
-  const traits = getPaddleProfileTraits(input);
+  const profile = buildPaddleProfile(input, market);
+  const traits = getPaddleProfileTraits(input, market);
   const haystack = [
     input.brand,
     input.model,
@@ -289,39 +400,59 @@ export function gearMatchesQuery(input: PaddleProfileInput, query: string): bool
     .every((token) => haystack.includes(token));
 }
 
+export function formatCoreMaterial(
+  specs: Gear["specs"],
+  model: string,
+  market: SiteMarket = "jp",
+): string | null {
+  const coreLabels = getCoreLabels(market);
+  const coreKey = resolveMaterialKey(asString(specs.core));
+  if (coreKey && coreLabels[coreKey]) return coreLabels[coreKey];
+
+  if (/\bhoneyfoam\b/i.test(model)) return coreLabels.honeyfoam;
+  if (/\bpolymer\b/i.test(model) || /\bhoneycomb\b/i.test(model)) {
+    return coreLabels.polymer_honeycomb;
+  }
+
+  return coreLabels.polymer_honeycomb;
+}
+
+/** @deprecated Use formatCoreMaterial(specs, model, market) */
 export function formatCoreMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const coreKey = resolveMaterialKey(asString(specs.core));
-  if (coreKey && CORE_LABELS[coreKey]) return CORE_LABELS[coreKey];
-
-  if (/\bhoneyfoam\b/i.test(model)) return CORE_LABELS.honeyfoam;
-  if (/\bpolymer\b/i.test(model) || /\bhoneycomb\b/i.test(model)) {
-    return CORE_LABELS.polymer_honeycomb;
-  }
-
-  return CORE_LABELS.polymer_honeycomb;
+  return formatCoreMaterial(specs, model, "jp");
 }
 
+export function formatSurfaceMaterial(
+  specs: Gear["specs"],
+  model: string,
+  market: SiteMarket = "jp",
+): string | null {
+  const surfaceLabels = getSurfaceLabels(market);
+  const surfaceKey = resolveMaterialKey(asString(specs.surface));
+  if (surfaceKey && surfaceLabels[surfaceKey]) return surfaceLabels[surfaceKey];
+
+  const faceMaterialKey = resolveMaterialKey(asString(specs.face_material));
+  if (faceMaterialKey && surfaceLabels[faceMaterialKey]) {
+    return surfaceLabels[faceMaterialKey];
+  }
+
+  if (specs.raw_carbon === true) return surfaceLabels.raw_carbon;
+  if (/\bgraphite\b/i.test(model)) return surfaceLabels.graphite;
+  if (/\bfiberglass\b/i.test(model)) return surfaceLabels.fiberglass;
+  if (/\bcarbon\b/i.test(model)) return surfaceLabels.carbon_fiber;
+
+  return null;
+}
+
+/** @deprecated Use formatSurfaceMaterial(specs, model, market) */
 export function formatSurfaceMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const surfaceKey = resolveMaterialKey(asString(specs.surface));
-  if (surfaceKey && SURFACE_LABELS[surfaceKey]) return SURFACE_LABELS[surfaceKey];
-
-  const faceMaterialKey = resolveMaterialKey(asString(specs.face_material));
-  if (faceMaterialKey && SURFACE_LABELS[faceMaterialKey]) {
-    return SURFACE_LABELS[faceMaterialKey];
-  }
-
-  if (specs.raw_carbon === true) return SURFACE_LABELS.raw_carbon;
-  if (/\bgraphite\b/i.test(model)) return SURFACE_LABELS.graphite;
-  if (/\bfiberglass\b/i.test(model)) return SURFACE_LABELS.fiberglass;
-  if (/\bcarbon\b/i.test(model)) return SURFACE_LABELS.carbon_fiber;
-
-  return null;
+  return formatSurfaceMaterial(specs, model, "jp");
 }
 
 function storedDescriptionJa(specs: Gear["specs"]): string | null {
@@ -330,39 +461,110 @@ function storedDescriptionJa(specs: Gear["specs"]): string | null {
   return null;
 }
 
+function storedDescriptionIntl(specs: Gear["specs"]): string | null {
+  return asString(specs.product_description) ?? asString(specs.description);
+}
+
 function resolveProfileDescription(
   input: PaddleProfileInput,
   profile: Omit<PaddleProfile, "description" | "highlights">,
+  market: SiteMarket,
 ): string {
-  return storedDescriptionJa(input.specs) ?? buildGeneratedDescription(input, profile);
+  if (market === "jp") {
+    return storedDescriptionJa(input.specs) ?? buildGeneratedDescription(input, profile, market);
+  }
+  return storedDescriptionIntl(input.specs) ?? buildGeneratedDescription(input, profile, market);
 }
 
-function buildHighlights(profile: Omit<PaddleProfile, "highlights">): string[] {
+function buildHighlights(
+  profile: Omit<PaddleProfile, "highlights">,
+  market: SiteMarket,
+): string[] {
   const items: string[] = [];
+  const labels =
+    market === "jp"
+      ? {
+          playStyle: "プレースタイル",
+          generation: "世代",
+          shape: "形状",
+          thickness: "コア厚",
+          surface: "フェイス",
+          core: "コア",
+        }
+      : {
+          playStyle: "Play style",
+          generation: "Generation",
+          shape: "Shape",
+          thickness: "Core thickness",
+          surface: "Face",
+          core: "Core",
+        };
 
   if (profile.playStyleLabel) {
-    items.push(`プレースタイル: ${profile.playStyleLabel}`);
+    items.push(`${labels.playStyle}: ${profile.playStyleLabel}`);
   }
   if (profile.generation) {
-    items.push(`世代: ${profile.generation}`);
+    items.push(`${labels.generation}: ${profile.generation}`);
   }
   if (profile.shapeLabel) {
-    items.push(`形状: ${profile.shapeLabel}`);
+    items.push(`${labels.shape}: ${profile.shapeLabel}`);
   }
   if (profile.thicknessLabel) {
-    items.push(`コア厚: ${profile.thicknessLabel}`);
+    items.push(`${labels.thickness}: ${profile.thicknessLabel}`);
   }
   if (profile.surfaceLabel) {
-    items.push(`フェイス: ${profile.surfaceLabel}`);
+    items.push(`${labels.surface}: ${profile.surfaceLabel}`);
   }
   if (profile.coreLabel) {
-    items.push(`コア: ${profile.coreLabel}`);
+    items.push(`${labels.core}: ${profile.coreLabel}`);
   }
 
   return items;
 }
 
-function buildGeneratedDescription(input: PaddleProfileInput, profile: Omit<PaddleProfile, "description" | "highlights">): string {
+function buildGeneratedDescription(
+  input: PaddleProfileInput,
+  profile: Omit<PaddleProfile, "description" | "highlights">,
+  market: SiteMarket,
+): string {
+  if (market === "intl") {
+    const parts: string[] = [];
+    const descriptor = [
+      profile.generation,
+      profile.playStyleLabel ? `${profile.playStyleLabel} paddle` : "pickleball paddle",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
+    parts.push(`The ${input.brand} ${input.model} is a ${descriptor}.`);
+
+    const specParts: string[] = [];
+    if (profile.shapeLabel) specParts.push(`${profile.shapeLabel} shape`);
+    if (profile.thicknessLabel) specParts.push(`${profile.thicknessLabel} core`);
+    if (specParts.length > 0) {
+      parts.push(`It features a ${specParts.join(" and ")}.`);
+    }
+
+    const materialParts: string[] = [];
+    if (profile.surfaceLabel) materialParts.push(`${profile.surfaceLabel} face`);
+    if (profile.coreLabel) materialParts.push(`${profile.coreLabel} core`);
+    if (materialParts.length > 0) {
+      parts.push(`Built with ${materialParts.join(" and ")}.`);
+    }
+
+    if (profile.playStyle === "power") {
+      parts.push("Designed for aggressive drives, smashes, and offensive play.");
+    } else if (profile.playStyle === "control") {
+      parts.push("Built for precise dinks, blocks, and defensive control.");
+    } else if (profile.playStyle === "spin") {
+      parts.push("Tuned for players who prioritize spin generation.");
+    } else if (profile.playStyle === "all_court") {
+      parts.push("Balanced for both attacking and defensive play.");
+    }
+
+    return parts.join(" ");
+  }
+
   const parts: string[] = [];
   const lead: string[] = [];
 
@@ -375,9 +577,7 @@ function buildGeneratedDescription(input: PaddleProfileInput, profile: Omit<Padd
     lead.push("ピックルボールパドル");
   }
 
-  parts.push(
-    `${input.brand} ${input.model}は、${lead.join("")}です。`,
-  );
+  parts.push(`${input.brand} ${input.model}は、${lead.join("")}です。`);
 
   const specParts: string[] = [];
   if (profile.shapeLabel) specParts.push(`${profile.shapeLabel}形状`);
@@ -406,33 +606,41 @@ function buildGeneratedDescription(input: PaddleProfileInput, profile: Omit<Padd
   return parts.join("");
 }
 
-export function buildPaddleProfile(input: PaddleProfileInput): PaddleProfile {
-  const traits = getPaddleProfileTraits(input);
+export function buildPaddleProfile(
+  input: PaddleProfileInput,
+  market: SiteMarket = "jp",
+): PaddleProfile {
+  const traits = getPaddleProfileTraits(input, market);
   const playStyle = traits.playStyle;
+  const playStyleLabels = getPlayStyleLabels(market);
   const thickness = asNumber(input.specs.thickness_mm);
   const shape = asString(input.specs.shape);
 
   const base = {
     playStyle,
-    playStyleLabel: playStyle ? PLAY_STYLE_LABELS[playStyle] : null,
+    playStyleLabel: playStyle ? playStyleLabels[playStyle] : null,
     generation: traits.generationLabel,
-    surfaceLabel: traits.surfaceLabel ?? formatSurfaceMaterialJa(input.specs, input.model),
-    coreLabel: traits.coreLabel ?? formatCoreMaterialJa(input.specs, input.model),
-    shapeLabel: shape ? formatShapeJa(shape) : null,
+    surfaceLabel:
+      traits.surfaceLabel ?? formatSurfaceMaterial(input.specs, input.model, market),
+    coreLabel: traits.coreLabel ?? formatCoreMaterial(input.specs, input.model, market),
+    shapeLabel: shape ? formatShapeLabel(shape, market) : null,
     thicknessLabel: thickness != null ? `${thickness}mm` : null,
   };
 
-  const description = resolveProfileDescription(input, base);
+  const description = resolveProfileDescription(input, base, market);
 
   return {
     ...base,
     description,
-    highlights: buildHighlights({ ...base, description: "" }),
+    highlights: buildHighlights({ ...base, description: "" }, market),
   };
 }
 
-export function getProfileTagLabels(input: PaddleProfileInput): string[] {
-  const profile = buildPaddleProfile(input);
+export function getProfileTagLabels(
+  input: PaddleProfileInput,
+  market: SiteMarket = "jp",
+): string[] {
+  const profile = buildPaddleProfile(input, market);
   const tags: string[] = [];
 
   if (profile.playStyleLabel) tags.push(profile.playStyleLabel);
@@ -442,6 +650,17 @@ export function getProfileTagLabels(input: PaddleProfileInput): string[] {
 
   return tags.slice(0, 4);
 }
+
+export const SPEC_LABELS_INTL: Record<string, string> = {
+  thickness_mm: "Core Thickness",
+  shape: "Shape",
+  weight_avg_oz: "Avg. Weight",
+  raw_carbon: "Raw Carbon",
+  surface: "Surface",
+  core: "Core Material",
+  play_style: "Play Style",
+  generation: "Generation",
+};
 
 export const JP_SPEC_LABELS: Record<string, string> = {
   thickness_mm: "コア厚",
@@ -455,6 +674,33 @@ export const JP_SPEC_LABELS: Record<string, string> = {
   generation: "世代",
 };
 
+export function formatSpecValue(
+  key: string,
+  value: unknown,
+  market: SiteMarket = "intl",
+): string {
+  if (market === "jp") return formatSpecValueJa(key, value);
+
+  if (key === "shape") return formatShape(String(value));
+  if (key === "raw_carbon") return value ? "Yes" : "No";
+  if (key === "thickness_mm") return `${value}mm`;
+  if (key === "weight_avg_oz") return `${value} oz`;
+  if (key === "surface" || key === "core" || key === "face_material") {
+    const materialKey = resolveMaterialKey(String(value));
+    const surfaceLabels = getSurfaceLabels("intl");
+    const coreLabels = getCoreLabels("intl");
+    if (materialKey && surfaceLabels[materialKey]) return surfaceLabels[materialKey];
+    if (materialKey && coreLabels[materialKey]) return coreLabels[materialKey];
+    if (key === "core") return coreLabels.polymer_honeycomb;
+    return String(value).replace(/_/g, " ");
+  }
+  if (key === "play_style" && typeof value === "string") {
+    const style = value as PlayStyle;
+    return PLAY_STYLE_LABELS_INTL[style] ?? value;
+  }
+  return String(value);
+}
+
 export function formatSpecValueJa(key: string, value: unknown): string {
   if (key === "shape") return formatShapeJa(String(value));
   if (key === "raw_carbon") return value ? "あり" : "なし";
@@ -462,14 +708,16 @@ export function formatSpecValueJa(key: string, value: unknown): string {
   if (key === "weight_avg_oz") return `${value} オンス`;
   if (key === "surface" || key === "core" || key === "face_material") {
     const materialKey = resolveMaterialKey(String(value));
-    if (materialKey && SURFACE_LABELS[materialKey]) return SURFACE_LABELS[materialKey];
-    if (materialKey && CORE_LABELS[materialKey]) return CORE_LABELS[materialKey];
-    if (key === "core") return CORE_LABELS.polymer_honeycomb;
+    if (materialKey && SURFACE_LABELS_JP[materialKey]) {
+      return SURFACE_LABELS_JP[materialKey];
+    }
+    if (materialKey && CORE_LABELS_JP[materialKey]) return CORE_LABELS_JP[materialKey];
+    if (key === "core") return CORE_LABELS_JP.polymer_honeycomb;
     return "—";
   }
   if (key === "play_style" && typeof value === "string") {
     const style = value as PlayStyle;
-    return PLAY_STYLE_LABELS[style] ?? value;
+    return PLAY_STYLE_LABELS_JP[style] ?? value;
   }
   return String(value);
 }
