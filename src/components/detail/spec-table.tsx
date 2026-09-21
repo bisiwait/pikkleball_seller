@@ -2,7 +2,6 @@ import { formatShape } from "@/lib/format";
 import {
   buildPaddleProfile,
   formatSpecValueJa,
-  getProfileTagLabels,
   JP_SPEC_LABELS,
 } from "@/lib/catalog/paddle-specs";
 import type { SiteMarket } from "@/lib/market/types";
@@ -16,6 +15,17 @@ const SPEC_LABELS: Record<string, string> = {
   surface: "Surface",
   core: "Core Material",
 };
+
+const JP_VISIBLE_SPEC_KEYS = new Set([
+  "thickness_mm",
+  "shape",
+  "weight_avg_oz",
+  "raw_carbon",
+  "surface",
+  "core",
+  "play_style",
+  "generation",
+]);
 
 const HIDDEN_SPEC_KEYS = new Set([
   "shopify_handle",
@@ -48,7 +58,8 @@ export function SpecTable({
       !HIDDEN_SPEC_KEYS.has(key) &&
       value !== null &&
       value !== undefined &&
-      value !== "",
+      value !== "" &&
+      (!isJapanSite || JP_VISIBLE_SPEC_KEYS.has(key)),
   );
 
   if (isJapanSite && profile?.playStyleLabel) {

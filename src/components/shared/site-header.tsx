@@ -29,7 +29,7 @@ export async function SiteHeader() {
               href="/pickleball"
               className="text-sm text-zinc-600 transition-colors hover:text-zinc-900"
             >
-              Pickleball
+              {isJapanSite ? "ピックルボール" : "Pickleball"}
             </Link>
             {ENABLED_SPORTS.filter((sport) => sport.slug !== "pickleball").map(
               (sport) => (

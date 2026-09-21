@@ -1,4 +1,4 @@
-import { formatShape } from "@/lib/format";
+import { formatShape, formatShapeJa } from "@/lib/format";
 import { getProfileTagLabels } from "@/lib/catalog/paddle-specs";
 import type { SiteMarket } from "@/lib/market/types";
 import type { Gear } from "@/types/gear";
@@ -22,11 +22,19 @@ export function SpecTags({
   const isJapanSite = siteMarket === "jp";
 
   if (specs.thickness_mm) tags.push(`${specs.thickness_mm}mm`);
-  if (specs.shape) tags.push(formatShape(String(specs.shape)));
+  if (specs.shape) {
+    tags.push(isJapanSite ? formatShapeJa(String(specs.shape)) : formatShape(String(specs.shape)));
+  }
   if (specs.raw_carbon === true) {
     tags.push(isJapanSite ? "ローカーボン" : "Raw Carbon");
   }
-  if (specs.weight_avg_oz) tags.push(`${specs.weight_avg_oz} oz`);
+  if (specs.weight_avg_oz) {
+    tags.push(
+      isJapanSite
+        ? `${specs.weight_avg_oz} オンス`
+        : `${specs.weight_avg_oz} oz`,
+    );
+  }
 
   if (isJapanSite) {
     const extraTags =

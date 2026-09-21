@@ -4,7 +4,7 @@ import { GearImage } from "@/components/gear/gear-image";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { getPickleballCatalog } from "@/lib/data/gears";
-import { formatPrice, formatShape } from "@/lib/format";
+import { formatPrice, formatShapeJa } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 
@@ -101,7 +101,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
       case "thickness":
         return profile.thicknessLabel ?? "—";
       case "shape":
-        return profile.shapeLabel ?? formatShape(String(gear.specs.shape ?? "—"));
+        return profile.shapeLabel ?? formatShapeJa(String(gear.specs.shape ?? "—"));
       case "surface":
         return profile.surfaceLabel ?? "—";
       case "core":

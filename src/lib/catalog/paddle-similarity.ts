@@ -3,6 +3,7 @@ import {
   type PaddleProfileInput,
   type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
+import { formatShapeJa } from "@/lib/format";
 import type { GearWithPrices } from "@/types/gear";
 
 export interface SimilarPaddleMatch {
@@ -71,7 +72,7 @@ export function computeSimilarityScore(
   const candidateShape = asString(candidate.specs.shape)?.toLowerCase();
   if (baseShape && candidateShape && baseShape === candidateShape) {
     score += 20;
-    reasons.push(`同じ${baseShape}形状`);
+    reasons.push(`同じ${formatShapeJa(baseShape)}形状`);
   }
 
   if (

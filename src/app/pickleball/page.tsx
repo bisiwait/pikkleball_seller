@@ -33,7 +33,7 @@ export default async function PickleballCatalogPage({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-              Pickleball
+              {isJapanSite ? "ピックルボール" : "Pickleball"}
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
               {isJapanSite ? "国内ショップ価格比較" : "Paddle Price Comparison"}

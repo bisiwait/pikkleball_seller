@@ -94,7 +94,7 @@ export function PriceComparisonTable({
             ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天市場・Yahoo!ショッピングの他店価格は順次追加予定です。"
             : "現在この商品は 1 ショップ分の価格のみです。Pickleball Central / Warehouse など他店舗の価格は順次追加予定です。"}
         </div>
-        {comparisonTable(ranked, bestPriceId)}
+        {comparisonTable(ranked, bestPriceId, isJapanSite)}
       </div>
     );
   }
@@ -106,12 +106,16 @@ export function PriceComparisonTable({
           ? "概算送料・総額は各国内ショップの目安です。ポイント還元は含みません。"
           : "概算送料・総額はリテイラー別の目安です。関税・為替・実際の checkout 条件は含みません。"}
       </p>
-      {comparisonTable(ranked, bestPriceId)}
+      {comparisonTable(ranked, bestPriceId, isJapanSite)}
     </div>
   );
 }
 
-function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
+function comparisonTable(
+  ranked: RankedPrice[],
+  bestPriceId?: string,
+  isJapanSite = false,
+) {
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
         <div className="hidden lg:grid lg:grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_0.7fr_0.7fr_0.7fr] lg:gap-3 lg:border-b lg:border-zinc-200 lg:bg-zinc-50 lg:px-4 lg:py-3 lg:text-xs lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
@@ -182,7 +186,8 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                         </p>
                         {discount > 0 && (
                           <p className="text-xs font-medium text-emerald-600">
-                            −{formatPrice(discount, price.currency)} OFF
+                            −{formatPrice(discount, price.currency)}
+                            {isJapanSite ? " 値引き" : " OFF"}
                           </p>
                         )}
                       </>
@@ -226,7 +231,7 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
                   </div>
 
                   <div>
-                    <StockBadge inStock={price.in_stock} />
+                    <StockBadge inStock={price.in_stock} isJapanSite={isJapanSite} />
                   </div>
 
                   <div className="w-full lg:w-auto">
@@ -249,7 +254,21 @@ function comparisonTable(ranked: RankedPrice[], bestPriceId?: string) {
   );
 }
 
-function StockBadge({ inStock }: { inStock: boolean }) {
+function StockBadge({
+  inStock,
+  isJapanSite = false,
+}: {
+  inStock: boolean;
+  isJapanSite?: boolean;
+}) {
+  const label = isJapanSite
+    ? inStock
+      ? "在庫あり"
+      : "在庫なし"
+    : inStock
+      ? "In Stock"
+      : "Out of Stock";
+
   return (
     <span
       className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -258,7 +277,7 @@ function StockBadge({ inStock }: { inStock: boolean }) {
           : "bg-zinc-100 text-zinc-500"
       }`}
     >
-      {inStock ? "In Stock" : "Out of Stock"}
+      {label}
     </span>
   );
 }

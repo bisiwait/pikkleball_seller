@@ -1,3 +1,4 @@
+import { formatShapeJa } from "@/lib/format";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import {
   getPaddleProfileTraits,
@@ -46,10 +47,8 @@ function buildSearchText(
     traits.surfaceLabel,
     traits.coreLabel,
     input.specs.thickness_mm != null ? `${input.specs.thickness_mm}mm` : null,
-    input.specs.shape,
+    input.specs.shape ? formatShapeJa(String(input.specs.shape)) : null,
     asString(input.specs.description_ja),
-    asString(input.specs.description),
-    asString(input.specs.product_description),
   ]
     .filter(Boolean)
     .join(" ")

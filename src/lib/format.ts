@@ -26,6 +26,18 @@ export function formatShippingEstimate(
   return formatPriceRange(min, max, currency);
 }
 
+const SHAPE_LABELS_JA: Record<string, string> = {
+  hybrid: "ハイブリッド",
+  elongated: "エロンゲイテッド",
+  standard: "スタンダード",
+  widebody: "ワイドボディ",
+};
+
+export function formatShapeJa(shape: string): string {
+  const key = shape.toLowerCase().replace(/[\s_-]+/g, "");
+  return SHAPE_LABELS_JA[key] ?? formatShape(shape);
+}
+
 export function formatShape(shape: string) {
   return shape
     .split(/[\s_-]+/)

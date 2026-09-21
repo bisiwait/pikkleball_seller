@@ -1,4 +1,4 @@
-import { formatShape } from "@/lib/format";
+import { formatShapeJa } from "@/lib/format";
 import type { Gear } from "@/types/gear";
 
 export type PlayStyle = "power" | "control" | "all_court" | "spin";
@@ -266,7 +266,7 @@ export function formatCoreMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const core = asString(specs.core)?.toLowerCase();
+  const core = asString(specs.core)?.toLowerCase().replace(/[\s-]+/g, "_");
   if (core && CORE_LABELS[core]) return CORE_LABELS[core];
   if (core) return core.replace(/_/g, " ");
 
@@ -282,11 +282,13 @@ export function formatSurfaceMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const surface = asString(specs.surface)?.toLowerCase();
+  const surface = asString(specs.surface)?.toLowerCase().replace(/[\s-]+/g, "_");
   if (surface && SURFACE_LABELS[surface]) return SURFACE_LABELS[surface];
   if (surface) return surface.replace(/_/g, " ");
 
-  const faceMaterial = asString(specs.face_material)?.toLowerCase();
+  const faceMaterial = asString(specs.face_material)
+    ?.toLowerCase()
+    .replace(/[\s-]+/g, "_");
   if (faceMaterial && SURFACE_LABELS[faceMaterial]) {
     return SURFACE_LABELS[faceMaterial];
   }
@@ -300,12 +302,8 @@ export function formatSurfaceMaterialJa(
   return null;
 }
 
-function storedDescription(specs: Gear["specs"]): string | null {
-  return (
-    asString(specs.description_ja) ??
-    asString(specs.description) ??
-    asString(specs.product_description)
-  );
+function storedDescriptionJa(specs: Gear["specs"]): string | null {
+  return asString(specs.description_ja);
 }
 
 function buildHighlights(profile: Omit<PaddleProfile, "highlights">): string[] {
@@ -367,7 +365,7 @@ function buildGeneratedDescription(input: PaddleProfileInput, profile: Omit<Padd
   if (profile.playStyle === "power") {
     parts.push("ドライブやスマッシュなど攻撃プレー向きの設計です。");
   } else if (profile.playStyle === "control") {
-    parts.push("dink やブロックなど精密なボールコントロール向きの設計です。");
+    parts.push("ディンクやブロックなど精密なボールコントロール向きの設計です。");
   } else if (profile.playStyle === "spin") {
     parts.push("スピン性能を重視した設計です。");
   } else if (profile.playStyle === "all_court") {
@@ -389,12 +387,13 @@ export function buildPaddleProfile(input: PaddleProfileInput): PaddleProfile {
     generation: traits.generationLabel,
     surfaceLabel: traits.surfaceLabel ?? formatSurfaceMaterialJa(input.specs, input.model),
     coreLabel: traits.coreLabel ?? formatCoreMaterialJa(input.specs, input.model),
-    shapeLabel: shape ? formatShape(shape) : null,
+    shapeLabel: shape ? formatShapeJa(shape) : null,
     thicknessLabel: thickness != null ? `${thickness}mm` : null,
   };
 
   const description =
-    storedDescription(input.specs) ?? buildGeneratedDescription(input, base);
+    storedDescriptionJa(input.specs) ??
+    buildGeneratedDescription(input, base);
 
   return {
     ...base,
@@ -428,12 +427,12 @@ export const JP_SPEC_LABELS: Record<string, string> = {
 };
 
 export function formatSpecValueJa(key: string, value: unknown): string {
-  if (key === "shape") return formatShape(String(value));
+  if (key === "shape") return formatShapeJa(String(value));
   if (key === "raw_carbon") return value ? "あり" : "なし";
   if (key === "thickness_mm") return `${value}mm`;
-  if (key === "weight_avg_oz") return `${value} oz`;
+  if (key === "weight_avg_oz") return `${value} オンス`;
   if (key === "surface" || key === "core" || key === "face_material") {
-    const normalized = String(value).toLowerCase();
+    const normalized = String(value).toLowerCase().replace(/[\s-]+/g, "_");
     return (
       SURFACE_LABELS[normalized] ??
       CORE_LABELS[normalized] ??

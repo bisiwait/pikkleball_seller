@@ -17,7 +17,7 @@ import {
   SURFACE_FILTER_OPTIONS,
   type PlayStyle,
 } from "@/lib/catalog/paddle-specs";
-import { formatShape } from "@/lib/format";
+import { formatShape, formatShapeJa } from "@/lib/format";
 
 interface ProfileInventory {
   playStyles: Set<PlayStyle>;
@@ -224,7 +224,7 @@ export function CatalogFiltersPanel({
           {SHAPE_OPTIONS.map((shape) => (
             <FilterChip
               key={shape}
-              label={formatShape(shape)}
+              label={showProfileFilters ? formatShapeJa(shape) : formatShape(shape)}
               active={filters.shapes.includes(shape)}
               onClick={() =>
                 onApply({
