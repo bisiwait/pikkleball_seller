@@ -1,6 +1,8 @@
 import { getSiteMarket } from "@/lib/market";
 
-const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+import { getGaMeasurementId } from "@/lib/analytics/ga-id";
+
+const gaEnabled = getGaMeasurementId() != null;
 
 export async function SiteFooter() {
   const market = await getSiteMarket();

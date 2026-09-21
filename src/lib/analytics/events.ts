@@ -4,8 +4,10 @@ declare global {
   }
 }
 
+import { getGaMeasurementId } from "@/lib/analytics/ga-id";
+
 export function isGaEnabled(): boolean {
-  return Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim());
+  return getGaMeasurementId() != null;
 }
 
 export function trackGaEvent(

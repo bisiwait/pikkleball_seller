@@ -126,6 +126,23 @@ async function runChecks(baseUrl: string, slug: string): Promise<CheckResult[]> 
     detail: `GET ${catalogUrl} → ${catalog.status}`,
   });
 
+  if (catalog.status === 200) {
+    const html = await fetch(catalogUrl).then((response) => response.text());
+    const expectedGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+    const hasGtagLoader = html.includes("googletagmanager.com/gtag/js");
+    const hasInlineConfig =
+      html.includes("send_page_view") && html.includes("window.gtag = gtag");
+    const hasExpectedId = expectedGaId ? html.includes(expectedGaId) : true;
+    const gaOk = hasGtagLoader && hasInlineConfig && hasExpectedId;
+    results.push({
+      name: "Google Analytics tag (SSR)",
+      ok: gaOk,
+      detail: expectedGaId
+        ? `gtag loader=${hasGtagLoader}, inline config=${hasInlineConfig}, id=${expectedGaId} present=${hasExpectedId}`
+        : `gtag loader=${hasGtagLoader}, inline config=${hasInlineConfig} (NEXT_PUBLIC_GA_MEASUREMENT_ID not set locally)`,
+    });
+  }
+
   const detailUrl = `${baseUrl}/pickleball/${slug}`;
   const detail = await fetchStatus(detailUrl);
   results.push({
