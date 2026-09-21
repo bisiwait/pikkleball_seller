@@ -135,6 +135,33 @@ function asString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function normalizeSpecToken(value: string): string {
+  return value.toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+function looksJapanese(text: string): boolean {
+  return /[\u3040-\u30ff\u3400-\u9fff]/.test(text);
+}
+
+function resolveMaterialKey(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  const normalized = normalizeSpecToken(raw);
+  if (SURFACE_LABELS[normalized] || CORE_LABELS[normalized]) return normalized;
+
+  const aliases: Record<string, string> = {
+    carbon: "carbon_fiber",
+    carbon_fibre: "carbon_fiber",
+    t700: "toray_t700",
+    t_700: "toray_t700",
+    rawcarbon: "raw_carbon",
+    polymer: "polymer_honeycomb",
+    nomex_honeycomb: "nomex",
+    foam: "foam",
+  };
+
+  return aliases[normalized] ?? null;
+}
+
 export function inferGeneration(model: string, brand: string): string | null {
   const key = inferGenerationKey(model, brand);
   if (!key) return null;
@@ -195,11 +222,11 @@ export function inferSurfaceKey(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const surface = asString(specs.surface)?.toLowerCase();
-  if (surface && SURFACE_LABELS[surface]) return surface;
+  const surfaceKey = resolveMaterialKey(asString(specs.surface));
+  if (surfaceKey && SURFACE_LABELS[surfaceKey]) return surfaceKey;
 
-  const faceMaterial = asString(specs.face_material)?.toLowerCase();
-  if (faceMaterial && SURFACE_LABELS[faceMaterial]) return faceMaterial;
+  const faceMaterialKey = resolveMaterialKey(asString(specs.face_material));
+  if (faceMaterialKey && SURFACE_LABELS[faceMaterialKey]) return faceMaterialKey;
 
   if (specs.raw_carbon === true) return "raw_carbon";
   if (/\bgraphite\b/i.test(model)) return "graphite";
@@ -210,8 +237,8 @@ export function inferSurfaceKey(
 }
 
 export function inferCoreKey(specs: Gear["specs"], model: string): string | null {
-  const core = asString(specs.core)?.toLowerCase();
-  if (core && CORE_LABELS[core]) return core;
+  const coreKey = resolveMaterialKey(asString(specs.core));
+  if (coreKey && CORE_LABELS[coreKey]) return coreKey;
   if (/\bhoneyfoam\b/i.test(model)) return "honeyfoam";
   return "polymer_honeycomb";
 }
@@ -266,9 +293,8 @@ export function formatCoreMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const core = asString(specs.core)?.toLowerCase().replace(/[\s-]+/g, "_");
-  if (core && CORE_LABELS[core]) return CORE_LABELS[core];
-  if (core) return core.replace(/_/g, " ");
+  const coreKey = resolveMaterialKey(asString(specs.core));
+  if (coreKey && CORE_LABELS[coreKey]) return CORE_LABELS[coreKey];
 
   if (/\bhoneyfoam\b/i.test(model)) return CORE_LABELS.honeyfoam;
   if (/\bpolymer\b/i.test(model) || /\bhoneycomb\b/i.test(model)) {
@@ -282,17 +308,13 @@ export function formatSurfaceMaterialJa(
   specs: Gear["specs"],
   model: string,
 ): string | null {
-  const surface = asString(specs.surface)?.toLowerCase().replace(/[\s-]+/g, "_");
-  if (surface && SURFACE_LABELS[surface]) return SURFACE_LABELS[surface];
-  if (surface) return surface.replace(/_/g, " ");
+  const surfaceKey = resolveMaterialKey(asString(specs.surface));
+  if (surfaceKey && SURFACE_LABELS[surfaceKey]) return SURFACE_LABELS[surfaceKey];
 
-  const faceMaterial = asString(specs.face_material)
-    ?.toLowerCase()
-    .replace(/[\s-]+/g, "_");
-  if (faceMaterial && SURFACE_LABELS[faceMaterial]) {
-    return SURFACE_LABELS[faceMaterial];
+  const faceMaterialKey = resolveMaterialKey(asString(specs.face_material));
+  if (faceMaterialKey && SURFACE_LABELS[faceMaterialKey]) {
+    return SURFACE_LABELS[faceMaterialKey];
   }
-  if (faceMaterial) return faceMaterial.replace(/_/g, " ");
 
   if (specs.raw_carbon === true) return SURFACE_LABELS.raw_carbon;
   if (/\bgraphite\b/i.test(model)) return SURFACE_LABELS.graphite;
@@ -303,7 +325,16 @@ export function formatSurfaceMaterialJa(
 }
 
 function storedDescriptionJa(specs: Gear["specs"]): string | null {
-  return asString(specs.description_ja);
+  const stored = asString(specs.description_ja);
+  if (stored && looksJapanese(stored)) return stored;
+  return null;
+}
+
+function resolveProfileDescription(
+  input: PaddleProfileInput,
+  profile: Omit<PaddleProfile, "description" | "highlights">,
+): string {
+  return storedDescriptionJa(input.specs) ?? buildGeneratedDescription(input, profile);
 }
 
 function buildHighlights(profile: Omit<PaddleProfile, "highlights">): string[] {
@@ -391,9 +422,7 @@ export function buildPaddleProfile(input: PaddleProfileInput): PaddleProfile {
     thicknessLabel: thickness != null ? `${thickness}mm` : null,
   };
 
-  const description =
-    storedDescriptionJa(input.specs) ??
-    buildGeneratedDescription(input, base);
+  const description = resolveProfileDescription(input, base);
 
   return {
     ...base,
@@ -432,12 +461,11 @@ export function formatSpecValueJa(key: string, value: unknown): string {
   if (key === "thickness_mm") return `${value}mm`;
   if (key === "weight_avg_oz") return `${value} オンス`;
   if (key === "surface" || key === "core" || key === "face_material") {
-    const normalized = String(value).toLowerCase().replace(/[\s-]+/g, "_");
-    return (
-      SURFACE_LABELS[normalized] ??
-      CORE_LABELS[normalized] ??
-      String(value).replace(/_/g, " ")
-    );
+    const materialKey = resolveMaterialKey(String(value));
+    if (materialKey && SURFACE_LABELS[materialKey]) return SURFACE_LABELS[materialKey];
+    if (materialKey && CORE_LABELS[materialKey]) return CORE_LABELS[materialKey];
+    if (key === "core") return CORE_LABELS.polymer_honeycomb;
+    return "—";
   }
   if (key === "play_style" && typeof value === "string") {
     const style = value as PlayStyle;
