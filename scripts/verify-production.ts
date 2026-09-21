@@ -129,18 +129,31 @@ async function runChecks(baseUrl: string, slug: string): Promise<CheckResult[]> 
   if (catalog.status === 200) {
     const html = await fetch(catalogUrl).then((response) => response.text());
     const expectedGaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
-    const hasGtagLoader = html.includes("googletagmanager.com/gtag/js");
+    const hasFirstPartyLoader = html.includes("/analytics/gtag/js");
     const hasInlineConfig =
-      html.includes("send_page_view") && html.includes("window.gtag = gtag");
+      html.includes("send_page_view") &&
+      html.includes("window.gtag = gtag") &&
+      html.includes("transport_url");
     const hasExpectedId = expectedGaId ? html.includes(expectedGaId) : true;
-    const gaOk = hasGtagLoader && hasInlineConfig && hasExpectedId;
+    const gaOk = hasFirstPartyLoader && hasInlineConfig && hasExpectedId;
     results.push({
       name: "Google Analytics tag (SSR)",
       ok: gaOk,
       detail: expectedGaId
-        ? `gtag loader=${hasGtagLoader}, inline config=${hasInlineConfig}, id=${expectedGaId} present=${hasExpectedId}`
-        : `gtag loader=${hasGtagLoader}, inline config=${hasInlineConfig} (NEXT_PUBLIC_GA_MEASUREMENT_ID not set locally)`,
+        ? `first-party loader=${hasFirstPartyLoader}, inline config=${hasInlineConfig}, id=${expectedGaId} present=${hasExpectedId}`
+        : `first-party loader=${hasFirstPartyLoader}, inline config=${hasInlineConfig} (NEXT_PUBLIC_GA_MEASUREMENT_ID not set locally)`,
     });
+
+    if (expectedGaId) {
+      const proxyUrl = `${baseUrl}/analytics/g/collect?v=2&tid=${encodeURIComponent(expectedGaId)}&en=page_view&dl=${encodeURIComponent(catalogUrl)}`;
+      const proxy = await fetchStatus(proxyUrl);
+      const proxyOk = proxy.status === 204 || proxy.status === 200;
+      results.push({
+        name: "GA first-party proxy",
+        ok: proxyOk,
+        detail: `GET ${proxyUrl} → ${proxy.status}`,
+      });
+    }
   }
 
   const detailUrl = `${baseUrl}/pickleball/${slug}`;
