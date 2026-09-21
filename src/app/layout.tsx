@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { Geist, Geist_Mono } from "next/font/google";
+import { GoogleAnalytics } from "@/components/shared/google-analytics";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
 import "./globals.css";
@@ -45,8 +45,6 @@ export const metadata: Metadata = {
     "Compare prices for pickleball paddles and other sports gear across retailers.",
 };
 
-const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -60,7 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
-        {gaMeasurementId ? <GoogleAnalytics gaId={gaMeasurementId} /> : null}
+        <GoogleAnalytics />
       </body>
     </html>
   );
