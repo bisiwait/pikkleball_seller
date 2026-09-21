@@ -1,4 +1,3 @@
-import Script from "next/script";
 import { GoogleAnalyticsPageView } from "@/components/shared/google-analytics-page-view";
 import {
   GA_TRANSPORT_PATH,
@@ -6,7 +5,7 @@ import {
   isGaDebugEnabled,
 } from "@/lib/analytics/ga-id";
 
-/** Load GA via same-origin proxy so collect hits are not blocked as third-party. */
+/** Plain SSR scripts + same-origin proxy so hits are not blocked as third-party. */
 export function GoogleAnalyticsScripts() {
   const gaId = getGaMeasurementId();
   if (!gaId) return null;
@@ -16,12 +15,13 @@ export function GoogleAnalyticsScripts() {
 
   return (
     <>
-      <Script
+      <script
+        async
         src={`${GA_TRANSPORT_PATH}/gtag/js?id=${gaId}`}
-        strategy="beforeInteractive"
       />
-      <Script id="ga-init" strategy="beforeInteractive">
-        {`
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 window.gtag = gtag;
@@ -30,8 +30,9 @@ gtag('config', ${JSON.stringify(gaId)}, {
   send_page_view: true,
   transport_url: window.location.origin + ${JSON.stringify(GA_TRANSPORT_PATH)}${debugConfig}
 });
-        `.trim()}
-      </Script>
+          `.trim(),
+        }}
+      />
     </>
   );
 }
