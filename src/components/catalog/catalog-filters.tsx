@@ -19,6 +19,7 @@ import {
 } from "@/lib/catalog/paddle-specs";
 import { formatShape, formatShapeJa } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import { CatalogSharePanel } from "@/components/catalog/catalog-share-panel";
 
 interface ProfileInventory {
   playStyles: Set<PlayStyle>;
@@ -34,6 +35,7 @@ interface CatalogFiltersProps {
   profileInventory: ProfileInventory;
   siteMarket?: SiteMarket;
   showProfileFilters?: boolean;
+  resultCount?: number;
   onApply: (filters: CatalogFilters) => void;
   pricePresets?: readonly {
     label: string;
@@ -104,6 +106,7 @@ export function CatalogFiltersPanel({
   profileInventory,
   siteMarket = "jp",
   showProfileFilters = true,
+  resultCount = 0,
   onApply,
   pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
@@ -355,6 +358,12 @@ export function CatalogFiltersPanel({
           {copy.compareLink}
         </Link>
       ) : null}
+
+      <CatalogSharePanel
+        filters={filters}
+        resultCount={resultCount}
+        siteMarket={siteMarket}
+      />
     </aside>
   );
 }

@@ -7,10 +7,10 @@ import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import { PaddleProfile } from "@/components/detail/paddle-profile";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
-import { ShareOffer } from "@/components/detail/share-offer";
 import { SimilarPaddles } from "@/components/detail/similar-paddles";
 import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
+import { SharePanel } from "@/components/shared/share-panel";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { findSimilarPaddles } from "@/lib/catalog/paddle-similarity";
@@ -18,7 +18,7 @@ import { getGearBySlug, getPickleballCatalog } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
-import { buildPageUrl, buildShareText } from "@/lib/share/gear-share";
+import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
 
 interface PaddleDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -100,15 +100,16 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const bestOffer = getLowestOffer(gear, destination);
   const requestHeaders = await headers();
   const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
-  const shareText =
+  const shareContent =
     bestOffer != null
-      ? buildShareText({
+      ? buildGearShareContent({
           brand: gear.brand,
           model: gear.model,
           effectivePrice: bestOffer.effectivePrice,
           currency: bestOffer.currency,
           couponCode: bestOffer.couponCode,
           pageUrl,
+          market,
         })
       : null;
 
@@ -210,8 +211,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
             </div>
           )}
 
-          {shareText && (
-            <ShareOffer shareText={shareText} pageUrl={pageUrl} />
+          {shareContent && (
+            <SharePanel content={shareContent} siteMarket={market} />
           )}
         </div>
       </div>

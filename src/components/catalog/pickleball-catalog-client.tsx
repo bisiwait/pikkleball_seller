@@ -88,6 +88,7 @@ export function PickleballCatalogClient({
         brandsWithInventory={brandsWithInventory}
         profileInventory={profileInventory}
         siteMarket={siteMarket}
+        resultCount={filteredGears.length}
         showProfileFilters
         pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
         onApply={handleApply}

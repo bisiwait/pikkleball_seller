@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { CompareSharePanel } from "@/components/detail/compare-share-panel";
 import { GearImage } from "@/components/gear/gear-image";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
@@ -8,6 +11,12 @@ import { formatPrice, formatShape, formatShapeJa } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import type { SiteMarket } from "@/lib/market/types";
 import { getDestinationCountry } from "@/lib/shipping/server";
+import {
+  buildAbsoluteUrl,
+  buildCompareOgImagePath,
+  buildCompareShareContent,
+  parseCompareSlugs,
+} from "@/lib/share/gear-share";
 
 interface ComparePageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -58,24 +67,72 @@ const COPY = {
   },
 } as const;
 
-function parseSlugs(value: string | string[] | undefined): string[] {
-  if (!value) return [];
-  const raw = Array.isArray(value) ? value.join(",") : value;
-  return [...new Set(raw.split(",").map((slug) => slug.trim()).filter(Boolean))].slice(
-    0,
-    3,
-  );
-}
-
 function getCompareRows(market: SiteMarket) {
   return market === "jp" ? COMPARE_ROWS_JP : COMPARE_ROWS_INTL;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: ComparePageProps): Promise<Metadata> {
+  const params = await searchParams;
+  const market = await getSiteMarket();
+  const slugs = parseCompareSlugs(params.slugs);
+
+  if (slugs.length < 2) {
+    return {
+      title:
+        market === "jp"
+          ? "パドル比較 — GearCompare"
+          : "Paddle Comparison — GearCompare",
+    };
+  }
+
+  const catalog = await getPickleballCatalog();
+  const gears = slugs
+    .map((slug) => catalog.find((gear) => gear.slug === slug))
+    .filter((gear): gear is NonNullable<typeof gear> => gear != null);
+
+  if (gears.length < 2) {
+    return { title: "Not Found — GearCompare" };
+  }
+
+  const names = gears.map((gear) => `${gear.brand} ${gear.model}`).join(" vs ");
+  const description =
+    market === "jp"
+      ? `${names} のスペック・素材・最安価格を並べて比較。`
+      : `Compare ${names} by specs, materials, and best prices.`;
+  const ogImage = buildCompareOgImagePath(slugs);
+
+  return {
+    title: `${names} — GearCompare`,
+    description,
+    openGraph: {
+      title: names,
+      description,
+      type: "website",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: names,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: names,
+      description,
+      images: [ogImage],
+    },
+  };
 }
 
 export default async function ComparePage({ searchParams }: ComparePageProps) {
   const params = await searchParams;
   const market = await getSiteMarket();
   const destination = await getDestinationCountry();
-  const slugs = parseSlugs(params.slugs);
+  const slugs = parseCompareSlugs(params.slugs);
   const copy = COPY[market];
   const compareRows = getCompareRows(market);
 
@@ -123,6 +180,17 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
     ),
     offer: getLowestOffer(gear, destination),
   }));
+
+  const requestHeaders = await headers();
+  const pageUrl = buildAbsoluteUrl(
+    `/pickleball/compare?slugs=${slugs.join(",")}`,
+    requestHeaders.get("host"),
+  );
+  const shareContent = buildCompareShareContent({
+    gears: gears.map((gear) => ({ brand: gear.brand, model: gear.model })),
+    pageUrl,
+    market,
+  });
 
   function cellValue(
     key: (typeof compareRows)[number]["key"],
@@ -227,6 +295,8 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
           </tbody>
         </table>
       </div>
+
+      <CompareSharePanel content={shareContent} siteMarket={market} />
 
       <div className="mt-6 flex flex-wrap gap-3">
         {profiles.map(({ gear }) => (

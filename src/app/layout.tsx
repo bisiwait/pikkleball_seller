@@ -35,6 +35,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+      "https://www.pbprice.com",
+  ),
   title: "GearCompare — Sports Gear Price Comparison",
   description:
     "Compare prices for pickleball paddles and other sports gear across retailers.",
