@@ -23,7 +23,7 @@ function formatRssDate(date: Date): string {
 export async function GET() {
   const market = await getSiteMarket();
   const gears = await getPickleballCatalogForMarket(market);
-  const deals = pickDealsForMarket(gears, market, 20);
+  const { picks: deals } = pickDealsForMarket(gears, market, 20);
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const feedUrl = `${origin}/feed/deals.xml`;
   const now = formatRssDate(new Date());

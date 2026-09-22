@@ -67,17 +67,24 @@ export function buildDealsDigestShareContent(options: {
   pageUrl: string;
   market: SiteMarket;
   dealCount: number;
+  mode?: "coupon_deals" | "best_price";
 }): ShareContent {
   const isJapan = options.market === "jp";
   const tags = socialHashtags(options.market);
+  const useBestPriceCopy =
+    isJapan && options.mode === "best_price" && options.dealCount > 0;
 
-  const headline = isJapan
-    ? `【本日のセール】クーポン・割引パドル ${options.dealCount}本`
-    : `Today's paddle deals — ${options.dealCount} coupons & discounts`;
+  const headline = useBestPriceCopy
+    ? `【本日の注目】国内最安値パドル ${options.dealCount}本`
+    : isJapan
+      ? `【本日のセール】クーポン・割引パドル ${options.dealCount}本`
+      : `Today's paddle deals — ${options.dealCount} coupons & discounts`;
 
-  const body = isJapan
-    ? `${headline}\n最安値・クーポン付きパドル一覧 ↓\n${options.pageUrl}\n${tags}`
-    : `${headline}\nBrowse the deal list ↓\n${options.pageUrl}\n${tags}`;
+  const body = useBestPriceCopy
+    ? `${headline}\nAmazon.co.jp・楽天の価格比較 ↓\n${options.pageUrl}\n${tags}`
+    : isJapan
+      ? `${headline}\n最安値・クーポン付きパドル一覧 ↓\n${options.pageUrl}\n${tags}`
+      : `${headline}\nBrowse the deal list ↓\n${options.pageUrl}\n${tags}`;
 
   return { headline, body, url: options.pageUrl };
 }

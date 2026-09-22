@@ -33,14 +33,16 @@ export default async function DealsPage() {
   const market = await getSiteMarket();
   const isJapan = market === "jp";
   const gears = await getPickleballCatalogForMarket(market);
-  const deals = pickDealsForMarket(gears, market, 24);
+  const { picks: deals, mode: dealMode } = pickDealsForMarket(gears, market, 24);
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/deals?utm_source=gearcompare&utm_medium=share&utm_campaign=deals`;
   const digestShare = buildDealsDigestShareContent({
     pageUrl,
     market,
     dealCount: deals.length,
+    mode: dealMode,
   });
+  const isBestPriceMode = isJapan && dealMode === "best_price";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -57,11 +59,17 @@ export default async function DealsPage() {
             {isJapan ? "自動拡散コンテンツ" : "Auto-share content"}
           </p>
           <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-            {isJapan ? "セール・クーポン付きパドル" : "Deals & Coupon Paddles"}
+            {isJapan
+              ? isBestPriceMode
+                ? "国内最安値パドル（シェア用）"
+                : "セール・クーポン付きパドル"
+              : "Deals & Coupon Paddles"}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-600">
             {isJapan
-              ? "割引・クーポンがある商品だけを集めました。各カードのシェア文を X / LINE にそのまま投稿できます。RSS フィード連携で Zapier 等からの自動投稿も可能です。"
+              ? isBestPriceMode
+                ? "楽天・Amazon.co.jp に実価格がある商品をピックアップしました。各カードのシェア文を X / LINE にそのまま投稿できます。"
+                : "割引・クーポンがある商品だけを集めました。各カードのシェア文を X / LINE にそのまま投稿できます。RSS フィード連携で Zapier 等からの自動投稿も可能です。"
               : "Products with coupons or discounts. Copy-ready share text on each card. Connect the RSS feed to Zapier for automated posting."}
           </p>
         </div>
@@ -137,6 +145,10 @@ export default async function DealsPage() {
                       {discount != null && discount > 0 ? (
                         <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-bold text-white">
                           {discount}% OFF
+                        </span>
+                      ) : isBestPriceMode ? (
+                        <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
+                          最安値
                         </span>
                       ) : null}
                       {deal.offer.couponCode ? (

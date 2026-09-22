@@ -1,5 +1,13 @@
-import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
+import {
+  getDiscountPercent,
+  hasActiveDeal,
+  hasShareableJpPrice,
+} from "@/lib/catalog/deals";
 import { getLowestOffer } from "@/lib/catalog/filters";
+import {
+  AMAZON_JP_SEARCH_PLACEHOLDER_PRICE_YEN,
+  isAmazonJpSearchUrl,
+} from "@/lib/market/amazon-jp";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
@@ -12,6 +20,14 @@ export interface DealPick {
   pageUrl: string;
 }
 
+/** coupon_deals = explicit coupon/discount; best_price = JP fallback for SNS sharing */
+export type DealPickMode = "coupon_deals" | "best_price";
+
+export interface DealPickResult {
+  picks: DealPick[];
+  mode: DealPickMode;
+}
+
 function destinationForMarket(market: SiteMarket): DestinationCountry {
   return market === "jp" ? "JP" : "US";
 }
@@ -21,10 +37,19 @@ export function buildDealPageUrl(slug: string, market: SiteMarket): string {
   return `${origin}/pickleball/${slug}?utm_source=gearcompare&utm_medium=auto&utm_campaign=social`;
 }
 
-export function pickDealsForMarket(
+function countComparableJpPrices(gear: GearWithPrices): number {
+  return gear.gear_prices.filter(
+    (price) =>
+      price.in_stock &&
+      !isAmazonJpSearchUrl(price.product_url) &&
+      price.effective_price > AMAZON_JP_SEARCH_PLACEHOLDER_PRICE_YEN,
+  ).length;
+}
+
+function pickCouponDeals(
   gears: GearWithPrices[],
   market: SiteMarket,
-  limit = 12,
+  limit: number,
 ): DealPick[] {
   const destination = destinationForMarket(market);
   const picks: DealPick[] = [];
@@ -51,6 +76,51 @@ export function pickDealsForMarket(
   return picks.slice(0, limit);
 }
 
+function pickJpBestPricePicks(
+  gears: GearWithPrices[],
+  limit: number,
+): DealPick[] {
+  const picks: DealPick[] = [];
+
+  for (const gear of gears) {
+    const offer = getLowestOffer(gear, "JP");
+    if (!offer || !hasShareableJpPrice(offer)) continue;
+
+    picks.push({
+      gear,
+      offer,
+      discountPercent: getDiscountPercent(offer),
+      pageUrl: buildDealPageUrl(gear.slug, "jp"),
+    });
+  }
+
+  picks.sort((a, b) => {
+    const aRetailers = countComparableJpPrices(a.gear);
+    const bRetailers = countComparableJpPrices(b.gear);
+    if (aRetailers !== bRetailers) return bRetailers - aRetailers;
+    return a.offer.effectivePrice - b.offer.effectivePrice;
+  });
+
+  return picks.slice(0, limit);
+}
+
+export function pickDealsForMarket(
+  gears: GearWithPrices[],
+  market: SiteMarket,
+  limit = 12,
+): DealPickResult {
+  const couponDeals = pickCouponDeals(gears, market, limit);
+
+  if (couponDeals.length > 0 || market !== "jp") {
+    return { picks: couponDeals, mode: "coupon_deals" };
+  }
+
+  return {
+    picks: pickJpBestPricePicks(gears, limit),
+    mode: "best_price",
+  };
+}
+
 export function pickNextAutoPostCandidate(
   gears: GearWithPrices[],
   market: SiteMarket,
@@ -64,9 +134,11 @@ export function pickNextAutoPostCandidate(
 
     const offer = getLowestOffer(gear, destination);
     if (!offer) continue;
+    if (market === "jp" && !hasShareableJpPrice(offer) && !hasActiveDeal(offer)) {
+      continue;
+    }
 
     const discountPercent = getDiscountPercent(offer);
-    const deal = hasActiveDeal(offer);
 
     candidates.push({
       gear,
@@ -75,7 +147,7 @@ export function pickNextAutoPostCandidate(
       pageUrl: buildDealPageUrl(gear.slug, market),
     });
 
-    if (!deal && candidates.length > 50) break;
+    if (!hasActiveDeal(offer) && candidates.length > 50) break;
   }
 
   if (candidates.length === 0) return null;
@@ -87,6 +159,11 @@ export function pickNextAutoPostCandidate(
     const aDiscount = a.discountPercent ?? 0;
     const bDiscount = b.discountPercent ?? 0;
     if (aDiscount !== bDiscount) return bDiscount - aDiscount;
+    if (market === "jp") {
+      const aRetailers = countComparableJpPrices(a.gear);
+      const bRetailers = countComparableJpPrices(b.gear);
+      if (aRetailers !== bRetailers) return bRetailers - aRetailers;
+    }
     return a.offer.effectivePrice - b.offer.effectivePrice;
   });
 
