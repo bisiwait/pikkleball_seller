@@ -98,11 +98,15 @@ export function SharePanel({
 
   const buttonClass =
     variant === "compact"
-      ? "inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-emerald-300 hover:text-emerald-700"
-      : "inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors";
+      ? "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-emerald-300 hover:text-emerald-700 sm:w-auto"
+      : "inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors sm:w-auto";
 
   const buttons = (
-    <div className={`flex flex-wrap gap-2 ${variant === "default" ? "gap-3" : ""}`}>
+    <div
+      className={`grid max-w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap ${
+        variant === "default" ? "sm:gap-3" : ""
+      }`}
+    >
       {nativeShareAvailable ? (
         <button
           type="button"
@@ -178,7 +182,7 @@ export function SharePanel({
       <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
       <p className="mt-1 text-sm text-zinc-500">{copy.subtitle}</p>
       <div className="mt-4">{buttons}</div>
-      <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
+      <pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
         {content.body}
       </pre>
     </section>

@@ -12,19 +12,33 @@ export async function SiteHeader() {
 
   return (
     <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="shrink-0 text-sm font-semibold tracking-tight">
-          {MARKET_SITE_NAMES[market]}
-        </Link>
-        <div className="flex items-center gap-3">
-          <MarketSwitcher currentMarket={market} className="hidden sm:inline-flex" />
+      <div className="mx-auto max-w-6xl px-4 py-2 sm:flex sm:h-14 sm:items-center sm:justify-between sm:gap-4 sm:py-0">
+        <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
+          <Link
+            href="/"
+            className="min-w-0 truncate text-sm font-semibold tracking-tight"
+          >
+            {MARKET_SITE_NAMES[market]}
+          </Link>
+          <nav className="flex shrink-0 items-center gap-3 sm:hidden">
+            <Link
+              href="/pickleball"
+              className="text-sm text-zinc-600 transition-colors hover:text-zinc-900"
+            >
+              {isJapanSite ? "ピックルボール" : "Pickleball"}
+            </Link>
+          </nav>
+        </div>
+
+        <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 sm:mt-0 sm:gap-3">
+          <MarketSwitcher currentMarket={market} />
           {!isJapanSite ? (
             <DestinationSelector
               value={destination}
-              className="hidden sm:inline-flex"
+              className="min-w-0 max-w-full text-xs sm:text-sm"
             />
           ) : null}
-          <nav className="flex items-center gap-4">
+          <nav className="hidden items-center gap-4 sm:flex">
             <Link
               href="/pickleball"
               className="text-sm text-zinc-600 transition-colors hover:text-zinc-900"

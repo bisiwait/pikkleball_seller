@@ -1,0 +1,34 @@
+---
+description: Required git commit author for this repo (Vercel deploy)
+alwaysApply: true
+---
+
+# Git commit author (mandatory)
+
+This repo deploys to Vercel Production from `master`. Commits authored as
+`Your Name <you@example.com>` or any other identity **block deployment**.
+
+## Always use this author
+
+- **Name:** `Takayuki Ito`
+- **Email:** `bisiwait9@gmail.com`
+
+Do **not** rely on local `git config` (this machine defaults to `you@example.com`).
+
+## Every commit command
+
+Prefix with explicit author flags:
+
+```bash
+git -c user.name="Takayuki Ito" -c user.email="bisiwait9@gmail.com" commit -m "message"
+```
+
+Before push, verify the latest commit:
+
+```bash
+git log -1 --format="%an <%ae>"
+```
+
+Expected output: `Takayuki Ito <bisiwait9@gmail.com>`
+
+If wrong, amend author before push (only when safe per git rules) or recreate the commit with the flags above.
