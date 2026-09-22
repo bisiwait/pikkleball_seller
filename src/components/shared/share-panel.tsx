@@ -80,9 +80,8 @@ export function SharePanel({
 
   async function handleCopy() {
     trackShare({ medium: "copy", pageType });
-    await navigator.clipboard.writeText(
-      `${content.body.split("\n").slice(0, -1).join("\n")}\n${shareUrl("copy")}`,
-    );
+    const url = shareUrl("copy");
+    await navigator.clipboard.writeText(content.body.replace(content.url, url));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

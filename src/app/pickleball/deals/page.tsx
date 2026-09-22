@@ -1,0 +1,192 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { AffiliateLink } from "@/components/detail/affiliate-link";
+import { GearImage } from "@/components/gear/gear-image";
+import { SharePanel } from "@/components/shared/share-panel";
+import { getDiscountPercent } from "@/lib/catalog/deals";
+import { getPickleballCatalogForMarket } from "@/lib/data/gears";
+import { formatPrice } from "@/lib/format";
+import { getMarketPublicUrl } from "@/lib/market/config";
+import { getSiteMarket } from "@/lib/market/server";
+import {
+  buildAutoPostContent,
+  buildDealsDigestShareContent,
+} from "@/lib/share/social-templates";
+import { pickDealsForMarket } from "@/lib/share/deal-picks";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const market = await getSiteMarket();
+  const isJapan = market === "jp";
+
+  return {
+    title: isJapan
+      ? "セール・クーポン付きパドル — GearCompare"
+      : "Deals & Coupons — GearCompare",
+    description: isJapan
+      ? "クーポンコード・割引付きパドルの一覧。SNSシェア用テキスト付き。"
+      : "Paddles with coupons and discounts. Ready-to-share SNS copy included.",
+  };
+}
+
+export default async function DealsPage() {
+  const market = await getSiteMarket();
+  const isJapan = market === "jp";
+  const gears = await getPickleballCatalogForMarket(market);
+  const deals = pickDealsForMarket(gears, market, 24);
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+  const pageUrl = `${origin}/pickleball/deals?utm_source=gearcompare&utm_medium=share&utm_campaign=deals`;
+  const digestShare = buildDealsDigestShareContent({
+    pageUrl,
+    market,
+    dealCount: deals.length,
+  });
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <Link
+        href="/pickleball"
+        className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"
+      >
+        {isJapan ? "← カタログに戻る" : "← Back to catalog"}
+      </Link>
+
+      <div className="mt-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+            {isJapan ? "自動拡散コンテンツ" : "Auto-share content"}
+          </p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
+            {isJapan ? "セール・クーポン付きパドル" : "Deals & Coupon Paddles"}
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm text-zinc-600">
+            {isJapan
+              ? "割引・クーポンがある商品だけを集めました。各カードのシェア文を X / LINE にそのまま投稿できます。RSS フィード連携で Zapier 等からの自動投稿も可能です。"
+              : "Products with coupons or discounts. Copy-ready share text on each card. Connect the RSS feed to Zapier for automated posting."}
+          </p>
+        </div>
+        <a
+          href="/feed/deals.xml"
+          className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+        >
+          RSS /feed/deals.xml
+        </a>
+      </div>
+
+      <SharePanel
+        content={digestShare}
+        siteMarket={market}
+        pageType="catalog"
+      />
+
+      {deals.length === 0 ? (
+        <div className="mt-10 rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
+          <p className="font-medium text-zinc-900">
+            {isJapan
+              ? "現在クーポン・割引付きの商品がありません"
+              : "No coupon or discount deals right now"}
+          </p>
+          <Link
+            href="/pickleball"
+            className="mt-4 inline-flex rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+          >
+            {isJapan ? "カタログを見る" : "Browse catalog"}
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-10 space-y-8">
+          {deals.map((deal) => {
+            const shareContent = buildAutoPostContent({
+              brand: deal.gear.brand,
+              model: deal.gear.model,
+              effectivePrice: deal.offer.effectivePrice,
+              currency: deal.offer.currency,
+              couponCode: deal.offer.couponCode,
+              discountPercent: deal.discountPercent,
+              pageUrl: deal.pageUrl.replace("utm_medium=auto", "utm_medium=share"),
+              market,
+            });
+            const discount = getDiscountPercent(deal.offer);
+
+            return (
+              <article
+                key={deal.gear.id}
+                className="rounded-xl border border-zinc-200 bg-white p-5"
+              >
+                <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
+                  <Link
+                    href={`/pickleball/${deal.gear.slug}`}
+                    className="block rounded-xl border border-zinc-200 p-3 transition-colors hover:border-emerald-300"
+                  >
+                    <GearImage
+                      imageUrl={deal.gear.image_url}
+                      alt={`${deal.gear.brand} ${deal.gear.model}`}
+                      brand={deal.gear.brand}
+                      className="aspect-[4/3] rounded-lg"
+                    />
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                      {deal.gear.brand}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-zinc-900">
+                      {deal.gear.model}
+                    </p>
+                  </Link>
+
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {discount != null && discount > 0 ? (
+                        <span className="rounded-full bg-amber-500 px-2.5 py-0.5 text-xs font-bold text-white">
+                          {discount}% OFF
+                        </span>
+                      ) : null}
+                      {deal.offer.couponCode ? (
+                        <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 ring-1 ring-amber-200">
+                          {deal.offer.couponCode}
+                        </span>
+                      ) : null}
+                      <span className="text-sm text-zinc-500">
+                        {deal.offer.retailerName} ·{" "}
+                        {formatPrice(deal.offer.effectivePrice, deal.offer.currency)}
+                      </span>
+                    </div>
+
+                    <SharePanel
+                      content={shareContent}
+                      siteMarket={market}
+                      pageType="product"
+                      variant="compact"
+                    />
+
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <AffiliateLink
+                        priceId={deal.offer.priceId}
+                        gearSlug={deal.gear.slug}
+                        retailerName={deal.offer.retailerName}
+                        pageType="catalog"
+                        label="最安で購入"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                      >
+                        {isJapan ? "最安で購入" : "Buy best price"}
+                        <ExternalLink className="h-4 w-4" />
+                      </AffiliateLink>
+                      <Link
+                        href={`/pickleball/${deal.gear.slug}`}
+                        className="inline-flex items-center rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+                      >
+                        {isJapan ? "詳細・価格比較" : "Details & compare"}
+                      </Link>
+                    </div>
+
+                    <pre className="mt-4 whitespace-pre-wrap rounded-lg bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
+                      {shareContent.body}
+                    </pre>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -167,6 +167,12 @@ const getCachedPickleballGears = unstable_cache(
 
 export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
   const market = await getSiteMarket();
+  return getPickleballCatalogForMarket(market);
+}
+
+export async function getPickleballCatalogForMarket(
+  market: SiteMarket,
+): Promise<GearWithPrices[]> {
   const gears = await getCachedPickleballGears();
 
   return applyMarketFilter(

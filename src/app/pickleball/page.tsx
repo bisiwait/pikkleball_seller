@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { DestinationSelector } from "@/components/shared/destination-selector";
@@ -43,6 +44,14 @@ export default async function PickleballCatalogPage({
                 ? "Amazon.co.jp・楽天市場の価格比較。プレースタイル・世代・素材でも絞り込めます。"
                 : "配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。"}
             </p>
+            <Link
+              href="/pickleball/deals"
+              className="mt-3 inline-flex text-sm font-medium text-emerald-700 hover:text-emerald-800"
+            >
+              {isJapanSite
+                ? "セール・クーポン付き一覧（SNS拡散用）→"
+                : "Deals & coupons (ready to share) →"}
+            </Link>
           </div>
           {!isJapanSite ? (
             <DestinationSelector value={destination} className="sm:hidden" />

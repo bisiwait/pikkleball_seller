@@ -7,6 +7,7 @@ import {
 } from "@/lib/catalog/paddle-specs";
 import { formatPrice } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import { socialHashtags } from "@/lib/share/social-templates";
 import type { GearWithPrices, LowestOffer } from "@/types/gear";
 
 export interface ShareContent {
@@ -96,9 +97,11 @@ export function buildGearShareContent(options: {
       : `Compare prices ↓`,
   );
 
+  const bodyLines = [...lines, options.pageUrl, socialHashtags(options.market)];
+
   return {
     headline,
-    body: `${lines.join("\n")}\n${options.pageUrl}`,
+    body: bodyLines.join("\n"),
     url: options.pageUrl,
   };
 }
