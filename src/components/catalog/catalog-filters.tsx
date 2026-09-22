@@ -59,6 +59,7 @@ const FILTER_COPY = {
     surface: "フェイス素材",
     core: "コア素材",
     price: "実質価格帯",
+    deals: "クーポン・セールのみ",
     compareLink: "パドル比較ページへ",
   },
   intl: {
@@ -75,6 +76,7 @@ const FILTER_COPY = {
     surface: "Face Material",
     core: "Core Material",
     price: "Price Range",
+    deals: "Coupons & deals only",
     compareLink: "Open compare page",
   },
 } as const;
@@ -97,6 +99,7 @@ const EMPTY_FILTERS: CatalogFilters = {
   surfaces: [],
   cores: [],
   query: "",
+  dealsOnly: false,
 };
 
 export function CatalogFiltersPanel({
@@ -326,6 +329,23 @@ export function CatalogFiltersPanel({
           </div>
         </FilterSection>
       ) : null}
+
+      <FilterSection title={copy.deals}>
+        <label className="flex items-center gap-2 text-sm text-zinc-900">
+          <input
+            type="checkbox"
+            checked={filters.dealsOnly === true}
+            onChange={() =>
+              onApply({
+                ...filters,
+                dealsOnly: !filters.dealsOnly,
+              })
+            }
+            className="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+          />
+          {copy.deals}
+        </label>
+      </FilterSection>
 
       <FilterSection title={copy.price}>
         <div className="space-y-2">

@@ -2,16 +2,24 @@
 
 import { Check, Copy } from "lucide-react";
 import { useState } from "react";
+import { trackCouponCopy } from "@/lib/analytics/events";
 
 interface CopyCouponButtonProps {
   code: string;
+  gearSlug?: string;
+  retailerName?: string;
 }
 
-export function CopyCouponButton({ code }: CopyCouponButtonProps) {
+export function CopyCouponButton({
+  code,
+  gearSlug,
+  retailerName,
+}: CopyCouponButtonProps) {
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(code);
+    trackCouponCopy({ code, gearSlug, retailerName });
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }

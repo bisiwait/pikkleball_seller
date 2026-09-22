@@ -1,4 +1,5 @@
 import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
+import { hasActiveDeal } from "@/lib/catalog/deals";
 import {
   gearMatchesQuery,
   getPaddleProfileTraits,
@@ -67,6 +68,7 @@ export interface CatalogFilters {
   query: string;
   minPrice?: number;
   maxPrice?: number;
+  dealsOnly?: boolean;
 }
 
 export function parseCatalogFilters(
@@ -92,6 +94,7 @@ export function parseCatalogFilters(
   const surfaces = parseList(searchParams.surface);
   const cores = parseList(searchParams.core);
   const query = parseQuery(searchParams.q);
+  const dealsOnly = parseBoolean(searchParams.deals);
 
   return {
     brands,
@@ -104,6 +107,7 @@ export function parseCatalogFilters(
     query,
     minPrice,
     maxPrice,
+    dealsOnly,
   };
 }
 
@@ -125,6 +129,11 @@ function parseNumber(value: string | string[] | undefined): number | undefined {
 function parseQuery(value: string | string[] | undefined): string {
   if (!value || Array.isArray(value)) return "";
   return value.trim();
+}
+
+function parseBoolean(value: string | string[] | undefined): boolean {
+  if (!value || Array.isArray(value)) return false;
+  return value === "1" || value.toLowerCase() === "true";
 }
 
 function buildLowestOffer(
@@ -280,6 +289,11 @@ export function filterGears(
       return false;
     }
 
+    if (filters.dealsOnly) {
+      const offer = getLowestOffer(gear, destination);
+      if (!hasActiveDeal(offer)) return false;
+    }
+
     return true;
   });
 }
@@ -317,6 +331,7 @@ export function buildFilterSearchParams(filters: CatalogFilters): URLSearchParam
   if (filters.query) params.set("q", filters.query);
   if (filters.minPrice != null) params.set("min", String(filters.minPrice));
   if (filters.maxPrice != null) params.set("max", String(filters.maxPrice));
+  if (filters.dealsOnly) params.set("deals", "1");
   return params;
 }
 
@@ -352,6 +367,7 @@ export function filtersAreActive(filters: CatalogFilters): boolean {
     filters.cores.length > 0 ||
     filters.query.length > 0 ||
     filters.minPrice != null ||
-    filters.maxPrice != null
+    filters.maxPrice != null ||
+    filters.dealsOnly === true
   );
 }

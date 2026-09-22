@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { ExternalLink } from "lucide-react";
+import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { CopyCouponButton } from "@/components/detail/copy-coupon-button";
 import {
   formatPrice,
@@ -17,6 +17,7 @@ interface PriceComparisonTableProps {
   bestPriceId?: string;
   destination: DestinationCountry;
   siteMarket?: SiteMarket;
+  gearSlug?: string;
 }
 
 interface RankedPrice {
@@ -72,6 +73,7 @@ export function PriceComparisonTable({
   bestPriceId,
   destination,
   siteMarket = "intl",
+  gearSlug,
 }: PriceComparisonTableProps) {
   const ranked = rankPrices(prices, destination);
   const isJapanSite = siteMarket === "jp";
@@ -94,7 +96,7 @@ export function PriceComparisonTable({
             ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天市場・Yahoo!ショッピングの他店価格は順次追加予定です。"
             : "現在この商品は 1 ショップ分の価格のみです。Pickleball Central / Warehouse など他店舗の価格は順次追加予定です。"}
         </div>
-        {comparisonTable(ranked, bestPriceId, isJapanSite)}
+        {comparisonTable(ranked, bestPriceId, isJapanSite, gearSlug)}
       </div>
     );
   }
@@ -106,7 +108,7 @@ export function PriceComparisonTable({
           ? "概算送料・総額は各国内ショップの目安です。ポイント還元は含みません。"
           : "概算送料・総額はリテイラー別の目安です。関税・為替・実際の checkout 条件は含みません。"}
       </p>
-      {comparisonTable(ranked, bestPriceId, isJapanSite)}
+      {comparisonTable(ranked, bestPriceId, isJapanSite, gearSlug)}
     </div>
   );
 }
@@ -115,6 +117,7 @@ function comparisonTable(
   ranked: RankedPrice[],
   bestPriceId?: string,
   isJapanSite = false,
+  gearSlug?: string,
 ) {
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
@@ -224,7 +227,11 @@ function comparisonTable(
 
                   <div>
                     {price.retailers.coupon_code ? (
-                      <CopyCouponButton code={price.retailers.coupon_code} />
+                      <CopyCouponButton
+                        code={price.retailers.coupon_code}
+                        gearSlug={gearSlug}
+                        retailerName={price.retailers.name}
+                      />
                     ) : (
                       <span className="text-xs text-zinc-400">—</span>
                     )}
@@ -235,15 +242,17 @@ function comparisonTable(
                   </div>
 
                   <div className="w-full lg:w-auto">
-                    <Link
-                      href={`/api/redirect/${price.id}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <AffiliateLink
+                      priceId={price.id}
+                      gearSlug={gearSlug}
+                      retailerName={price.retailers.name}
+                      pageType="price_table"
+                      label={isSearchLink ? "Amazonで探す" : "ショップへ"}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
                       {isSearchLink ? "Amazonで探す" : "ショップへ"}
                       <ExternalLink className="h-3.5 w-3.5" />
-                    </Link>
+                    </AffiliateLink>
                   </div>
                 </div>
               </div>

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ExternalLink } from "lucide-react";
 import { CompareSharePanel } from "@/components/detail/compare-share-panel";
+import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
@@ -294,6 +296,35 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {profiles.map(({ gear, offer }) =>
+          offer ? (
+            <AffiliateLink
+              key={`buy-${gear.id}`}
+              priceId={offer.priceId}
+              gearSlug={gear.slug}
+              retailerName={offer.retailerName}
+              pageType="compare"
+              label={market === "jp" ? "最安で購入" : "Buy best price"}
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+            >
+              {market === "jp"
+                ? `${gear.model} を最安で購入`
+                : `Buy ${gear.model}`}
+              <ExternalLink className="h-4 w-4" />
+            </AffiliateLink>
+          ) : (
+            <Link
+              key={`detail-${gear.id}`}
+              href={`/pickleball/${gear.slug}`}
+              className="inline-flex items-center justify-center rounded-lg border border-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+            >
+              {market === "jp" ? `${gear.model} の詳細` : `${gear.model} details`}
+            </Link>
+          ),
+        )}
       </div>
 
       <CompareSharePanel content={shareContent} siteMarket={market} />

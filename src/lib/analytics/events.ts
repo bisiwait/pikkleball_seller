@@ -40,3 +40,33 @@ export function trackShare(params: {
     share_medium: params.medium,
   });
 }
+
+export function trackOutboundClick(params: {
+  priceId: string;
+  gearSlug?: string;
+  retailerName?: string;
+  pageType: string;
+  label?: string;
+}) {
+  trackGaEvent("outbound_click", {
+    event_category: "affiliate",
+    gear_price_id: params.priceId,
+    gear_slug: params.gearSlug,
+    retailer: params.retailerName,
+    page_type: params.pageType,
+    link_label: params.label,
+  });
+}
+
+export function trackCouponCopy(params: {
+  code: string;
+  gearSlug?: string;
+  retailerName?: string;
+}) {
+  trackGaEvent("coupon_copy", {
+    event_category: "affiliate",
+    coupon_code: params.code,
+    gear_slug: params.gearSlug,
+    retailer: params.retailerName,
+  });
+}

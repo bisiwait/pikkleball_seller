@@ -10,6 +10,7 @@ import {
 import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
+import { hasActiveDeal } from "@/lib/catalog/deals";
 import type { CatalogFilters } from "./filters";
 
 export interface CatalogGearIndexEntry {
@@ -182,6 +183,10 @@ export function filterCatalogIndex(
         return false;
       }
       if (filters.maxPrice != null && effectivePrice > filters.maxPrice) {
+        return false;
+      }
+
+      if (filters.dealsOnly && !hasActiveDeal(entry.offer)) {
         return false;
       }
 

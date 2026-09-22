@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
+import { AffiliateLink } from "@/components/detail/affiliate-link";
+import { MobileBuyBar } from "@/components/detail/mobile-buy-bar";
 import { PaddleProfile } from "@/components/detail/paddle-profile";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
 import { SimilarPaddles } from "@/components/detail/similar-paddles";
@@ -19,6 +21,7 @@ import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
+import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
 interface PaddleDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -114,7 +117,22 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-24 lg:pb-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(
+            buildProductJsonLd({
+              brand: gear.brand,
+              model: gear.model,
+              slug: gear.slug,
+              imageUrl: gear.image_url,
+              pageUrl,
+              offer: bestOffer,
+            }),
+          ),
+        }}
+      />
       <Link
         href="/pickleball"
         className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"
@@ -199,15 +217,17 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                   ? "表示価格・送料は各国内ショップの目安です。購入前に店舗で最新情報を確認してください。"
                   : "関税・為替・checkout 時の実送料は含みません。"}
               </p>
-              <Link
-                href={`/api/redirect/${bestOffer.priceId}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <AffiliateLink
+                priceId={bestOffer.priceId}
+                gearSlug={gear.slug}
+                retailerName={bestOffer.retailerName}
+                pageType="product"
+                label="ショップへ行く"
                 className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
                 ショップへ行く
                 <ExternalLink className="h-4 w-4" />
-              </Link>
+              </AffiliateLink>
             </div>
           )}
 
@@ -253,6 +273,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           bestPriceId={bestOffer?.priceId}
           destination={destination}
           siteMarket={market}
+          gearSlug={gear.slug}
         />
       </div>
 
@@ -262,6 +283,14 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         destination={destination}
         siteMarket={market}
       />
+
+      {bestOffer ? (
+        <MobileBuyBar
+          offer={bestOffer}
+          gearSlug={gear.slug}
+          isJapanSite={isJapanSite}
+        />
+      ) : null}
     </div>
   );
 }
