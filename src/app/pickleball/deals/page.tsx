@@ -13,19 +13,36 @@ import {
   buildAutoPostContent,
   buildDealsDigestShareContent,
 } from "@/lib/share/social-templates";
+import { buildDealsItemListJsonLd } from "@/lib/seo/deals-jsonld";
 import { pickDealsForMarket } from "@/lib/share/deal-picks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getSiteMarket();
   const isJapan = market === "jp";
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+  const pageUrl = `${origin}/pickleball/deals`;
+  const title = isJapan
+    ? "セール・クーポン付きパドル — GearCompare"
+    : "Deals & Coupons — GearCompare";
+  const description = isJapan
+    ? "クーポンコード・割引付きパドルの一覧。SNSシェア用テキスト付き。RSSフィード対応。"
+    : "Paddles with coupons and discounts. Ready-to-share SNS copy and RSS feed.";
 
   return {
-    title: isJapan
-      ? "セール・クーポン付きパドル — GearCompare"
-      : "Deals & Coupons — GearCompare",
-    description: isJapan
-      ? "クーポンコード・割引付きパドルの一覧。SNSシェア用テキスト付き。"
-      : "Paddles with coupons and discounts. Ready-to-share SNS copy included.",
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      type: "website",
+      siteName: isJapan ? "GearCompare 日本" : "GearCompare",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
   };
 }
 
@@ -43,9 +60,22 @@ export default async function DealsPage() {
     mode: dealMode,
   });
   const isBestPriceMode = isJapan && dealMode === "best_price";
+  const canonicalPageUrl = `${origin}/pickleball/deals`;
+  const itemListJsonLd = buildDealsItemListJsonLd({
+    pageUrl: canonicalPageUrl,
+    market,
+    deals: deals.map((deal) => ({
+      name: `${deal.gear.brand} ${deal.gear.model}`,
+      url: `${origin}/pickleball/${deal.gear.slug}`,
+    })),
+  });
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
+      />
       <Link
         href="/pickleball"
         className="text-sm text-zinc-500 transition-colors hover:text-zinc-900"

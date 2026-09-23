@@ -5,12 +5,12 @@
   "installCommand": "npm install",
   "crons": [
     {
-      "path": "/api/cron/social-post?market=jp",
-      "schedule": "0 0 * * *"
+      "path": "/api/cron/distribution",
+      "schedule": "0 1 * * *"
     },
     {
-      "path": "/api/cron/social-post?market=intl",
-      "schedule": "0 13 * * *"
+      "path": "/api/cron/distribution",
+      "schedule": "0 14 * * *"
     }
   ]
 }

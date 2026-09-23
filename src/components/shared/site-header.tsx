@@ -27,6 +27,12 @@ export async function SiteHeader() {
             >
               {isJapanSite ? "ピックルボール" : "Pickleball"}
             </Link>
+            <Link
+              href="/pickleball/deals"
+              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+            >
+              {isJapanSite ? "セール" : "Deals"}
+            </Link>
           </nav>
         </div>
 
@@ -44,6 +50,12 @@ export async function SiteHeader() {
               className="text-sm text-zinc-600 transition-colors hover:text-zinc-900"
             >
               {isJapanSite ? "ピックルボール" : "Pickleball"}
+            </Link>
+            <Link
+              href="/pickleball/deals"
+              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+            >
+              {isJapanSite ? "セール" : "Deals"}
             </Link>
             {ENABLED_SPORTS.filter((sport) => sport.slug !== "pickleball").map(
               (sport) => (
