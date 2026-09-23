@@ -6,7 +6,7 @@ import {
   formatPriceRange,
   formatShippingEstimate,
 } from "@/lib/format";
-import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
+import { isAmazonSearchUrl } from "@/lib/market/amazon-search";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
@@ -36,7 +36,7 @@ function rankPrices(
 ): RankedPrice[] {
   return prices
     .map((price) => {
-      const isSearchLink = isAmazonJpSearchUrl(price.product_url);
+      const isSearchLink = isAmazonSearchUrl(price.product_url);
       const landed = calculateLandedPrice(
         price.effective_price,
         price.retailers,
@@ -135,7 +135,7 @@ function comparisonTable(
         <div className="divide-y divide-zinc-100">
           {ranked.map((row) => {
             const { price } = row;
-            const isSearchLink = isAmazonJpSearchUrl(price.product_url);
+            const isSearchLink = isAmazonSearchUrl(price.product_url);
             const discount =
               isSearchLink ? 0 : price.raw_price - price.effective_price;
             const isBest =
@@ -247,10 +247,14 @@ function comparisonTable(
                       gearSlug={gearSlug}
                       retailerName={price.retailers.name}
                       pageType="price_table"
-                      label={isSearchLink ? "Amazonで探す" : "ショップへ"}
+                      label={isSearchLink ? (isJapanSite ? "Amazonで探す" : "Search on Amazon") : "ショップへ"}
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
-                      {isSearchLink ? "Amazonで探す" : "ショップへ"}
+                      {isSearchLink
+                        ? isJapanSite
+                          ? "Amazonで探す"
+                          : "Search on Amazon"
+                        : "ショップへ"}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </AffiliateLink>
                   </div>

@@ -1,4 +1,4 @@
-import { isAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
+import { isAmazonSearchUrl } from "@/lib/market/amazon-search";
 import { hasActiveDeal } from "@/lib/catalog/deals";
 import {
   gearMatchesQuery,
@@ -177,7 +177,7 @@ function compareOffers(a: LowestOffer, b: LowestOffer): number {
 }
 
 function hasComparablePrice(price: GearPriceWithRetailer): boolean {
-  return !isAmazonJpSearchUrl(price.product_url);
+  return !isAmazonSearchUrl(price.product_url);
 }
 
 export function getLowestOffer(
