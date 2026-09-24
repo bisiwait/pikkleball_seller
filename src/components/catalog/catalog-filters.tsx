@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -147,10 +148,30 @@ export function CatalogFiltersPanel({
       preset.min === filters.minPrice && preset.max === filters.maxPrice,
   )?.label;
 
+  const activeFilterCount = [
+    filters.query.trim(),
+    filters.brands.length,
+    filters.playStyles.length,
+    filters.generations.length,
+    filters.thickness.length,
+    filters.shapes.length,
+    filters.surfaces.length,
+    filters.cores.length,
+    filters.dealsOnly ? "deals" : "",
+    activePricePreset ?? "",
+  ].filter(Boolean).length;
+
   return (
-    <aside className="space-y-6 rounded-xl border border-zinc-200 bg-white p-5">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
+    <aside className="rounded-xl border border-zinc-200 bg-white p-4 lg:space-y-6 lg:p-5">
+      <div className="flex items-center justify-between border-b border-zinc-100 pb-3 lg:border-b-0 lg:pb-0">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
+          {activeFilterCount > 0 ? (
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 lg:hidden">
+              {activeFilterCount}
+            </span>
+          ) : null}
+        </div>
         {filtersAreActive(filters) && (
           <button
             type="button"
@@ -162,8 +183,13 @@ export function CatalogFiltersPanel({
         )}
       </div>
 
+      <div className="divide-y divide-zinc-100 lg:space-y-6 lg:divide-y-0">
       {showProfileFilters ? (
-        <FilterSection title={copy.keyword}>
+        <FilterSection
+          title={copy.keyword}
+          defaultOpen
+          activeCount={filters.query.trim() ? 1 : 0}
+        >
           <input
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
@@ -174,7 +200,7 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title={copy.brand}>
+      <FilterSection title={copy.brand} activeCount={filters.brands.length}>
         <div className="space-y-2">
           {availableBrands.map((brand) => {
             const hasInventory = brandHasInventory(brand, brandsWithInventory);
@@ -209,7 +235,10 @@ export function CatalogFiltersPanel({
       </FilterSection>
 
       {showProfileFilters ? (
-        <FilterSection title={copy.playStyle}>
+        <FilterSection
+          title={copy.playStyle}
+          activeCount={filters.playStyles.length}
+        >
           <div className="flex flex-wrap gap-2">
             {playStyleOptions.map((option) => (
               <FilterChip
@@ -230,7 +259,10 @@ export function CatalogFiltersPanel({
       ) : null}
 
       {showProfileFilters ? (
-        <FilterSection title={copy.generation}>
+        <FilterSection
+          title={copy.generation}
+          activeCount={filters.generations.length}
+        >
           <div className="flex flex-wrap gap-2">
             {generationOptions.map((option) => (
               <FilterChip
@@ -250,7 +282,7 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title={copy.thickness}>
+      <FilterSection title={copy.thickness} activeCount={filters.thickness.length}>
         <div className="flex flex-wrap gap-2">
           {THICKNESS_OPTIONS.map((value) => (
             <FilterChip
@@ -268,7 +300,7 @@ export function CatalogFiltersPanel({
         </div>
       </FilterSection>
 
-      <FilterSection title={copy.shape}>
+      <FilterSection title={copy.shape} activeCount={filters.shapes.length}>
         <div className="flex flex-wrap gap-2">
           {SHAPE_OPTIONS.map((shape) => (
             <FilterChip
@@ -289,7 +321,7 @@ export function CatalogFiltersPanel({
       </FilterSection>
 
       {showProfileFilters ? (
-        <FilterSection title={copy.surface}>
+        <FilterSection title={copy.surface} activeCount={filters.surfaces.length}>
           <div className="flex flex-wrap gap-2">
             {surfaceOptions.map((option) => (
               <FilterChip
@@ -310,7 +342,7 @@ export function CatalogFiltersPanel({
       ) : null}
 
       {showProfileFilters ? (
-        <FilterSection title={copy.core}>
+        <FilterSection title={copy.core} activeCount={filters.cores.length}>
           <div className="flex flex-wrap gap-2">
             {coreOptions.map((option) => (
               <FilterChip
@@ -330,7 +362,7 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title={copy.deals}>
+      <FilterSection title={copy.deals} activeCount={filters.dealsOnly ? 1 : 0}>
         <label className="flex items-center gap-2 text-sm text-zinc-900">
           <input
             type="checkbox"
@@ -347,7 +379,7 @@ export function CatalogFiltersPanel({
         </label>
       </FilterSection>
 
-      <FilterSection title={copy.price}>
+      <FilterSection title={copy.price} activeCount={activePricePreset ? 1 : 0}>
         <div className="space-y-2">
           {pricePresets.map((preset) => (
             <label key={preset.label} className="flex items-center gap-2 text-sm">
@@ -369,11 +401,12 @@ export function CatalogFiltersPanel({
           ))}
         </div>
       </FilterSection>
+      </div>
 
       {showProfileFilters ? (
         <Link
           href="/pickleball/compare"
-          className="block rounded-lg border border-zinc-200 px-3 py-2 text-center text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+          className="mt-4 block rounded-lg border border-zinc-200 px-3 py-2 text-center text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700 lg:mt-0"
         >
           {copy.compareLink}
         </Link>
@@ -391,16 +424,50 @@ export function CatalogFiltersPanel({
 function FilterSection({
   title,
   children,
+  defaultOpen = false,
+  activeCount = 0,
 }: {
   title: string;
   children: React.ReactNode;
+  defaultOpen?: boolean;
+  activeCount?: number;
 }) {
+  const [open, setOpen] = useState(defaultOpen || activeCount > 0);
+
+  useEffect(() => {
+    if (activeCount > 0) {
+      setOpen(true);
+    }
+  }, [activeCount]);
+
   return (
-    <div>
-      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-        {title}
-      </h3>
-      {children}
+    <div className="lg:space-y-0">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center justify-between gap-2 py-3 text-left lg:pointer-events-none lg:cursor-default lg:py-0"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            {title}
+          </span>
+          {activeCount > 0 ? (
+            <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 lg:hidden">
+              {activeCount}
+            </span>
+          ) : null}
+        </span>
+        <ChevronDown
+          aria-hidden
+          className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform lg:hidden ${
+            open ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      <div className={`pb-1 lg:mt-2 lg:block ${open ? "block" : "hidden lg:block"}`}>
+        {children}
+      </div>
     </div>
   );
 }
