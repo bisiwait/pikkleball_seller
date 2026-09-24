@@ -70,18 +70,25 @@ export async function generateMetadata({
         ? `${gear.brand} ${gear.model} の価格比較。`
         : `Compare prices for ${gear.brand} ${gear.model} across retailers.`);
 
+  const productName = `${gear.brand} ${gear.model}`;
+  const ogImages = gear.image_url
+    ? [{ url: gear.image_url, alt: productName }]
+    : undefined;
+
   return {
-    title: `${gear.brand} ${gear.model} — GearCompare`,
+    title: `${productName} — GearCompare`,
     description,
     openGraph: {
-      title: `${gear.brand} ${gear.model}`,
+      title: productName,
       description,
       type: "website",
+      images: ogImages,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${gear.brand} ${gear.model}`,
+      title: productName,
       description,
+      images: gear.image_url ? [gear.image_url] : undefined,
     },
   };
 }

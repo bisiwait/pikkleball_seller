@@ -39,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: isJapan ? "GearCompare 日本" : "GearCompare",
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
     },
