@@ -7,6 +7,8 @@
  *   npm run sync:jp
  *   npm run sync:jp -- --limit 20
  *   npm run sync:jp -- --retailer "Amazon.co.jp"
+ *   npm run sync:jp -- --missing-only
+ *   npm run sync:jp -- --force
  */
 
 import { resolve } from "node:path";
@@ -15,6 +17,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { MasterGearRecord } from "../src/lib/matching/matcher";
 import {
   AMAZON_API_DELAY_MS,
+  JP_SEARCH_KEYWORD_MAX,
   JP_SYNC_RETAILER_ORDER,
   RAKUTEN_API_DELAY_MS,
   YAHOO_API_DELAY_MS,
@@ -61,6 +64,8 @@ const SPORT_ID = "pickleball";
 interface SyncOptions {
   limit: number | null;
   retailers: string[];
+  /** Skip gears that already have a price row for the target retailer. */
+  missingOnly: boolean;
 }
 
 function parseLimit(): number | null {
@@ -96,7 +101,26 @@ function resolveSyncOptions(): SyncOptions {
     );
   }
 
-  return { limit: parseLimit(), retailers };
+  const force = process.argv.includes("--force");
+  const missingOnly = force ? false : process.argv.includes("--missing-only");
+
+  return { limit: parseLimit(), retailers, missingOnly };
+}
+
+async function loadGearIdsWithRetailerPrice(
+  supabase: SupabaseClient,
+  retailerId: string,
+): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from("gear_prices")
+    .select("gear_id")
+    .eq("retailer_id", retailerId);
+
+  if (error) {
+    throw new Error(`Failed to load existing prices: ${error.message}`);
+  }
+
+  return new Set((data ?? []).map((row) => row.gear_id as string));
 }
 
 async function loadGears(supabase: SupabaseClient): Promise<MasterGearRecord[]> {
@@ -142,10 +166,22 @@ async function syncMarketplaceByGearSearch(
     search: (keyword: string) => Promise<import("../src/lib/matching/matcher").ExternalProductInput[]>;
     delayMs: number;
     limit: number | null;
+    missingOnly: boolean;
   },
 ): Promise<RetailerPipelineStats> {
   const retailer = await loadRetailerByName(supabase, input.retailerName);
-  const targetGears = input.limit ? gears.slice(0, input.limit) : gears;
+  let targetGears = input.limit ? gears.slice(0, input.limit) : gears;
+
+  if (input.missingOnly) {
+    const existingGearIds = await loadGearIdsWithRetailerPrice(supabase, retailer.id);
+    const before = targetGears.length;
+    targetGears = targetGears.filter((gear) => !existingGearIds.has(gear.id));
+    const skipped = before - targetGears.length;
+    if (skipped > 0) {
+      console.log(`  Skipping ${skipped} gears with existing ${input.retailerName} prices`);
+    }
+  }
+
   const matches: JpGearSearchMatch[] = [];
 
   console.log(
@@ -155,8 +191,12 @@ async function syncMarketplaceByGearSearch(
   for (let index = 0; index < targetGears.length; index += 1) {
     const gear = targetGears[index];
 
+    if (index > 0 && index % 50 === 0) {
+      console.log(`  … ${index}/${targetGears.length} processed`);
+    }
+
     try {
-      const keywords = buildJpSearchKeywords(gear);
+      const keywords = buildJpSearchKeywords(gear).slice(0, JP_SEARCH_KEYWORD_MAX);
       let picked: ReturnType<typeof pickBestListingMatch> = null;
 
       for (let keywordIndex = 0; keywordIndex < keywords.length; keywordIndex += 1) {
@@ -167,6 +207,8 @@ async function syncMarketplaceByGearSearch(
         const candidates = await input.search(keywords[keywordIndex]);
         picked = pickBestListingMatch(candidates, gear, gears);
         if (picked) break;
+        // Listings returned but none matched — extra keywords rarely help.
+        if (candidates.length > 0) break;
       }
 
       if (picked) {
@@ -195,8 +237,9 @@ async function syncMarketplaceByGearSearch(
 async function syncAmazonJp(
   supabase: SupabaseClient,
   gears: MasterGearRecord[],
-  limit: number | null,
+  options: Pick<SyncOptions, "limit" | "missingOnly">,
 ): Promise<RetailerPipelineStats> {
+  const { limit, missingOnly } = options;
   const config = resolveAmazonPaApiConfig();
   if (!config) {
     const affiliateTag = (process.env.AFFILIATE_AMAZON_JP_TAG ?? "").trim();
@@ -237,14 +280,16 @@ async function syncAmazonJp(
     search: (keyword) => searchAmazonJpProducts(keyword, config),
     delayMs: AMAZON_API_DELAY_MS,
     limit,
+    missingOnly,
   });
 }
 
 async function syncRakuten(
   supabase: SupabaseClient,
   gears: MasterGearRecord[],
-  limit: number | null,
+  options: Pick<SyncOptions, "limit" | "missingOnly">,
 ): Promise<RetailerPipelineStats> {
+  const { limit, missingOnly } = options;
   const rakutenConfig = resolveRakutenApiConfig();
   if (!rakutenConfig) {
     const stats = createEmptyPipelineStats("楽天市場");
@@ -261,14 +306,16 @@ async function syncRakuten(
     search: (keyword) => searchRakutenProducts(keyword, rakutenConfig),
     delayMs: RAKUTEN_API_DELAY_MS,
     limit,
+    missingOnly,
   });
 }
 
 async function syncYahooShopping(
   supabase: SupabaseClient,
   gears: MasterGearRecord[],
-  limit: number | null,
+  options: Pick<SyncOptions, "limit" | "missingOnly">,
 ): Promise<RetailerPipelineStats> {
+  const { limit, missingOnly } = options;
   const appId = resolveYahooShoppingAppId();
   if (!appId) {
     const stats = createEmptyPipelineStats("Yahoo!ショッピング");
@@ -283,6 +330,7 @@ async function syncYahooShopping(
     search: (keyword) => searchYahooShoppingProducts(keyword, appId),
     delayMs: YAHOO_API_DELAY_MS,
     limit,
+    missingOnly,
   });
 }
 
@@ -299,20 +347,23 @@ async function main() {
   if (options.limit) {
     console.log(`API search limit: ${options.limit} gears per marketplace`);
   }
+  if (options.missingOnly) {
+    console.log("Missing-only mode: skipping gears with existing retailer prices");
+  }
 
   const allStats: RetailerPipelineStats[] = [];
 
   for (const retailerName of options.retailers) {
     if (retailerName === "Amazon.co.jp") {
-      allStats.push(await syncAmazonJp(supabase, gears, options.limit));
+      allStats.push(await syncAmazonJp(supabase, gears, options));
       continue;
     }
     if (retailerName === "楽天市場") {
-      allStats.push(await syncRakuten(supabase, gears, options.limit));
+      allStats.push(await syncRakuten(supabase, gears, options));
       continue;
     }
     if (retailerName === "Yahoo!ショッピング") {
-      allStats.push(await syncYahooShopping(supabase, gears, options.limit));
+      allStats.push(await syncYahooShopping(supabase, gears, options));
     }
   }
 

@@ -198,7 +198,7 @@ export function buildJpSearchKeywords(gear: MasterGearRecord): string[] {
     push(`${katakanaBrand} ${fallbackTokens.slice(0, 2).join(" ")} ピックルボール パドル`);
   }
 
-  return keywords;
+  return keywords.slice(0, 3);
 }
 
 /** Rakuten rejects some tokens (e.g. "&", single-byte "V") — normalize before search. */

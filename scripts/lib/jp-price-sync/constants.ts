@@ -6,8 +6,11 @@ export const MIN_JP_PADDLE_PRICE_YEN = 10000;
 /** Pause between Amazon PA-API calls (1 req/s limit). */
 export const AMAZON_API_DELAY_MS = 1100;
 
-/** Pause between Rakuten Ichiba API calls. */
-export const RAKUTEN_API_DELAY_MS = 1100;
+/** Pause between Rakuten Ichiba API calls (stay under rate limits). */
+export const RAKUTEN_API_DELAY_MS = 900;
+
+/** Max search keywords tried per gear when earlier queries return no listings. */
+export const JP_SEARCH_KEYWORD_MAX = 3;
 
 /** Pause between Yahoo Shopping API calls. */
 export const YAHOO_API_DELAY_MS = 1100;
