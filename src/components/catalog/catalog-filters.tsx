@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   brandHasInventory,
   filtersAreActive,
@@ -49,9 +49,6 @@ const FILTER_COPY = {
   jp: {
     title: "絞り込み",
     clear: "クリア",
-    keyword: "キーワード",
-    keywordPlaceholder: "例: Hyperion 攻撃型 カーボン",
-    keywordHint: "入力後すぐに絞り込みます",
     brand: "ブランド",
     playStyle: "プレースタイル",
     generation: "世代",
@@ -65,9 +62,6 @@ const FILTER_COPY = {
   intl: {
     title: "Filters",
     clear: "Clear",
-    keyword: "Keywords",
-    keywordPlaceholder: "e.g. Hyperion power carbon",
-    keywordHint: "Filters update as you type",
     brand: "Brand",
     playStyle: "Play Style",
     generation: "Generation",
@@ -112,32 +106,13 @@ export function CatalogFiltersPanel({
   onApply,
   pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
-  const [queryInput, setQueryInput] = useState(filters.query);
-  const filtersRef = useRef(filters);
-  filtersRef.current = filters;
   const copy = FILTER_COPY[siteMarket];
   const playStyleOptions = getPlayStyleOptions(siteMarket);
   const generationOptions = getGenerationOptions(siteMarket);
   const surfaceOptions = getSurfaceFilterOptions(siteMarket);
   const coreOptions = getCoreFilterOptions(siteMarket);
 
-  useEffect(() => {
-    setQueryInput(filters.query);
-  }, [filters.query]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const nextQuery = queryInput.trim();
-      if (nextQuery !== filtersRef.current.query) {
-        onApply({ ...filtersRef.current, query: nextQuery });
-      }
-    }, 250);
-
-    return () => window.clearTimeout(timer);
-  }, [queryInput, onApply]);
-
   function clearAll() {
-    setQueryInput("");
     onApply(EMPTY_FILTERS);
   }
 
@@ -182,22 +157,6 @@ export function CatalogFiltersPanel({
       </div>
 
       <div className="divide-y divide-zinc-100 lg:space-y-6 lg:divide-y-0">
-      {showProfileFilters ? (
-        <FilterSection
-          title={copy.keyword}
-          defaultOpen
-          activeCount={filters.query.trim() ? 1 : 0}
-        >
-          <input
-            value={queryInput}
-            onChange={(event) => setQueryInput(event.target.value)}
-            placeholder={copy.keywordPlaceholder}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-          />
-          <p className="mt-2 text-xs text-zinc-400">{copy.keywordHint}</p>
-        </FilterSection>
-      ) : null}
-
       <FilterSection title={copy.brand} activeCount={filters.brands.length}>
         <div className="space-y-2">
           {availableBrands.map((brand) => {
