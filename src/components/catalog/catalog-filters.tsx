@@ -1,7 +1,6 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   brandHasInventory,
@@ -61,7 +60,6 @@ const FILTER_COPY = {
     core: "コア素材",
     price: "実質価格帯",
     deals: "クーポン・セールのみ",
-    compareLink: "パドル比較ページへ",
   },
   intl: {
     title: "Filters",
@@ -78,7 +76,6 @@ const FILTER_COPY = {
     core: "Core Material",
     price: "Price Range",
     deals: "Coupons & deals only",
-    compareLink: "Open compare page",
   },
 } as const;
 
@@ -402,15 +399,6 @@ export function CatalogFiltersPanel({
         </div>
       </FilterSection>
       </div>
-
-      {showProfileFilters ? (
-        <Link
-          href="/pickleball/compare"
-          className="mt-4 block rounded-lg border border-zinc-200 px-3 py-2 text-center text-sm font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700 lg:mt-0"
-        >
-          {copy.compareLink}
-        </Link>
-      ) : null}
 
       <CatalogSharePanel
         filters={filters}
