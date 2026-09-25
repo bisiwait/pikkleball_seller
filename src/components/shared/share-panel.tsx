@@ -10,7 +10,9 @@ import {
   buildLineShareUrl,
   buildXShareUrl,
   canUseNativeShare,
+  type ShareMedium,
 } from "@/lib/share/share-links";
+import { trimForX } from "@/lib/share/social-templates";
 
 interface SharePanelProps {
   content: ShareContent;
@@ -75,13 +77,17 @@ export function SharePanel({
     setNativeShareAvailable(canUseNativeShare());
   }, []);
 
-  const shareUrl = (medium: "native" | "x" | "line" | "copy") =>
+  const shareUrl = (medium: ShareMedium) =>
     appendShareUtm(content.url, medium);
+
+  const shareText = (medium: ShareMedium) =>
+    content.body.replace(content.url, shareUrl(medium));
+
+  const xShareText = trimForX(shareText("x"));
 
   async function handleCopy() {
     trackShare({ medium: "copy", pageType });
-    const url = shareUrl("copy");
-    await navigator.clipboard.writeText(content.body.replace(content.url, url));
+    await navigator.clipboard.writeText(shareText("copy"));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
@@ -123,7 +129,7 @@ export function SharePanel({
       ) : null}
 
       <a
-        href={buildXShareUrl(content.headline, shareUrl("x"))}
+        href={buildXShareUrl(xShareText)}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackShare({ medium: "x", pageType })}

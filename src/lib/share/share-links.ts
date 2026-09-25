@@ -12,11 +12,9 @@ export function appendShareUtm(url: string, medium: ShareMedium): string {
   }
 }
 
-export function buildXShareUrl(text: string, url: string): string {
-  const params = new URLSearchParams({
-    text,
-    url,
-  });
+export function buildXShareUrl(text: string, url?: string): string {
+  const params = new URLSearchParams({ text });
+  if (url) params.set("url", url);
   return `https://twitter.com/intent/tweet?${params.toString()}`;
 }
 
