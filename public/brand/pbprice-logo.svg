@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 36" fill="none" role="img" aria-label="PBprice">
+  <defs>
+    <linearGradient id="mark" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#022c22"/>
+      <stop offset="0.55" stop-color="#065f46"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="36" height="36" rx="10" fill="url(#mark)"/>
+  <g transform="translate(18 18) rotate(-12)" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-6.5 -8.5h9.5a1.8 1.8 0 0 1 1.8 1.8v7.2a1.8 1.8 0 0 1-1.8 1.8h-1.6l-1.1 4.2-1.1-4.2H-6.5a1.8 1.8 0 0 1-1.8-1.8v-7.2a1.8 1.8 0 0 1 1.8-1.8z" fill="none" stroke-width="1.35"/>
+    <circle cx="0.5" cy="-3.2" r="1.55" fill="none" stroke-width="1.1"/>
+  </g>
+  <text x="46" y="24" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="700" letter-spacing="-0.03em" fill="#022c22">PB</text>
+  <text x="76" y="24" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="500" letter-spacing="-0.02em" fill="#71717a">price</text>
+</svg>
