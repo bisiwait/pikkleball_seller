@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { ENABLED_SPORTS } from "@/lib/sports";
-import { getSiteMarket, MARKET_SITE_NAMES } from "@/lib/market";
+import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { MarketSwitcher } from "@/components/shared/market-switcher";
 import { CompareNavLink } from "@/components/compare/compare-nav-link";
+import { SiteLogo } from "@/components/shared/site-logo";
 
 export async function SiteHeader() {
   const market = await getSiteMarket();
@@ -15,12 +16,7 @@ export async function SiteHeader() {
     <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-2 sm:flex sm:h-14 sm:items-center sm:justify-between sm:gap-4 sm:py-0">
         <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
-          <Link
-            href="/"
-            className="min-w-0 truncate text-sm font-semibold tracking-tight"
-          >
-            {MARKET_SITE_NAMES[market]}
-          </Link>
+          <SiteLogo market={market} />
           <nav className="flex shrink-0 items-center gap-3 sm:hidden">
             <Link
               href="/pickleball"

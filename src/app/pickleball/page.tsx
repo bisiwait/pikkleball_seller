@@ -14,11 +14,19 @@ import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 
-export const metadata: Metadata = {
-  title: "Pickleball Paddles — GearCompare",
-  description:
-    "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const market = await getSiteMarket();
+  const isJapan = market === "jp";
+
+  return {
+    title: isJapan
+      ? "パドル価格比較 — PBprice JP"
+      : "Pickleball Paddles — PBprice",
+    description: isJapan
+      ? "Amazon.co.jp・楽天市場のピックルボールパドル価格比較。プレースタイル・世代・素材でも絞り込めます。"
+      : "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.",
+  };
+}
 
 interface PickleballCatalogPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -53,7 +61,7 @@ export default async function PickleballCatalogPage({
               {isJapanSite ? "ピックルボール" : "Pickleball"}
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-              {isJapanSite ? "国内ショップ価格比較" : "Paddle Price Comparison"}
+              {isJapanSite ? "パドル価格比較" : "Paddle Price Comparison"}
             </h1>
             <p className="mt-2 text-zinc-600">
               {isJapanSite

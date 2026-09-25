@@ -48,8 +48,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(origin),
     title: isJapan
-      ? "GearCompare 日本 — ピックルボール価格比較"
-      : "GearCompare — Sports Gear Price Comparison",
+      ? "PBprice JP — ピックルボール価格比較"
+      : "PBprice — Sports Gear Price Comparison",
     description: isJapan
       ? "ピックルボールパドルの国内最安値・価格比較。Amazon.co.jp・楽天市場など。"
       : "Compare prices for pickleball paddles and other sports gear across retailers.",
@@ -58,7 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
         "application/rss+xml": [
           {
             url: "/feed/deals.xml",
-            title: isJapan ? "GearCompare セール速報" : "GearCompare Paddle Deals",
+            title: isJapan ? "PBprice JP セール速報" : "PBprice Paddle Deals",
           },
         ],
       },

@@ -17,8 +17,8 @@ export const MARKET_LABELS: Record<SiteMarket, string> = {
 };
 
 export const MARKET_SITE_NAMES: Record<SiteMarket, string> = {
-  intl: "GearCompare",
-  jp: "GearCompare 日本",
+  intl: "PBprice",
+  jp: "PBprice JP",
 };
 
 /** Public URLs for cross-linking between editions. */

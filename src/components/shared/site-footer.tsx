@@ -36,7 +36,7 @@ export async function SiteFooter() {
             </p>
           ) : null}
           <p className="mt-6 text-xs text-zinc-400">
-            © {new Date().getFullYear()} GearCompare 日本 · jp.pbprice.com
+            © {new Date().getFullYear()} PBprice JP · jp.pbprice.com
           </p>
         </div>
       </footer>
@@ -64,7 +64,7 @@ export async function SiteFooter() {
           </p>
         ) : null}
         <p className="mt-6 text-xs text-zinc-400">
-          © {new Date().getFullYear()} GearCompare · pbprice.com
+          © {new Date().getFullYear()} PBprice · pbprice.com
         </p>
       </div>
     </footer>
