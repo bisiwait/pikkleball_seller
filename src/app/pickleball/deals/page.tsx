@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
@@ -9,6 +10,7 @@ import { getPickleballCatalogForMarket } from "@/lib/data/gears";
 import { formatPrice } from "@/lib/format";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { hasOpsAccessCookie, OPS_COOKIE_NAME } from "@/lib/ops/auth";
 import {
   buildAutoPostContent,
   buildDealsDigestShareContent,
@@ -69,6 +71,10 @@ export default async function DealsPage() {
       url: `${origin}/pickleball/${deal.gear.slug}`,
     })),
   });
+  const cookieStore = await cookies();
+  const showOpsLink = await hasOpsAccessCookie(
+    cookieStore.get(OPS_COOKIE_NAME)?.value,
+  );
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -104,12 +110,14 @@ export default async function DealsPage() {
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 self-start">
-          <Link
-            href="/pickleball/deals/ops"
-            className="inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
-          >
-            {isJapan ? "運用コンソール" : "Ops console"}
-          </Link>
+          {showOpsLink ? (
+            <Link
+              href="/pickleball/deals/ops"
+              className="inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
+            >
+              {isJapan ? "運用コンソール" : "Ops console"}
+            </Link>
+          ) : null}
           <a
             href="/feed/deals.xml"
             className="inline-flex rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
