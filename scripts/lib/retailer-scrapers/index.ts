@@ -186,8 +186,8 @@ export class ShopifyProductsJsonScraper implements RetailerScraper {
       products = await fetchShopifyProducts(storeUrl);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      // Some stores (e.g. JustPaddles) block datacenter IPs from products.json.
-      if (/\((401|403|429)\)/.test(message)) {
+      // Some stores (e.g. JustPaddles) block datacenter IPs or disable products.json.
+      if (/\((401|403|404|429)\)/.test(message)) {
         return {
           products: [],
           source: `shopify:${storeUrl}/products.json`,
