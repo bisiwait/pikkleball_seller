@@ -4,38 +4,38 @@ import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
+import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
 import { formatPrice, formatPriceRange } from "@/lib/format";
-import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
-import type { GearWithPrices, LowestOffer } from "@/types/gear";
 
 interface CatalogGearCardProps {
-  gear: GearWithPrices;
-  destination: DestinationCountry;
+  card: CatalogCardDTO;
   siteMarket?: SiteMarket;
-  offer?: LowestOffer | null;
-  profileTags?: string[];
 }
 
 export function CatalogGearCard({
-  gear,
+  card,
   siteMarket = "intl",
-  offer: offerProp,
-  profileTags,
 }: CatalogGearCardProps) {
-  const offer = offerProp;
+  const offer = card.offer;
   const discountPercent = offer ? getDiscountPercent(offer) : null;
   const showDealBadge = hasActiveDeal(offer);
+  const specs = {
+    thickness_mm: card.thicknessMm ?? undefined,
+    shape: card.shape ?? undefined,
+    raw_carbon: card.rawCarbon ?? undefined,
+    weight_avg_oz: card.weightAvgOz ?? undefined,
+  };
 
   return (
     <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-md">
-      <Link href={`/pickleball/${gear.slug}`} className="flex flex-1 flex-col">
+      <Link href={`/pickleball/${card.slug}`} className="flex flex-1 flex-col">
         <div className="relative">
           <GearImage
-            imageUrl={gear.image_url}
-            alt={`${gear.brand} ${gear.model}`}
-            brand={gear.brand}
+            imageUrl={card.imageUrl}
+            alt={`${card.brand} ${card.model}`}
+            brand={card.brand}
             className="mb-4 aspect-[4/3] rounded-lg"
           />
           {showDealBadge && (
@@ -46,19 +46,19 @@ export function CatalogGearCard({
         </div>
 
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
-          {gear.brand}
+          {card.brand}
         </p>
         <h2 className="mt-1 text-base font-semibold text-zinc-900 group-hover:text-emerald-700">
-          {gear.model}
+          {card.model}
         </h2>
 
         <div className="mt-3">
           <SpecTags
-            brand={gear.brand}
-            model={gear.model}
-            specs={gear.specs}
+            brand={card.brand}
+            model={card.model}
+            specs={specs}
             siteMarket={siteMarket}
-            profileTags={profileTags}
+            profileTags={card.profileTags}
           />
         </div>
 
@@ -102,7 +102,7 @@ export function CatalogGearCard({
       {offer ? (
         <AffiliateLink
           priceId={offer.priceId}
-          gearSlug={gear.slug}
+          gearSlug={card.slug}
           retailerName={offer.retailerName}
           pageType="catalog"
           label="最安で購入"
@@ -114,9 +114,9 @@ export function CatalogGearCard({
       ) : null}
 
       <CompareToggleButton
-        slug={gear.slug}
-        brand={gear.brand}
-        model={gear.model}
+        slug={card.slug}
+        brand={card.brand}
+        model={card.model}
         siteMarket={siteMarket}
         variant="card"
         className="mt-2"

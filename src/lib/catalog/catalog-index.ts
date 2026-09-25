@@ -11,6 +11,9 @@ import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
 import { hasActiveDeal } from "@/lib/catalog/deals";
+import { toCatalogCardDTO, type CatalogCardDTO } from "@/lib/catalog/catalog-card";
+import type { CatalogSortKey } from "@/lib/catalog/sort";
+import { sortCatalogEntries } from "@/lib/catalog/sort";
 import type { CatalogFilters } from "./filters";
 
 export interface CatalogGearIndexEntry {
@@ -110,89 +113,125 @@ function matchesQuery(searchText: string, query: string): boolean {
     .every((token) => searchText.includes(token));
 }
 
+function entryMatchesFilters(
+  entry: CatalogGearIndexEntry,
+  filters: CatalogFilters,
+): boolean {
+  const { gear, traits, effectivePrice, searchText } = entry;
+
+  if (
+    filters.brands.length > 0 &&
+    !filters.brands.some(
+      (brand) => brand.toLowerCase() === gear.brand.toLowerCase(),
+    )
+  ) {
+    return false;
+  }
+
+  const thickness = gear.specs?.thickness_mm;
+  if (
+    filters.thickness.length > 0 &&
+    (typeof thickness !== "number" ||
+      !filters.thickness.includes(thickness as CatalogFilters["thickness"][number]))
+  ) {
+    return false;
+  }
+
+  const shape = String(gear.specs?.shape ?? "").toLowerCase();
+  if (
+    filters.shapes.length > 0 &&
+    !filters.shapes.includes(shape as CatalogFilters["shapes"][number])
+  ) {
+    return false;
+  }
+
+  if (
+    filters.playStyles.length > 0 &&
+    (!traits.playStyle || !filters.playStyles.includes(traits.playStyle))
+  ) {
+    return false;
+  }
+
+  if (
+    filters.generations.length > 0 &&
+    (!traits.generationKey ||
+      !filters.generations.includes(traits.generationKey))
+  ) {
+    return false;
+  }
+
+  if (
+    filters.surfaces.length > 0 &&
+    (!traits.surfaceKey || !filters.surfaces.includes(traits.surfaceKey))
+  ) {
+    return false;
+  }
+
+  if (
+    filters.cores.length > 0 &&
+    (!traits.coreKey || !filters.cores.includes(traits.coreKey))
+  ) {
+    return false;
+  }
+
+  if (filters.query && !matchesQuery(searchText, filters.query)) {
+    return false;
+  }
+
+  if (effectivePrice == null) return false;
+
+  if (filters.minPrice != null && effectivePrice < filters.minPrice) {
+    return false;
+  }
+  if (filters.maxPrice != null && effectivePrice > filters.maxPrice) {
+    return false;
+  }
+
+  if (filters.dealsOnly && !hasActiveDeal(entry.offer)) {
+    return false;
+  }
+
+  return true;
+}
+
+export function filterCatalogIndexEntries(
+  entries: CatalogGearIndexEntry[],
+  filters: CatalogFilters,
+): CatalogGearIndexEntry[] {
+  return entries.filter((entry) => entryMatchesFilters(entry, filters));
+}
+
 export function filterCatalogIndex(
   entries: CatalogGearIndexEntry[],
   filters: CatalogFilters,
 ): GearWithPrices[] {
-  return entries
-    .filter((entry) => {
-      const { gear, traits, effectivePrice, searchText } = entry;
+  return filterCatalogIndexEntries(entries, filters).map((entry) => entry.gear);
+}
 
-      if (
-        filters.brands.length > 0 &&
-        !filters.brands.some(
-          (brand) => brand.toLowerCase() === gear.brand.toLowerCase(),
-        )
-      ) {
-        return false;
-      }
+export interface CatalogViewResult {
+  cards: CatalogCardDTO[];
+  resultCount: number;
+  totalCount: number;
+  profileInventory: ReturnType<typeof getProfileFilterInventoryFromIndex>;
+}
 
-      const thickness = gear.specs?.thickness_mm;
-      if (
-        filters.thickness.length > 0 &&
-        (typeof thickness !== "number" ||
-          !filters.thickness.includes(thickness as CatalogFilters["thickness"][number]))
-      ) {
-        return false;
-      }
+export function resolveCatalogView(
+  gears: GearWithPrices[],
+  destination: DestinationCountry,
+  market: SiteMarket,
+  filters: CatalogFilters,
+  sort: CatalogSortKey,
+): CatalogViewResult {
+  const index = buildCatalogIndex(gears, destination, market);
+  const filtered = filterCatalogIndexEntries(index, filters);
+  const sorted = sortCatalogEntries(filtered, sort);
 
-      const shape = String(gear.specs?.shape ?? "").toLowerCase();
-      if (
-        filters.shapes.length > 0 &&
-        !filters.shapes.includes(shape as CatalogFilters["shapes"][number])
-      ) {
-        return false;
-      }
-
-      if (
-        filters.playStyles.length > 0 &&
-        (!traits.playStyle || !filters.playStyles.includes(traits.playStyle))
-      ) {
-        return false;
-      }
-
-      if (
-        filters.generations.length > 0 &&
-        (!traits.generationKey ||
-          !filters.generations.includes(traits.generationKey))
-      ) {
-        return false;
-      }
-
-      if (
-        filters.surfaces.length > 0 &&
-        (!traits.surfaceKey || !filters.surfaces.includes(traits.surfaceKey))
-      ) {
-        return false;
-      }
-
-      if (
-        filters.cores.length > 0 &&
-        (!traits.coreKey || !filters.cores.includes(traits.coreKey))
-      ) {
-        return false;
-      }
-
-      if (filters.query && !matchesQuery(searchText, filters.query)) {
-        return false;
-      }
-
-      if (effectivePrice == null) return false;
-
-      if (filters.minPrice != null && effectivePrice < filters.minPrice) {
-        return false;
-      }
-      if (filters.maxPrice != null && effectivePrice > filters.maxPrice) {
-        return false;
-      }
-
-      if (filters.dealsOnly && !hasActiveDeal(entry.offer)) {
-        return false;
-      }
-
-      return true;
-    })
-    .map((entry) => entry.gear);
+  return {
+    cards: sorted.map(toCatalogCardDTO),
+    resultCount: sorted.length,
+    totalCount: gears.length,
+    profileInventory: getProfileFilterInventoryFromIndex(index),
+  };
 }
 
 export function getProfileFilterInventoryFromIndex(

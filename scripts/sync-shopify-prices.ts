@@ -513,6 +513,9 @@ async function main() {
     console.warn("No prices were upserted.");
     process.exit(1);
   }
+
+  const { revalidateSiteCache } = await import("./lib/revalidate-site");
+  await revalidateSiteCache();
 }
 
 main().catch((error) => {

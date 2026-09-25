@@ -1,8 +1,10 @@
 import type { MetadataRoute } from "next";
+import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getMarketPublicUrl } from "@/lib/market/config";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+async function fetchSitemapSlugs() {
   const supabase = createAdminClient();
   const { data } = await supabase
     .from("gears")
@@ -11,7 +13,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .order("brand")
     .order("model");
 
-  const slugs = data ?? [];
+  return data ?? [];
+}
+
+const getCachedSitemapSlugs = unstable_cache(
+  async () => fetchSitemapSlugs(),
+  ["pickleball-sitemap-slugs"],
+  { revalidate: 3600, tags: [CACHE_TAGS.sitemap, CACHE_TAGS.gears] },
+);
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const slugs = await getCachedSitemapSlugs();
   const origins = [getMarketPublicUrl("intl"), getMarketPublicUrl("jp")];
   const staticPaths: Array<{
     path: string;

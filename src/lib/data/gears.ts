@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { CACHE_TAGS } from "@/lib/cache/tags";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
 import { getSiteMarket } from "@/lib/market/server";
 import {
@@ -176,7 +177,7 @@ async function fetchPickleballGears(): Promise<GearWithPrices[]> {
 const getCachedPickleballGears = unstable_cache(
   async () => fetchPickleballGears(),
   ["pickleball-gears"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: [CACHE_TAGS.gears] },
 );
 
 async function fetchSimilarityIndex(): Promise<GearSimilarityEntry[]> {
@@ -202,7 +203,33 @@ async function fetchSimilarityIndex(): Promise<GearSimilarityEntry[]> {
 const getCachedSimilarityIndex = unstable_cache(
   async () => fetchSimilarityIndex(),
   ["pickleball-similarity-index"],
-  { revalidate: 300 },
+  { revalidate: 300, tags: [CACHE_TAGS.gears, CACHE_TAGS.similarity] },
+);
+
+async function fetchPickleballSlugs(): Promise<string[]> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("gears")
+    .select("slug")
+    .eq("sport_id", "pickleball")
+    .order("brand")
+    .order("model");
+
+  if (error) {
+    console.error("Failed to fetch paddle slugs:", error.message);
+    return [];
+  }
+
+  return (data ?? [])
+    .map((row) => String(row.slug ?? "").trim())
+    .filter(Boolean);
+}
+
+const getCachedPickleballSlugs = unstable_cache(
+  async () => fetchPickleballSlugs(),
+  ["pickleball-slugs"],
+  { revalidate: 300, tags: [CACHE_TAGS.gears, CACHE_TAGS.slugs] },
 );
 
 export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
@@ -322,6 +349,10 @@ export const getGearsBySlugs = cache(
 
 export async function getPickleballSimilarityIndex(): Promise<GearSimilarityEntry[]> {
   return getCachedSimilarityIndex();
+}
+
+export async function getPickleballSlugs(): Promise<string[]> {
+  return getCachedPickleballSlugs();
 }
 
 export async function getGearPriceById(priceId: string) {

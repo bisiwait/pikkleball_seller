@@ -115,6 +115,15 @@ function compareEntries(
   return compareByBrandModel(a.gear, b.gear);
 }
 
+export function sortCatalogEntries(
+  entries: CatalogGearIndexEntry[],
+  sort: CatalogSortKey,
+): CatalogGearIndexEntry[] {
+  return [...entries].sort((entryA, entryB) =>
+    compareEntries(entryA, entryB, sort),
+  );
+}
+
 export function sortCatalogGears(
   entries: CatalogGearIndexEntry[],
   gears: GearWithPrices[],

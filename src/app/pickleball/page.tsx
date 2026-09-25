@@ -3,7 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { DestinationSelector } from "@/components/shared/destination-selector";
-import { parseCatalogFilters } from "@/lib/catalog/filters";
+import { resolveCatalogView } from "@/lib/catalog/catalog-index";
+import {
+  getAvailableBrands,
+  getBrandsWithInventory,
+  parseCatalogFilters,
+} from "@/lib/catalog/filters";
 import { parseCatalogSort } from "@/lib/catalog/sort";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
@@ -29,6 +34,15 @@ export default async function PickleballCatalogPage({
   const filters = parseCatalogFilters(params);
   const sort = parseCatalogSort(params.sort);
   const allGears = await getPickleballCatalog();
+  const catalogView = resolveCatalogView(
+    allGears,
+    destination,
+    market,
+    filters,
+    sort,
+  );
+  const availableBrands = getAvailableBrands(allGears);
+  const brandsWithInventory = [...getBrandsWithInventory(allGears)];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -69,8 +83,17 @@ export default async function PickleballCatalogPage({
         }
       >
         <PickleballCatalogClient
-          gears={allGears}
-          destination={destination}
+          cards={catalogView.cards}
+          resultCount={catalogView.resultCount}
+          totalCount={catalogView.totalCount}
+          profileInventory={{
+            playStyles: [...catalogView.profileInventory.playStyles],
+            generations: [...catalogView.profileInventory.generations],
+            surfaces: [...catalogView.profileInventory.surfaces],
+            cores: [...catalogView.profileInventory.cores],
+          }}
+          availableBrands={availableBrands}
+          brandsWithInventory={brandsWithInventory}
           siteMarket={market}
           initialFilters={filters}
           initialSort={sort}

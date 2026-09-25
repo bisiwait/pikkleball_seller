@@ -21,6 +21,7 @@ import {
   getGearBySlug,
   getGearsBySlugs,
   getPickleballSimilarityIndex,
+  getPickleballSlugs,
 } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
@@ -30,6 +31,13 @@ import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
 interface PaddleDetailPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export const revalidate = 300;
+
+export async function generateStaticParams() {
+  const slugs = await getPickleballSlugs();
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({

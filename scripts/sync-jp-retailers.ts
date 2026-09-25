@@ -52,6 +52,7 @@ import {
   type RetailerPipelineStats,
 } from "./lib/retailer-pipeline";
 import { createAdminClient } from "./lib/supabase-admin";
+import { revalidateSiteCache } from "./lib/revalidate-site";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
 loadEnv({ path: resolve(process.cwd(), ".env") });
@@ -317,6 +318,7 @@ async function main() {
   }
 
   printGrandSummary(allStats);
+  await revalidateSiteCache();
 }
 
 main().catch((error) => {
