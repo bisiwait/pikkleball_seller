@@ -12,6 +12,31 @@ import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
 /** Minimum model-token coverage for JP marketplace titles (often katakana). */
 const JP_MODEL_TOKEN_COVERAGE_MIN = 0.25;
 
+/** Romaji / katakana terms used in Rakuten and Amazon.co.jp search queries. */
+const JP_BRAND_SEARCH_ALIASES: Record<string, string[]> = {
+  "Six Zero": ["Six Zero", "sixzero", "シックスゼロ", "6.0"],
+  "Vatic Pro": ["Vatic Pro", "Vatic", "バティックプロ", "バティック"],
+  Honolulu: ["Honolulu", "Honolulu Pickleball", "ホノルル", "808"],
+  "Bread & Butter": [
+    "Bread Butter",
+    "Bread and Butter",
+    "B&B",
+    "ブレッドアンドバター",
+    "ブレッド＆バター",
+  ],
+  "11SIX24": ["11SIX24", "11six24", "11624"],
+  Friday: ["Friday", "Friday Pickleball", "フライデー"],
+  JOOLA: ["JOOLA", "joola", "ヨーラ", "ユーラ"],
+  Selkirk: ["Selkirk", "selkirk", "セルカーク"],
+  CRBN: ["CRBN", "crbn"],
+  Paddletek: ["Paddletek", "paddletek", "パドルテック"],
+  Gearbox: ["Gearbox", "gearbox", "ギアボックス"],
+  Franklin: ["Franklin", "franklin", "フランクリン"],
+  Diadem: ["Diadem", "diadem", "ダイアデム"],
+  Head: ["Head", "head", "ヘッド"],
+  Wilson: ["Wilson", "wilson", "ウィルソン"],
+};
+
 /** Katakana / romaji hints for model tokens stripped by normalizeComparisonText. */
 const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
   hyperion: ["ハイペリオン", "hyperion"],
@@ -27,7 +52,7 @@ const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
   graphite: ["グラフ", "graphite"],
   champion: ["チャンピオン", "champion"],
   ruby: ["ルビー", "ruby"],
-  invicta: ["インビクタ", "invicta"],
+  invicta: ["インビクタ", "invikta", "invicta"],
   halogen: ["ハロゲン", "halogen"],
   wave: ["ウェーブ", "wave"],
   warrior: ["ウォリアー", "warrior"],
@@ -46,25 +71,134 @@ const JP_MODEL_TOKEN_HINTS: Record<string, string[]> = {
   cgs: ["cgs"],
   cas: ["cas"],
   ss25: ["ss25"],
+  black: ["black", "ブラック"],
+  diamond: ["diamond", "ダイヤ", "ダイヤモンド"],
+  double: ["double", "ダブル"],
+  flash: ["flash", "フラッシュ"],
+  v7: ["v7", "V7"],
+  artisan: ["artisan", "アーティザン"],
+  original: ["original", "オリジナル"],
+  hybrid: ["hybrid", "ハイブリッド"],
+  series: ["series", "シリーズ"],
+  bantam: ["bantam", "バンタム"],
+  tko: ["tko", "TKO"],
+  dynasty: ["dynasty", "ダイナスティ"],
+  signature: ["signature", "シグネチャ"],
+  radical: ["radical", "ラディカル"],
+  extreme: ["extreme", "エクストリーム"],
+  tour: ["tour", "ツアー"],
+  vesper: ["vesper", "ヴェスパー", "ベスパー"],
+  luxx: ["luxx", "LUXX", "ラックス"],
+  amped: ["amped", "アンプド"],
+  epic: ["epic", "エピック"],
+  icon: ["icon", "アイコン"],
+  ultimate: ["ultimate", "アルティメット"],
+  "2x": ["2x", "2X", "ツーエックス"],
+  "1x": ["1x", "1X", "ワンエックス"],
+  h14: ["h-14", "h14", "H-14", "H14", "エイチ14"],
+  h12: ["h-12", "h12", "H-12", "H12", "エイチ12"],
+  "3s": ["3s", "3S"],
+  iv: ["iv", "IV"],
+  cx14e: ["cx14e", "CX14E", "cx14"],
+  c45: ["c45", "C45"],
+  c12: ["c12", "C12"],
+  crbn: ["crbn", "CRBN"],
+  dbd: ["double black diamond", "dbd", "ダブルブラックダイヤ"],
 };
 
-export function buildJpSearchKeyword(gear: MasterGearRecord): string {
-  const modelCore = gear.model
+const GENERIC_MODEL_TOKENS = new Set([
+  "pickleball",
+  "paddle",
+  "series",
+  "the",
+  "mm",
+  "pro",
+  "power",
+  "control",
+]);
+
+function stripModelForSearch(model: string, brand: string): string {
+  return model
     .replace(/pickleball paddle/gi, " ")
     .replace(/\([^)]*\)/g, " ")
     .replace(/\s+-\s+(?:standard|complete set|preorder).*$/gi, " ")
+    .replace(new RegExp(`^${brand.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`, "i"), " ")
+    .replace(/^the\s+/i, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+function modelTokensForCoverage(model: string, brand: string): string[] {
+  return normalizeComparisonText(model)
+    .split(/\s+/)
+    .flatMap((token) => {
+      const variants = [token];
+      if (token.includes("-")) {
+        variants.push(token.replace(/-/g, ""));
+        variants.push(token.replace(/-/g, " "));
+      }
+      return variants;
+    })
+    .map((token) => token.trim())
+    .filter((token) => {
+      if (!token) return false;
+      if (token === brand.toLowerCase()) return false;
+      if (GENERIC_MODEL_TOKENS.has(token)) return false;
+      if (/^\d+(?:\.\d+)?$/.test(token)) return false;
+      if (/[0-9]/.test(token)) return true;
+      return token.length >= 2;
+    });
+}
+
+function tokenCoverageMin(tokenCount: number): number {
+  if (tokenCount <= 1) return 0;
+  if (tokenCount === 2) return 0.2;
+  return JP_MODEL_TOKEN_COVERAGE_MIN;
+}
+
+export function buildJpSearchKeyword(gear: MasterGearRecord): string {
+  const modelCore = stripModelForSearch(gear.model, gear.brand);
   return `${gear.brand} ${modelCore} ピックルボール パドル`;
 }
 
 /** Shorter fallback when the full model string returns no usable hits. */
 export function buildJpSearchKeywordFallback(gear: MasterGearRecord): string {
-  const tokens = normalizeComparisonText(gear.model)
-    .split(/\s+/)
-    .filter((token) => token.length >= 2 && token !== "pickleball" && token !== "paddle")
-    .slice(0, 3);
+  const tokens = modelTokensForCoverage(gear.model, gear.brand).slice(0, 3);
   return `${gear.brand} ${tokens.join(" ")} パドル`;
+}
+
+/** Ordered unique keywords — primary, alias brand, katakana, compact fallback. */
+export function buildJpSearchKeywords(gear: MasterGearRecord): string[] {
+  const modelCore = stripModelForSearch(gear.model, gear.brand);
+  const fallbackTokens = modelTokensForCoverage(gear.model, gear.brand).slice(0, 4);
+  const brandTerms = JP_BRAND_SEARCH_ALIASES[gear.brand] ?? [gear.brand];
+  const keywords: string[] = [];
+
+  const push = (value: string) => {
+    const normalized = value.replace(/\s+/g, " ").trim();
+    if (normalized && !keywords.includes(normalized)) {
+      keywords.push(normalized);
+    }
+  };
+
+  push(buildJpSearchKeyword(gear));
+  push(`${gear.brand} ${modelCore} パドル`);
+  push(buildJpSearchKeywordFallback(gear));
+
+  for (const brandTerm of brandTerms.slice(0, 3)) {
+    if (brandTerm === gear.brand) continue;
+    push(`${brandTerm} ${modelCore} ピックルボール パドル`);
+    if (fallbackTokens.length > 0) {
+      push(`${brandTerm} ${fallbackTokens.slice(0, 2).join(" ")} パドル`);
+    }
+  }
+
+  const katakanaBrand = brandTerms.find((term) => /[\u3040-\u30ff]/.test(term));
+  if (katakanaBrand && fallbackTokens.length > 0) {
+    push(`${katakanaBrand} ${fallbackTokens.slice(0, 2).join(" ")} ピックルボール パドル`);
+  }
+
+  return keywords;
 }
 
 /** Rakuten rejects some tokens (e.g. "&", single-byte "V") — normalize before search. */
@@ -92,11 +226,8 @@ function gearThicknessMm(gear: MasterGearRecord): number | null {
   return extractThicknessMm(gear.model);
 }
 
-function modelTokenCoverage(model: string, title: string): number {
-  const tokens = normalizeComparisonText(model)
-    .split(/\s+/)
-    .filter((token) => token.length >= 2 && token !== "pickleball" && token !== "paddle");
-
+function modelTokenCoverage(model: string, title: string, brand: string): number {
+  const tokens = modelTokensForCoverage(model, brand);
   if (tokens.length === 0) return 0;
 
   const titleLower = title.toLowerCase();
@@ -124,8 +255,10 @@ function scoreJpListingForGear(
   const gearThickness = gearThicknessMm(targetGear);
   if (!isThicknessCompatible(listingThickness, gearThickness)) return 0;
 
-  const tokenCoverage = modelTokenCoverage(targetGear.model, external.title);
-  if (tokenCoverage < JP_MODEL_TOKEN_COVERAGE_MIN) return 0;
+  const tokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
+  const tokenCoverage = modelTokenCoverage(targetGear.model, external.title, targetGear.brand);
+  const coverageMin = tokenCoverageMin(tokens.length);
+  if (tokenCoverage < coverageMin) return 0;
 
   const match = matchGearCandidate(external, targetGear, knownBrands);
   return Math.max(match.score, tokenCoverage);
@@ -159,12 +292,14 @@ export function pickBestListingMatch(
 ): { external: ExternalProductInput; score: number } | null {
   const knownBrands = [...new Set(allGears.map((gear) => gear.brand))];
   let best: { external: ExternalProductInput; score: number } | null = null;
+  const tokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
+  const coverageMin = tokenCoverageMin(tokens.length);
 
   for (const external of candidates) {
     if (!isLikelyJpPaddleListing(external)) continue;
 
     const score = scoreJpListingForGear(external, targetGear, knownBrands);
-    if (score < JP_MODEL_TOKEN_COVERAGE_MIN) continue;
+    if (score < coverageMin) continue;
 
     if (!best || score > best.score) {
       best = { external, score };

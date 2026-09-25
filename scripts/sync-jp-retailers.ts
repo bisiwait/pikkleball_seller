@@ -29,8 +29,7 @@ import {
   upsertAmazonJpSearchLinks,
 } from "./lib/jp-price-sync/amazon-search-links";
 import {
-  buildJpSearchKeyword,
-  buildJpSearchKeywordFallback,
+  buildJpSearchKeywords,
   pickBestListingMatch,
   sleep,
 } from "./lib/jp-price-sync/gear-search";
@@ -157,17 +156,17 @@ async function syncMarketplaceByGearSearch(
     const gear = targetGears[index];
 
     try {
-      let candidates = await input.search(buildJpSearchKeyword(gear));
-      let picked = pickBestListingMatch(candidates, gear, gears);
+      const keywords = buildJpSearchKeywords(gear);
+      let picked: ReturnType<typeof pickBestListingMatch> = null;
 
-      if (!picked) {
-        const fallbackKeyword = buildJpSearchKeywordFallback(gear);
-        const primaryKeyword = buildJpSearchKeyword(gear);
-        if (fallbackKeyword !== primaryKeyword) {
+      for (let keywordIndex = 0; keywordIndex < keywords.length; keywordIndex += 1) {
+        if (keywordIndex > 0) {
           await sleep(input.delayMs);
-          candidates = await input.search(fallbackKeyword);
-          picked = pickBestListingMatch(candidates, gear, gears);
         }
+
+        const candidates = await input.search(keywords[keywordIndex]);
+        picked = pickBestListingMatch(candidates, gear, gears);
+        if (picked) break;
       }
 
       if (picked) {
