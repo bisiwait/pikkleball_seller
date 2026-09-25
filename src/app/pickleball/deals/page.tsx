@@ -22,8 +22,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/deals`;
   const title = isJapan
-    ? "セール・クーポン付きパドル — GearCompare"
-    : "Deals & Coupons — GearCompare";
+    ? "セール・クーポン付きパドル — PBprice"
+    : "Deals & Coupons — PBprice";
   const description = isJapan
     ? "クーポンコード・割引付きパドルの一覧。SNSシェア用テキスト付き。RSSフィード対応。"
     : "Paddles with coupons and discounts. Ready-to-share SNS copy and RSS feed.";
@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: pageUrl,
       type: "website",
-      siteName: isJapan ? "GearCompare 日本" : "GearCompare",
+      siteName: isJapan ? "PBprice JP" : "PBprice",
     },
     twitter: {
       card: "summary_large_image",
@@ -103,12 +103,20 @@ export default async function DealsPage() {
               : "Products with coupons or discounts. Copy-ready share text on each card. Connect the RSS feed to Zapier for automated posting."}
           </p>
         </div>
-        <a
-          href="/feed/deals.xml"
-          className="inline-flex shrink-0 self-start rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
-        >
-          RSS /feed/deals.xml
-        </a>
+        <div className="flex shrink-0 flex-wrap gap-2 self-start">
+          <Link
+            href="/pickleball/deals/ops"
+            className="inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
+          >
+            {isJapan ? "運用コンソール" : "Ops console"}
+          </Link>
+          <a
+            href="/feed/deals.xml"
+            className="inline-flex rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+          >
+            RSS /feed/deals.xml
+          </a>
+        </div>
       </div>
 
       <SharePanel
@@ -148,8 +156,9 @@ export default async function DealsPage() {
 
             return (
               <article
+                id={`deal-${deal.gear.slug}`}
                 key={deal.gear.id}
-                className="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5"
+                className="scroll-mt-24 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5"
               >
                 <div className="grid min-w-0 gap-6 lg:grid-cols-[240px_1fr]">
                   <Link
