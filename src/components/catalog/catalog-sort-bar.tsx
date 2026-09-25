@@ -6,6 +6,7 @@ import {
   getCatalogSortOptions,
   type CatalogSortKey,
 } from "@/lib/catalog/sort";
+import { TAP } from "@/lib/ui/touch-classes";
 
 interface CatalogSortBarProps {
   sort: CatalogSortKey;
@@ -30,7 +31,7 @@ export function CatalogSortBar({
           onChange={(event) =>
             onChange(event.target.value as CatalogSortKey)
           }
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          className={`${TAP} min-h-11 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100`}
         >
           {options.map((option) => (
             <option key={option.value} value={option.value}>
@@ -43,7 +44,7 @@ export function CatalogSortBar({
         <button
           type="button"
           onClick={() => onChange(DEFAULT_CATALOG_SORT)}
-          className="text-xs text-zinc-500 hover:text-zinc-900"
+          className={`${TAP} rounded-md px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 active:bg-zinc-200`}
         >
           {siteMarket === "jp" ? "並び替えをリセット" : "Reset sort"}
         </button>

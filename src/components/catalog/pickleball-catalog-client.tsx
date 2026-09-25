@@ -112,7 +112,7 @@ export function PickleballCatalogClient({
 
   return (
     <div
-      className={`grid gap-8 lg:grid-cols-[260px_1fr] ${isPending ? "opacity-80" : ""}`}
+      className={`grid gap-8 lg:grid-cols-[260px_1fr] transition-opacity duration-200 ${isPending ? "pointer-events-none opacity-60" : ""}`}
     >
       <CatalogFiltersPanel
         filters={filters}

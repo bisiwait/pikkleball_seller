@@ -16,6 +16,7 @@ import {
 } from "@/lib/share/ops-content";
 import { buildXShareUrl } from "@/lib/share/share-links";
 import { socialHashtags, trimForX } from "@/lib/share/social-templates";
+import { TAP, TAP_FILLED, TAP_OUTLINE } from "@/lib/ui/touch-classes";
 
 interface SuggestedDeal {
   brand: string;
@@ -66,12 +67,6 @@ function loadStorage(): OpsStorageState {
 function saveStorage(state: OpsStorageState) {
   window.localStorage.setItem(OPS_STORAGE_KEY, JSON.stringify(state));
 }
-
-const TAP = "tap-feedback tap-feedback-strong";
-const TAP_OUTLINE =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors";
-const TAP_FILLED =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors";
 
 function XIcon({ className }: { className?: string }) {
   return (

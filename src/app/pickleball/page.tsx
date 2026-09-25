@@ -13,6 +13,7 @@ import { parseCatalogSort } from "@/lib/catalog/sort";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
+import { TAP_LINK } from "@/lib/ui/touch-classes";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getSiteMarket();
@@ -70,7 +71,7 @@ export default async function PickleballCatalogPage({
             </p>
             <Link
               href="/pickleball/deals"
-              className="mt-3 inline-flex text-sm font-medium text-emerald-700 hover:text-emerald-800"
+              className={`${TAP_LINK} mt-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 active:bg-emerald-100`}
             >
               {isJapanSite
                 ? "セール・クーポン付き一覧（SNS拡散用）→"

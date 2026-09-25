@@ -4,6 +4,7 @@ import { useState } from "react";
 import { GitCompareArrows, Check } from "lucide-react";
 import { useCompare } from "@/components/compare/compare-provider";
 import type { SiteMarket } from "@/lib/market/types";
+import { TAP } from "@/lib/ui/touch-classes";
 
 const COPY = {
   jp: {
@@ -69,14 +70,14 @@ export function CompareToggleButton({
 
   const baseClass =
     variant === "detail"
-      ? "inline-flex items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors"
+      ? "inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors"
       : variant === "compact"
-        ? "inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors"
-        : "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition-colors";
+        ? "inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors"
+        : "inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors";
 
   const stateClass = selected
-    ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-    : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700";
+    ? "border-emerald-400 bg-emerald-100 text-emerald-900 ring-2 ring-emerald-300/70 hover:bg-emerald-100"
+    : "border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700 active:bg-emerald-50";
 
   return (
     <div className={className}>
@@ -84,7 +85,7 @@ export function CompareToggleButton({
         type="button"
         onClick={handleClick}
         aria-pressed={selected}
-        className={`${baseClass} ${stateClass}`}
+        className={`${baseClass} ${TAP} ${stateClass}`}
       >
         {selected ? (
           <Check className={variant === "compact" ? "h-3.5 w-3.5" : "h-4 w-4"} />

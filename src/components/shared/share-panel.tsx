@@ -13,6 +13,7 @@ import {
   type ShareMedium,
 } from "@/lib/share/share-links";
 import { trimForX } from "@/lib/share/social-templates";
+import { TAP } from "@/lib/ui/touch-classes";
 
 interface SharePanelProps {
   content: ShareContent;
@@ -41,8 +42,6 @@ const COPY = {
     copied: "Copied",
   },
 } as const;
-
-const TAP = "tap-feedback tap-feedback-strong";
 
 function XIcon({ className }: { className?: string }) {
   return (

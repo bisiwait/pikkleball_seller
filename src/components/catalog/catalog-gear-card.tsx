@@ -8,6 +8,7 @@ import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import { TAP, TAP_CARD, TAP_FILLED } from "@/lib/ui/touch-classes";
 
 interface CatalogGearCardProps {
   card: CatalogCardDTO;
@@ -30,7 +31,10 @@ export function CatalogGearCard({
 
   return (
     <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-md">
-      <Link href={`/pickleball/${card.slug}`} className="flex flex-1 flex-col">
+      <Link
+        href={`/pickleball/${card.slug}`}
+        className={`${TAP_CARD} flex flex-1 flex-col active:opacity-95`}
+      >
         <div className="relative">
           <GearImage
             imageUrl={card.imageUrl}
@@ -106,7 +110,7 @@ export function CatalogGearCard({
           retailerName={offer.retailerName}
           pageType="catalog"
           label="最安で購入"
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700"
+          className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-700 active:bg-zinc-800`}
         >
           最安で購入
           <ExternalLink className="h-3.5 w-3.5" />

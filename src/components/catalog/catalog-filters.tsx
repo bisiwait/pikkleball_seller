@@ -19,6 +19,7 @@ import {
 } from "@/lib/catalog/paddle-specs";
 import { formatShape, formatShapeJa } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import { TAP, TAP_CHIP, TAP_ROW } from "@/lib/ui/touch-classes";
 import { CatalogSharePanel } from "@/components/catalog/catalog-share-panel";
 
 interface ProfileInventory {
@@ -173,7 +174,7 @@ export function CatalogFiltersPanel({
           <button
             type="button"
             onClick={clearAll}
-            className="text-xs text-zinc-500 hover:text-zinc-900"
+            className={`${TAP} rounded-md px-2 py-1.5 text-xs text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 active:bg-zinc-200`}
           >
             {copy.clear}
           </button>
@@ -191,7 +192,7 @@ export function CatalogFiltersPanel({
             value={queryInput}
             onChange={(event) => setQueryInput(event.target.value)}
             placeholder={copy.keywordPlaceholder}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+            className="w-full rounded-lg border border-zinc-300 px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
           />
           <p className="mt-2 text-xs text-zinc-400">{copy.keywordHint}</p>
         </FilterSection>
@@ -208,9 +209,9 @@ export function CatalogFiltersPanel({
             return (
               <label
                 key={brand}
-                className={`flex items-center gap-2 text-sm ${
+                className={`${TAP_ROW} flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm active:bg-zinc-50 ${
                   hasInventory ? "text-zinc-900" : "text-zinc-400"
-                }`}
+                } ${isChecked ? "bg-emerald-50/80" : ""}`}
               >
                 <input
                   type="checkbox"
@@ -222,7 +223,7 @@ export function CatalogFiltersPanel({
                       brands: toggleValue(filters.brands, brand),
                     })
                   }
-                  className="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 {brand}
               </label>
@@ -360,7 +361,11 @@ export function CatalogFiltersPanel({
       ) : null}
 
       <FilterSection title={copy.deals} activeCount={filters.dealsOnly ? 1 : 0}>
-        <label className="flex items-center gap-2 text-sm text-zinc-900">
+        <label
+          className={`${TAP_ROW} flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-900 active:bg-zinc-50 ${
+            filters.dealsOnly ? "bg-emerald-50/80" : ""
+          }`}
+        >
           <input
             type="checkbox"
             checked={filters.dealsOnly === true}
@@ -370,7 +375,7 @@ export function CatalogFiltersPanel({
                 dealsOnly: !filters.dealsOnly,
               })
             }
-            className="rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+            className="h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
           />
           {copy.deals}
         </label>
@@ -379,7 +384,12 @@ export function CatalogFiltersPanel({
       <FilterSection title={copy.price} activeCount={activePricePreset ? 1 : 0}>
         <div className="space-y-2">
           {pricePresets.map((preset) => (
-            <label key={preset.label} className="flex items-center gap-2 text-sm">
+            <label
+              key={preset.label}
+              className={`${TAP_ROW} flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm active:bg-zinc-50 ${
+                activePricePreset === preset.label ? "bg-emerald-50/80" : ""
+              }`}
+            >
               <input
                 type="radio"
                 name="price"
@@ -391,7 +401,7 @@ export function CatalogFiltersPanel({
                     maxPrice: preset.max,
                   })
                 }
-                className="border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+                className="h-4 w-4 border-zinc-300 text-emerald-600 focus:ring-emerald-500"
               />
               {preset.label}
             </label>
@@ -434,7 +444,7 @@ function FilterSection({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full items-center justify-between gap-2 py-3 text-left lg:pointer-events-none lg:cursor-default lg:py-0"
+        className={`${TAP_ROW} flex w-full items-center justify-between gap-2 py-3 text-left active:bg-zinc-50 lg:pointer-events-none lg:cursor-default lg:py-0 lg:active:bg-transparent`}
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -476,10 +486,10 @@ function FilterChip({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-full px-3 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`${TAP_CHIP} disabled:cursor-not-allowed disabled:opacity-40 ${
         active
-          ? "bg-emerald-600 text-white"
-          : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+          ? "bg-emerald-600 text-white ring-2 ring-emerald-300/60 active:bg-emerald-700"
+          : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200 active:bg-zinc-300"
       }`}
     >
       {label}
