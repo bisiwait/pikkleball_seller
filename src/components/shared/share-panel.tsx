@@ -42,6 +42,8 @@ const COPY = {
   },
 } as const;
 
+const TAP = "tap-feedback tap-feedback-strong";
+
 function XIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -89,7 +91,7 @@ export function SharePanel({
     trackShare({ medium: "copy", pageType });
     await navigator.clipboard.writeText(shareText("copy"));
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 2500);
   }
 
   async function handleNativeShare() {
@@ -102,10 +104,18 @@ export function SharePanel({
     });
   }
 
-  const buttonClass =
-    variant === "compact"
-      ? "inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-emerald-300 hover:text-emerald-700 sm:w-auto"
-      : "inline-flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors sm:w-auto";
+  const compactOutline =
+    "inline-flex w-full min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium sm:w-auto";
+  const defaultOutline =
+    "inline-flex w-full min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium sm:w-auto";
+
+  const outlineClass = variant === "compact" ? compactOutline : defaultOutline;
+
+  const copyButtonClass = copied
+    ? `${outlineClass} ${TAP} border-emerald-500 bg-emerald-100 text-emerald-800 ring-2 ring-emerald-300/70`
+    : variant === "compact"
+      ? `${outlineClass} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700`
+      : `${outlineClass} ${TAP} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50`;
 
   const buttons = (
     <div
@@ -119,8 +129,8 @@ export function SharePanel({
           onClick={handleNativeShare}
           className={
             variant === "compact"
-              ? buttonClass
-              : `${buttonClass} bg-emerald-600 text-white hover:bg-emerald-700`
+              ? `${outlineClass} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700`
+              : `${outlineClass} ${TAP} bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800`
           }
         >
           <Share2 className="h-4 w-4" />
@@ -135,8 +145,8 @@ export function SharePanel({
         onClick={() => trackShare({ medium: "x", pageType })}
         className={
           variant === "compact"
-            ? buttonClass
-            : `${buttonClass} bg-zinc-900 text-white hover:bg-zinc-700`
+            ? `${outlineClass} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700`
+            : `${outlineClass} ${TAP} bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-800`
         }
       >
         <XIcon className="h-4 w-4" />
@@ -151,8 +161,8 @@ export function SharePanel({
           onClick={() => trackShare({ medium: "line", pageType })}
           className={
             variant === "compact"
-              ? `${buttonClass} border-[#06C755] text-[#06C755] hover:bg-[#06C755]/5`
-              : `${buttonClass} bg-[#06C755] text-white hover:bg-[#05b34c]`
+              ? `${outlineClass} ${TAP} border-[#06C755] text-[#06C755] hover:bg-[#06C755]/5 active:bg-[#06C755]/15`
+              : `${outlineClass} ${TAP} bg-[#06C755] text-white hover:bg-[#05b34c] active:bg-[#049940]`
           }
         >
           <LineIcon className="h-4 w-4" />
@@ -160,17 +170,9 @@ export function SharePanel({
         </a>
       ) : null}
 
-      <button
-        type="button"
-        onClick={handleCopy}
-        className={
-          variant === "compact"
-            ? buttonClass
-            : `${buttonClass} border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50`
-        }
-      >
+      <button type="button" onClick={handleCopy} className={copyButtonClass}>
         {copied ? (
-          <Check className="h-4 w-4 text-emerald-600" />
+          <Check className="h-4 w-4 text-emerald-700" />
         ) : (
           <Link2 className="h-4 w-4" />
         )}

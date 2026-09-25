@@ -24,3 +24,43 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@layer utilities {
+  .tap-feedback {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(16, 185, 129, 0.25);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 120ms ease,
+      background-color 120ms ease,
+      border-color 120ms ease,
+      opacity 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  .tap-feedback:active {
+    transform: scale(0.96);
+    opacity: 0.88;
+  }
+
+  .tap-feedback-strong:active {
+    transform: scale(0.94);
+    opacity: 0.82;
+  }
+
+  .tap-row {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(16, 185, 129, 0.18);
+    cursor: pointer;
+    user-select: none;
+    transition:
+      transform 120ms ease,
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+
+  .tap-row:active {
+    transform: scale(0.985);
+  }
+}

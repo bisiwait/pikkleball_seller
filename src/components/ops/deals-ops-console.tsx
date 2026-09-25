@@ -67,6 +67,12 @@ function saveStorage(state: OpsStorageState) {
   window.localStorage.setItem(OPS_STORAGE_KEY, JSON.stringify(state));
 }
 
+const TAP = "tap-feedback tap-feedback-strong";
+const TAP_OUTLINE =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-xs font-medium transition-colors";
+const TAP_FILLED =
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-3 py-2.5 text-xs font-medium transition-colors";
+
 function XIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
@@ -91,7 +97,7 @@ function TemplateCard({
   async function handleCopy() {
     await navigator.clipboard.writeText(preview);
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 2500);
   }
 
   return (
@@ -105,16 +111,20 @@ function TemplateCard({
         <button
           type="button"
           onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300 hover:text-emerald-700"
+          className={
+            copied
+              ? `${TAP_OUTLINE} ${TAP} border-emerald-500 bg-emerald-100 text-emerald-800 ring-2 ring-emerald-300/70`
+              : `${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300 hover:text-emerald-700`
+          }
         >
-          {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
+          {copied ? <Check className="h-3.5 w-3.5 text-emerald-700" /> : <ClipboardCopy className="h-3.5 w-3.5" />}
           {copied ? (isJapan ? "コピー済" : "Copied") : isJapan ? "コピー" : "Copy"}
         </button>
         <a
           href={buildXShareUrl(xText)}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-xs font-medium text-white hover:bg-zinc-700"
+          className={`${TAP_FILLED} ${TAP} bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-800`}
         >
           <XIcon className="h-3.5 w-3.5" />
           X
@@ -158,21 +168,27 @@ function ChecklistSection({
           />
         </div>
       </div>
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 space-y-2">
         {items.map((item) => {
           const isChecked = checked.includes(item.id);
           return (
             <li key={item.id}>
-              <label className="flex cursor-pointer items-start gap-3">
+              <label
+                className={`tap-row flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 ${
+                  isChecked
+                    ? "border-emerald-200 bg-emerald-50/90"
+                    : "border-transparent bg-transparent active:border-zinc-200 active:bg-zinc-50"
+                }`}
+              >
                 <input
                   type="checkbox"
                   checked={isChecked}
                   onChange={() => onToggle(item.id)}
-                  className="mt-0.5 h-4 w-4 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
+                  className="mt-0.5 h-5 w-5 shrink-0 rounded border-zinc-300 text-emerald-600 focus:ring-emerald-500"
                 />
                 <span className="min-w-0">
                   <span
-                    className={`text-sm ${isChecked ? "text-zinc-400 line-through" : "text-zinc-900"}`}
+                    className={`text-sm ${isChecked ? "font-medium text-emerald-800 line-through decoration-emerald-400/70" : "text-zinc-900"}`}
                   >
                     {item.label}
                     {item.optional ? (
@@ -284,7 +300,7 @@ export function DealsOpsConsole({
           <div className="flex flex-wrap gap-2">
             <Link
               href="/pickleball/deals"
-              className="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+              className={`${TAP_FILLED} ${TAP} bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800`}
             >
               {isJapan ? "deals ページへ" : "Open deals page"}
             </Link>
@@ -292,7 +308,7 @@ export function DealsOpsConsole({
               href={xAccountUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-700 hover:border-emerald-300"
+              className={`${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300`}
             >
               @pbprice10
               <ExternalLink className="h-3.5 w-3.5" />
@@ -300,7 +316,7 @@ export function DealsOpsConsole({
             <button
               type="button"
               onClick={resetWeekly}
-              className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-600 hover:text-zinc-900"
+              className={`${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-zinc-600 hover:border-amber-300 hover:text-amber-800 active:bg-amber-50`}
             >
               <RotateCcw className="h-3.5 w-3.5" />
               {isJapan ? "今週をリセット" : "Reset week"}
@@ -335,17 +351,17 @@ export function DealsOpsConsole({
             </h2>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                <Link href="/pickleball/deals" className="text-emerald-700 hover:underline">
+                <Link href="/pickleball/deals" className="tap-feedback inline-block rounded px-1 py-0.5 text-emerald-700 hover:underline active:bg-emerald-50">
                   /pickleball/deals
                 </Link>
               </li>
               <li>
-                <Link href="/pickleball/compare" className="text-emerald-700 hover:underline">
+                <Link href="/pickleball/compare" className="tap-feedback inline-block rounded px-1 py-0.5 text-emerald-700 hover:underline active:bg-emerald-50">
                   /pickleball/compare
                 </Link>
               </li>
               <li>
-                <a href="/feed/deals.xml" className="text-emerald-700 hover:underline">
+                <a href="/feed/deals.xml" className="tap-feedback inline-block rounded px-1 py-0.5 text-emerald-700 hover:underline active:bg-emerald-50">
                   /feed/deals.xml
                 </a>
               </li>
@@ -354,7 +370,7 @@ export function DealsOpsConsole({
                   href="https://search.google.com/search-console"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-700 hover:underline"
+                  className="tap-feedback inline-block rounded px-1 py-0.5 text-emerald-700 hover:underline active:bg-emerald-50"
                 >
                   Google Search Console
                 </a>
@@ -395,7 +411,7 @@ export function DealsOpsConsole({
                     <div className="flex shrink-0 gap-2">
                       <Link
                         href={`/pickleball/deals#deal-${deal.slug}`}
-                        className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-emerald-300"
+                        className={`${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-zinc-700 hover:border-emerald-300`}
                       >
                         {isJapan ? "deals で開く" : "On deals"}
                       </Link>
@@ -403,7 +419,7 @@ export function DealsOpsConsole({
                         href={buildXShareUrl(trimForX(deal.shareContent.body))}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700"
+                        className={`${TAP_FILLED} ${TAP} bg-zinc-900 text-white hover:bg-zinc-700 active:bg-zinc-800`}
                       >
                         <XIcon className="h-3 w-3" />
                         X
