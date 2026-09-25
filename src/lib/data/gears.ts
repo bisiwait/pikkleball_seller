@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
 import { getSiteMarket } from "@/lib/market/server";
@@ -48,6 +49,19 @@ const GEAR_SELECT_WITH_MARKET = GEAR_SELECT.replace(
   "name,",
   "name,\n      market,",
 );
+
+const SIMILARITY_INDEX_SELECT = `
+  id,
+  brand,
+  model,
+  slug,
+  specs
+`;
+
+export type GearSimilarityEntry = Pick<
+  GearWithPrices,
+  "id" | "brand" | "model" | "slug" | "specs"
+>;
 
 function normalizeShippingPolicy(value: unknown): ShippingPolicy | null {
   if (!value || typeof value !== "object") return null;
@@ -165,6 +179,32 @@ const getCachedPickleballGears = unstable_cache(
   { revalidate: 300 },
 );
 
+async function fetchSimilarityIndex(): Promise<GearSimilarityEntry[]> {
+  const supabase = createAdminClient();
+
+  const { data, error } = await supabase
+    .from("gears")
+    .select(SIMILARITY_INDEX_SELECT)
+    .eq("sport_id", "pickleball")
+    .order("brand")
+    .order("model");
+
+  if (error) {
+    console.error("Failed to fetch similarity index:", error.message);
+    return [];
+  }
+
+  return (data ?? [])
+    .map((row) => row as unknown as GearSimilarityEntry)
+    .filter((gear) => isPickleballPaddleGear(gear));
+}
+
+const getCachedSimilarityIndex = unstable_cache(
+  async () => fetchSimilarityIndex(),
+  ["pickleball-similarity-index"],
+  { revalidate: 300 },
+);
+
 export async function getPickleballCatalog(): Promise<GearWithPrices[]> {
   const market = await getSiteMarket();
   return getPickleballCatalogForMarket(market);
@@ -181,8 +221,10 @@ export async function getPickleballCatalogForMarket(
   );
 }
 
-export async function getGearBySlug(slug: string): Promise<GearWithPrices | null> {
-  const market = await getSiteMarket();
+async function fetchGearBySlugForMarket(
+  slug: string,
+  market: SiteMarket,
+): Promise<GearWithPrices | null> {
   const supabase = createAdminClient();
 
   let primary = await supabase
@@ -217,6 +259,69 @@ export async function getGearBySlug(slug: string): Promise<GearWithPrices | null
   if (!isPickleballPaddleGear(gear)) return null;
 
   return gear;
+}
+
+async function fetchGearsBySlugsForMarket(
+  slugs: string[],
+  market: SiteMarket,
+): Promise<GearWithPrices[]> {
+  const unique = [...new Set(slugs.filter(Boolean))];
+  if (unique.length === 0) return [];
+
+  const supabase = createAdminClient();
+
+  const primary = await supabase
+    .from("gears")
+    .select(GEAR_SELECT_WITH_MARKET)
+    .eq("sport_id", "pickleball")
+    .in("slug", unique);
+
+  const result = primary.error?.message.includes("market")
+    ? await supabase
+        .from("gears")
+        .select(GEAR_SELECT)
+        .eq("sport_id", "pickleball")
+        .in("slug", unique)
+    : primary;
+
+  const { data, error } = result;
+
+  if (error) {
+    console.error("Failed to fetch gears by slug:", error.message);
+    return [];
+  }
+
+  const bySlug = new Map<string, GearWithPrices>();
+
+  for (const row of data ?? []) {
+    const gear = filterGearPricesForMarket(
+      normalizeGear(row as unknown as Record<string, unknown>),
+      market,
+    );
+    if (!isPickleballPaddleGear(gear)) continue;
+    if (market === "jp" && gear.gear_prices.length === 0) continue;
+    bySlug.set(gear.slug, gear);
+  }
+
+  return unique
+    .map((slug) => bySlug.get(slug))
+    .filter((gear): gear is GearWithPrices => gear != null);
+}
+
+export const getGearBySlug = cache(async (slug: string): Promise<GearWithPrices | null> => {
+  const market = await getSiteMarket();
+  return fetchGearBySlugForMarket(slug, market);
+});
+
+export const getGearsBySlugs = cache(
+  async (slugs: string[]): Promise<GearWithPrices[]> => {
+    const market = await getSiteMarket();
+    return fetchGearsBySlugsForMarket(slugs, market);
+  },
+);
+
+export async function getPickleballSimilarityIndex(): Promise<GearSimilarityEntry[]> {
+  return getCachedSimilarityIndex();
 }
 
 export async function getGearPriceById(priceId: string) {

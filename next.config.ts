@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86_400,
     remotePatterns: [
       {
         protocol: "https",
@@ -30,6 +32,26 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "cdn11.bigcommerce.com",
+      },
+      {
+        protocol: "https",
+        hostname: "m.media-amazon.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images-na.ssl-images-amazon.com",
+      },
+      {
+        protocol: "https",
+        hostname: "thumbnail.image.rakuten.co.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "tshop.r10s.jp",
+      },
+      {
+        protocol: "https",
+        hostname: "image.rakuten.co.jp",
       },
     ],
   },

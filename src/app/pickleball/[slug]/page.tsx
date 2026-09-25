@@ -16,8 +16,12 @@ import { SharePanel } from "@/components/shared/share-panel";
 import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
-import { findSimilarPaddles } from "@/lib/catalog/paddle-similarity";
-import { getGearBySlug, getPickleballCatalog } from "@/lib/data/gears";
+import { findSimilarPaddleSlugMatches, type SimilarPaddleMatch } from "@/lib/catalog/paddle-similarity";
+import {
+  getGearBySlug,
+  getGearsBySlugs,
+  getPickleballSimilarityIndex,
+} from "@/lib/data/gears";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
@@ -99,14 +103,33 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const market = await getSiteMarket();
   const destination = await getDestinationCountry();
   const isJapanSite = market === "jp";
-  const gear = await getGearBySlug(slug);
+  const [gear, similarityIndex] = await Promise.all([
+    getGearBySlug(slug),
+    getPickleballSimilarityIndex(),
+  ]);
 
   if (!gear) {
     notFound();
   }
 
-  const catalog = await getPickleballCatalog();
-  const similarMatches = findSimilarPaddles(gear, catalog, 4, market);
+  const slugMatches = findSimilarPaddleSlugMatches(
+    gear,
+    similarityIndex,
+    4,
+    market,
+  );
+  const similarGears = await getGearsBySlugs(slugMatches.map((match) => match.slug));
+  const similarMatches: SimilarPaddleMatch[] = slugMatches
+    .map((match) => {
+      const similarGear = similarGears.find((item) => item.slug === match.slug);
+      if (!similarGear) return null;
+      return {
+        gear: similarGear,
+        score: match.score,
+        reasons: match.reasons,
+      };
+    })
+    .filter((match): match is SimilarPaddleMatch => match != null);
 
   const bestOffer = getLowestOffer(gear, destination);
   const requestHeaders = await headers();

@@ -5,10 +5,17 @@ import {
 } from "@/lib/catalog/paddle-specs";
 import { formatShape, formatShapeJa } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import type { GearSimilarityEntry } from "@/lib/data/gears";
 import type { GearWithPrices } from "@/types/gear";
 
 export interface SimilarPaddleMatch {
   gear: GearWithPrices;
+  score: number;
+  reasons: string[];
+}
+
+export interface SimilarPaddleSlugMatch {
+  slug: string;
   score: number;
   reasons: string[];
 }
@@ -22,14 +29,6 @@ function asString(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
-}
-
-function toProfileInput(gear: GearWithPrices): PaddleProfileInput {
-  return {
-    brand: gear.brand,
-    model: gear.model,
-    specs: gear.specs,
-  };
 }
 
 function playStyleReason(style: PlayStyle, market: SiteMarket): string {
@@ -131,27 +130,52 @@ export function computeSimilarityScore(
   return { score, reasons: reasons.slice(0, 3) };
 }
 
-export function findSimilarPaddles(
-  gear: GearWithPrices,
-  catalog: GearWithPrices[],
+function toSimilarityInput(
+  gear: GearSimilarityEntry | GearWithPrices,
+): PaddleProfileInput {
+  return {
+    brand: gear.brand,
+    model: gear.model,
+    specs: gear.specs,
+  };
+}
+
+export function findSimilarPaddleSlugMatches(
+  gear: GearSimilarityEntry | GearWithPrices,
+  catalog: GearSimilarityEntry[],
   limit = 4,
   market: SiteMarket = "jp",
-): SimilarPaddleMatch[] {
-  const base = toProfileInput(gear);
+): SimilarPaddleSlugMatch[] {
+  const base = toSimilarityInput(gear);
 
   return catalog
     .filter((candidate) => candidate.id !== gear.id)
     .map((candidate) => {
       const { score, reasons } = computeSimilarityScore(
         base,
-        toProfileInput(candidate),
+        toSimilarityInput(candidate),
         market,
       );
-      return { gear: candidate, score, reasons };
+      return { slug: candidate.slug, score, reasons };
     })
     .filter((match) => match.score >= 25)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit);
+}
+
+export function findSimilarPaddles(
+  gear: GearWithPrices,
+  catalog: GearWithPrices[],
+  limit = 4,
+  market: SiteMarket = "jp",
+): SimilarPaddleMatch[] {
+  return findSimilarPaddleSlugMatches(gear, catalog, limit, market)
+    .map((match) => {
+      const candidate = catalog.find((item) => item.slug === match.slug);
+      if (!candidate) return null;
+      return { gear: candidate, score: match.score, reasons: match.reasons };
+    })
+    .filter((match): match is SimilarPaddleMatch => match != null);
 }
 
 export { buildCompareUrl } from "@/lib/compare/compare-store";

@@ -9,7 +9,7 @@ import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
-import { getPickleballCatalog } from "@/lib/data/gears";
+import { getGearsBySlugs } from "@/lib/data/gears";
 import { formatPrice, formatShape, formatShapeJa } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import type { SiteMarket } from "@/lib/market/types";
@@ -90,10 +90,7 @@ export async function generateMetadata({
     };
   }
 
-  const catalog = await getPickleballCatalog();
-  const gears = slugs
-    .map((slug) => catalog.find((gear) => gear.slug === slug))
-    .filter((gear): gear is NonNullable<typeof gear> => gear != null);
+  const gears = await getGearsBySlugs(slugs);
 
   if (gears.length < 2) {
     return { title: "Not Found — GearCompare" };
@@ -162,10 +159,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
     );
   }
 
-  const catalog = await getPickleballCatalog();
-  const gears = slugs
-    .map((slug) => catalog.find((gear) => gear.slug === slug))
-    .filter((gear): gear is NonNullable<typeof gear> => gear != null);
+  const gears = await getGearsBySlugs(slugs);
 
   if (gears.length < 2) {
     notFound();
