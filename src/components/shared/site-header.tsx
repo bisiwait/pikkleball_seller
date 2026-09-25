@@ -4,6 +4,7 @@ import { getSiteMarket, MARKET_SITE_NAMES } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { MarketSwitcher } from "@/components/shared/market-switcher";
+import { CompareNavLink } from "@/components/compare/compare-nav-link";
 
 export async function SiteHeader() {
   const market = await getSiteMarket();
@@ -33,6 +34,10 @@ export async function SiteHeader() {
             >
               {isJapanSite ? "セール" : "Deals"}
             </Link>
+            <CompareNavLink
+              siteMarket={market}
+              className="text-zinc-600"
+            />
           </nav>
         </div>
 
@@ -57,6 +62,10 @@ export async function SiteHeader() {
             >
               {isJapanSite ? "セール" : "Deals"}
             </Link>
+            <CompareNavLink
+              siteMarket={market}
+              className="text-zinc-600"
+            />
             {ENABLED_SPORTS.filter((sport) => sport.slug !== "pickleball").map(
               (sport) => (
                 <Link

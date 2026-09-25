@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { parseCatalogFilters } from "@/lib/catalog/filters";
+import { parseCatalogSort } from "@/lib/catalog/sort";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
@@ -26,6 +27,7 @@ export default async function PickleballCatalogPage({
   const destination = await getDestinationCountry();
   const isJapanSite = market === "jp";
   const filters = parseCatalogFilters(params);
+  const sort = parseCatalogSort(params.sort);
   const allGears = await getPickleballCatalog();
 
   return (
@@ -71,6 +73,7 @@ export default async function PickleballCatalogPage({
           destination={destination}
           siteMarket={market}
           initialFilters={filters}
+          initialSort={sort}
         />
       </Suspense>
     </div>

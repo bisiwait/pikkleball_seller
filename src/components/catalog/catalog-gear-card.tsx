@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
+import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
@@ -111,6 +112,15 @@ export function CatalogGearCard({
           <ExternalLink className="h-3.5 w-3.5" />
         </AffiliateLink>
       ) : null}
+
+      <CompareToggleButton
+        slug={gear.slug}
+        brand={gear.brand}
+        model={gear.model}
+        siteMarket={siteMarket}
+        variant="card"
+        className="mt-2"
+      />
     </article>
   );
 }

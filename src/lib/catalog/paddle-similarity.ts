@@ -154,8 +154,4 @@ export function findSimilarPaddles(
     .slice(0, limit);
 }
 
-export function buildCompareUrl(slugs: string[]): string {
-  const unique = [...new Set(slugs.filter(Boolean))].slice(0, 3);
-  if (unique.length < 2) return "/pickleball";
-  return `/pickleball/compare?slugs=${unique.join(",")}`;
-}
+export { buildCompareUrl } from "@/lib/compare/compare-store";

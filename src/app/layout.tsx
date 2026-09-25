@@ -6,6 +6,7 @@ import {
 } from "@/components/shared/google-analytics";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
+import { CompareShell } from "@/components/compare/compare-shell";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import "./globals.css";
@@ -79,9 +80,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <AvantLinkVerifyScript />
       </head>
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <CompareShell siteMarket={market}>
+          <SiteHeader />
+          <main className="flex-1 pb-24">{children}</main>
+          <SiteFooter />
+        </CompareShell>
         <GoogleAnalyticsPageViewTracker />
       </body>
     </html>

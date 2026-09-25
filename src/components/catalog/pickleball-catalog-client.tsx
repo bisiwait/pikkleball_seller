@@ -18,6 +18,13 @@ import {
   PRICE_PRESETS_JPY,
   type CatalogFilters,
 } from "@/lib/catalog/filters";
+import { CatalogSortBar } from "@/components/catalog/catalog-sort-bar";
+import {
+  DEFAULT_CATALOG_SORT,
+  parseCatalogSort,
+  sortCatalogGears,
+  type CatalogSortKey,
+} from "@/lib/catalog/sort";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
 import type { GearWithPrices } from "@/types/gear";
@@ -27,10 +34,14 @@ interface PickleballCatalogClientProps {
   destination: DestinationCountry;
   siteMarket: SiteMarket;
   initialFilters: CatalogFilters;
+  initialSort: CatalogSortKey;
 }
 
-function syncUrl(filters: CatalogFilters) {
+function syncUrl(filters: CatalogFilters, sort: CatalogSortKey) {
   const params = buildFilterSearchParams(filters);
+  if (sort !== DEFAULT_CATALOG_SORT) {
+    params.set("sort", sort);
+  }
   const query = params.toString();
   const nextUrl = query ? `/pickleball?${query}` : "/pickleball";
   window.history.replaceState(null, "", nextUrl);
@@ -41,15 +52,18 @@ export function PickleballCatalogClient({
   destination,
   siteMarket,
   initialFilters,
+  initialSort,
 }: PickleballCatalogClientProps) {
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   const [filters, setFilters] = useState(initialFilters);
+  const [sort, setSort] = useState(initialSort);
   const isJapanSite = siteMarket === "jp";
 
   useEffect(() => {
     const params = Object.fromEntries(searchParams.entries());
     setFilters(parseCatalogFilters(params));
+    setSort(parseCatalogSort(params.sort));
   }, [searchParams]);
 
   const catalogIndex = useMemo(
@@ -60,6 +74,11 @@ export function PickleballCatalogClient({
   const filteredGears = useMemo(
     () => filterCatalogIndex(catalogIndex, filters),
     [catalogIndex, filters],
+  );
+
+  const sortedGears = useMemo(
+    () => sortCatalogGears(catalogIndex, filteredGears, sort),
+    [catalogIndex, filteredGears, sort],
   );
 
   const profileInventory = useMemo(
@@ -73,12 +92,25 @@ export function PickleballCatalogClient({
     [gears],
   );
 
-  const handleApply = useCallback((next: CatalogFilters) => {
-    startTransition(() => {
-      setFilters(next);
-      syncUrl(next);
-    });
-  }, []);
+  const handleApply = useCallback(
+    (next: CatalogFilters) => {
+      startTransition(() => {
+        setFilters(next);
+        syncUrl(next, sort);
+      });
+    },
+    [sort],
+  );
+
+  const handleSortChange = useCallback(
+    (nextSort: CatalogSortKey) => {
+      startTransition(() => {
+        setSort(nextSort);
+        syncUrl(filters, nextSort);
+      });
+    },
+    [filters],
+  );
 
   return (
     <div className="grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -95,15 +127,23 @@ export function PickleballCatalogClient({
       />
 
       <section>
-        <p className="mb-4 text-sm text-zinc-500">
-          {filteredGears.length} / {gears.length}{" "}
-          {isJapanSite ? "本（国内取扱）" : "paddles"}
-        </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-zinc-500">
+            {sortedGears.length} / {gears.length}{" "}
+            {isJapanSite ? "本（国内取扱）" : "paddles"}
+          </p>
+        </div>
 
-        {filteredGears.length > 0 ? (
+        <CatalogSortBar
+          sort={sort}
+          siteMarket={siteMarket}
+          onChange={handleSortChange}
+        />
+
+        {sortedGears.length > 0 ? (
           <CatalogGearGrid
             entries={catalogIndex}
-            gears={filteredGears}
+            gears={sortedGears}
             destination={destination}
             siteMarket={siteMarket}
           />

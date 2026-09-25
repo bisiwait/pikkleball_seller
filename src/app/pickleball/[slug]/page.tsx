@@ -13,6 +13,7 @@ import { SimilarPaddles } from "@/components/detail/similar-paddles";
 import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { SharePanel } from "@/components/shared/share-panel";
+import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import { getLowestOffer } from "@/lib/catalog/filters";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { findSimilarPaddles } from "@/lib/catalog/paddle-similarity";
@@ -241,6 +242,15 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           {shareContent && (
             <SharePanel content={shareContent} siteMarket={market} pageType="product" />
           )}
+
+          <CompareToggleButton
+            slug={gear.slug}
+            brand={gear.brand}
+            model={gear.model}
+            siteMarket={market}
+            variant="detail"
+            className="mt-4"
+          />
         </div>
       </div>
 

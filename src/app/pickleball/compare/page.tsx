@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ExternalLink } from "lucide-react";
 import { CompareSharePanel } from "@/components/detail/compare-share-panel";
+import { ComparePageToolbar } from "@/components/compare/compare-page-toolbar";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
 import { getLowestOffer } from "@/lib/catalog/filters";
@@ -51,7 +52,7 @@ const COPY = {
     subtitle: "最大3本まで並べて、プレースタイル・世代・素材・価格を比較できます。",
     emptyTitle: "パドル比較",
     emptyBody:
-      "商品詳細ページの「比較」ボタン、または「上位3本を比較」から選んでください。",
+      "カタログや商品ページの「比較に追加」から最大3本まで選べます。2本以上で比較表を表示します。",
     browse: "カタログを見る",
     rowHeader: "項目",
     detailSuffix: "の詳細",
@@ -62,7 +63,7 @@ const COPY = {
     subtitle: "Compare up to 3 paddles by play style, generation, materials, and price.",
     emptyTitle: "Paddle Comparison",
     emptyBody:
-      "Choose paddles from a product page Compare button or Compare top 3 on similar paddles.",
+      "Use Add to compare on catalog or product pages (up to 3 paddles). Compare table appears with 2 or more.",
     browse: "Browse catalog",
     rowHeader: "Spec",
     detailSuffix: " details",
@@ -242,6 +243,15 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
         </h1>
         <p className="mt-2 text-sm text-zinc-500">{copy.subtitle}</p>
       </div>
+
+      <ComparePageToolbar
+        paddles={profiles.map(({ gear }) => ({
+          slug: gear.slug,
+          brand: gear.brand,
+          model: gear.model,
+        }))}
+        siteMarket={market}
+      />
 
       <div className="mt-8 overflow-x-auto rounded-xl border border-zinc-200 bg-white">
         <table className="min-w-full divide-y divide-zinc-200">
