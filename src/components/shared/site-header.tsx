@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ENABLED_SPORTS } from "@/lib/sports";
 import { getSiteMarket } from "@/lib/market";
-import { MarketSwitcher } from "@/components/shared/market-switcher";
 import { CompareNavLink } from "@/components/compare/compare-nav-link";
+import { isIntlEditionEnabled } from "@/lib/market/config";
+import { MarketSwitcher } from "@/components/shared/market-switcher";
 import { SiteLogo } from "@/components/shared/site-logo";
 
 export async function SiteHeader() {
@@ -29,7 +30,9 @@ export async function SiteHeader() {
         </div>
 
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 sm:mt-0 sm:gap-3">
-          <MarketSwitcher currentMarket={market} />
+          {isIntlEditionEnabled() ? (
+            <MarketSwitcher currentMarket={market} />
+          ) : null}
           <nav className="hidden items-center gap-4 sm:flex">
             <Link
               href="/pickleball/deals"

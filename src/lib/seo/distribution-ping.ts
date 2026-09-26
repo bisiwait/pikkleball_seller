@@ -66,7 +66,7 @@ export async function runDistributionPing(): Promise<DistributionPingResult> {
     };
   }
 
-  const markets: SiteMarket[] = ["jp", "intl"];
+  const markets: SiteMarket[] = ["jp"];
   const results: MarketPingResult[] = [];
 
   for (const market of markets) {

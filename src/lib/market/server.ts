@@ -2,6 +2,7 @@ import { cookies, headers } from "next/headers";
 import {
   DEFAULT_SITE_MARKET,
   MARKET_COOKIE,
+  coerceSiteMarket,
   detectMarketFromHost,
   parseSiteMarket,
 } from "./config";
@@ -22,7 +23,8 @@ export async function getSiteMarket(): Promise<SiteMarket> {
   if (hostMarket) return hostMarket;
 
   const cookieStore = await cookies();
-  return parseSiteMarket(cookieStore.get(MARKET_COOKIE)?.value) ?? DEFAULT_SITE_MARKET;
+  const fromCookie = parseSiteMarket(cookieStore.get(MARKET_COOKIE)?.value);
+  return coerceSiteMarket(fromCookie ?? DEFAULT_SITE_MARKET);
 }
 
 export { DEFAULT_SITE_MARKET };

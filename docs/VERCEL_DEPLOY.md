@@ -89,29 +89,54 @@ NEXT_PUBLIC_SITE_URL=https://your-app.vercel.app
 - `src/lib/data/gears.ts`（Server Components / Route Handlers 経由）
 - `src/app/api/redirect/[priceId]/route.ts`
 
-### アフィリエイト・Cron（海外版の収益）
+### 日本版のみ（海外版停止）
 
-正本は [`src/lib/affiliate/env-registry.ts`](../src/lib/affiliate/env-registry.ts) です。Vercel Production に貼る前後でローカルから照合できます。
+本番は **jp.pbprice.com** のみ運用します。`www.pbprice.com` / `pbprice.com` は middleware で **308 リダイレクト**（同一パス）。
+
+| Vercel / env | 推奨値 |
+|--------------|--------|
+| `NEXT_PUBLIC_SITE_URL` | `https://jp.pbprice.com` |
+| `NEXT_PUBLIC_SITE_MARKET` | `jp`（省略可・デフォルト jp） |
+| 海外版を再度有効化 | `NEXT_PUBLIC_INTL_EDITION_ENABLED=true` のみ（通常は不要） |
+
+Cron: IndexNow は **jp のみ**（[`vercel.json`](../vercel.json) の intl X 投稿 cron は削除済み）。
+
+### アフィリエイト・Cron（日本版）
+
+正本は [`src/lib/affiliate/env-registry.ts`](../src/lib/affiliate/env-registry.ts) です。
 
 ```bash
 npm run check:affiliate-env
-npm run check:affiliate-env -- --strict-intl   # AFFILIATE_AMAZON_TAG 必須
 ```
 
 | 優先度 | 変数 | 用途 |
 |--------|------|------|
-| **必須** | `AFFILIATE_AMAZON_TAG` | Amazon.com 送客・検索リンク bootstrap |
-| **PA-API 時** | `AMAZON_PA_API_ACCESS_KEY`, `AMAZON_PA_API_SECRET_KEY` | `npm run sync:intl` で `/dp/` 直リンク＋実価格（JP と同じキー） |
-| 推奨 | `AFFILIATE_PICKLEBALL_*`, `AFFILIATE_JUSTPADDLES`, `AFFILIATE_SIX_ZERO` | 各モールの `AFF_ID` テンプレート |
+| **推奨** | `AFFILIATE_RAKUTEN_ID` | 楽天 hgc リンク |
+| **推奨** | `AFFILIATE_AMAZON_JP_TAG` | Amazon.co.jp |
+| **推奨** | `VALUECOMMERCE_SID`, `VALUECOMMERCE_YAHOO_PID` | Yahoo!ショッピング |
 | Cron | `CRON_SECRET` | Vercel Cron が `/api/cron/*` を呼ぶ Bearer |
-| X 自動投稿 | `X_API_KEY` ほか 4 本 | 下記スケジュール |
 
 **Vercel Cron（[`vercel.json`](../vercel.json)）**
 
 | UTC | パス | 内容 |
 |-----|------|------|
-| 01:00 | `/api/cron/distribution` | IndexNow（intl + jp） |
-| 14:00 | `/api/cron/distribution?after=intl-social` | IndexNow + **海外版 X 1 投稿**（deals 候補） |
+| 01:00 | `/api/cron/distribution` | IndexNow（jp のみ） |
+
+<details>
+<summary>海外版（停止中・参照用）</summary>
+
+```bash
+npm run check:affiliate-env -- --strict-intl   # AFFILIATE_AMAZON_TAG 必須
+```
+
+| 変数 | 用途 |
+|------|------|
+| `AFFILIATE_AMAZON_TAG` | Amazon.com |
+| `AFFILIATE_PICKLEBALL_*`, `AFFILIATE_SIX_ZERO` 等 | 各モール |
+
+手動 ASIN CSV / `sync:intl` 等はリポジトリに残っていますが、本番運用対象外です。
+
+</details>
 
 手動テスト（Production）:
 

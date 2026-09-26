@@ -7,10 +7,6 @@
     {
       "path": "/api/cron/distribution",
       "schedule": "0 1 * * *"
-    },
-    {
-      "path": "/api/cron/distribution?after=intl-social",
-      "schedule": "0 14 * * *"
     }
   ]
 }

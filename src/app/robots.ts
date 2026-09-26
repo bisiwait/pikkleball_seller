@@ -7,9 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: [
-      `${getMarketPublicUrl("intl")}/sitemap.xml`,
-      `${getMarketPublicUrl("jp")}/sitemap.xml`,
-    ],
+    sitemap: [`${getMarketPublicUrl("jp")}/sitemap.xml`],
   };
 }

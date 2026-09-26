@@ -24,7 +24,7 @@ const getCachedSitemapSlugs = unstable_cache(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getCachedSitemapSlugs();
-  const origins = [getMarketPublicUrl("intl"), getMarketPublicUrl("jp")];
+  const origins = [getMarketPublicUrl("jp")];
   const staticPaths: Array<{
     path: string;
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];

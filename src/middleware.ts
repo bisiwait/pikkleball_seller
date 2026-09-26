@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import {
+  buildJpEditionRedirectUrl,
   detectMarketFromHost,
   MARKET_COOKIE,
   parseSiteMarket,
@@ -17,13 +18,23 @@ const OPS_SESSION_SECONDS = 60 * 60 * 24 * 30;
 const OPS_PATH = "/pickleball/deals/ops";
 
 export async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const search = request.nextUrl.search;
+  const redirectTarget = buildJpEditionRedirectUrl(
+    request.headers.get("host"),
+    pathname,
+    search,
+  );
+  if (redirectTarget) {
+    return NextResponse.redirect(redirectTarget, 308);
+  }
+
   const hostMarket = detectMarketFromHost(request.headers.get("host"));
   const envMarket = parseSiteMarket(
     process.env.NEXT_PUBLIC_SITE_MARKET?.trim() ?? null,
   );
   const market = hostMarket ?? envMarket;
 
-  const pathname = request.nextUrl.pathname;
   const isOpsRoute =
     pathname === OPS_PATH || pathname.startsWith(`${OPS_PATH}/`);
 
