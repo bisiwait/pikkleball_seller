@@ -109,7 +109,7 @@ export const RETAILER_SEEDS: RetailerSeed[] = [
   {
     name: "Honolulu Pickleball Company",
     market: "intl",
-    base_url: "https://honolulupickleballcompany.com",
+    base_url: "https://808pickle.com",
     shopifyBaseUrl: "https://808pickle.com",
     coupon_code: "SAVE10",
     discount_rate: 0.1,

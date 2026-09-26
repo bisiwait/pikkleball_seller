@@ -2,6 +2,28 @@
  * gear_prices.product_url must be absolute for NextResponse.redirect.
  * Scraped mall links are sometimes path-only (e.g. Pickleball Central carturl).
  */
+
+/** Legacy marketing domains → live Shopify storefront. */
+const PRODUCT_URL_HOST_ALIASES: Record<string, string> = {
+  "honolulupickleballcompany.com": "808pickle.com",
+  "www.honolulupickleballcompany.com": "808pickle.com",
+};
+
+export function normalizeProductUrlHost(productUrl: string): string {
+  try {
+    const parsed = new URL(productUrl);
+    const replacement =
+      PRODUCT_URL_HOST_ALIASES[parsed.hostname.toLowerCase()];
+    if (replacement) {
+      parsed.hostname = replacement;
+      return parsed.href;
+    }
+  } catch {
+    // ignore
+  }
+  return productUrl;
+}
+
 export function resolveAbsoluteProductUrl(
   productUrl: string,
   retailerBaseUrl: string | null | undefined,
@@ -9,32 +31,36 @@ export function resolveAbsoluteProductUrl(
   const trimmed = productUrl.trim();
   if (!trimmed) return trimmed;
 
+  let absolute: string;
+
   if (/^https?:\/\//i.test(trimmed)) {
     try {
-      return new URL(trimmed).href;
+      absolute = new URL(trimmed).href;
     } catch {
-      return trimmed;
+      absolute = trimmed;
     }
-  }
-
-  if (trimmed.startsWith("//")) {
+  } else if (trimmed.startsWith("//")) {
     try {
-      return new URL(`https:${trimmed}`).href;
+      absolute = new URL(`https:${trimmed}`).href;
     } catch {
-      return trimmed;
+      absolute = trimmed;
+    }
+  } else {
+    const base = retailerBaseUrl?.trim();
+    if (!base) {
+      absolute = trimmed;
+    } else {
+      try {
+        const origin = base.replace(/\/$/, "");
+        const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+        absolute = new URL(path, `${origin}/`).href;
+      } catch {
+        absolute = trimmed;
+      }
     }
   }
 
-  const base = retailerBaseUrl?.trim();
-  if (!base) return trimmed;
-
-  try {
-    const origin = base.replace(/\/$/, "");
-    const path = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
-    return new URL(path, `${origin}/`).href;
-  } catch {
-    return trimmed;
-  }
+  return normalizeProductUrlHost(absolute);
 }
 
 export function isValidOutboundHttpUrl(url: string): boolean {

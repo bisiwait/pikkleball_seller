@@ -98,6 +98,18 @@ assert(
 );
 console.log(`  ${relative} → ${resolved}`);
 
+const honoluluLegacy = buildAffiliateProductUrl(
+  "https://honolulupickleballcompany.com/products/sword-shield-j2k",
+  "Honolulu Pickleball Company",
+  null,
+  "https://808pickle.com",
+);
+assert(
+  honoluluLegacy.startsWith("https://808pickle.com/products/sword-shield-j2k"),
+  "Honolulu legacy domain should rewrite to 808pickle.com",
+);
+console.log(`  honolulupickleballcompany.com → ${honoluluLegacy}`);
+
 console.log("\nJapan affiliate deep links:");
 const rakutenSample = "https://item.rakuten.co.jp/example/paddle/";
 const prevRakuten = process.env.AFFILIATE_RAKUTEN_ID;

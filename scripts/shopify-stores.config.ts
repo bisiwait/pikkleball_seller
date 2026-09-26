@@ -164,7 +164,7 @@ export const SHOPIFY_STORES = [
   { storeUrl: "https://gearboxsports.com", retailerName: "Gearbox" },
   { storeUrl: "https://diademsports.com", retailerName: "Diadem" },
   { storeUrl: "https://11six24.com", retailerName: "11SIX24" },
-  { storeUrl: "https://808pickle.com", retailerName: "Honolulu" },
+  { storeUrl: "https://808pickle.com", retailerName: "Honolulu Pickleball Company" },
   { storeUrl: "https://www.bnbpickleball.com", retailerName: "Bread & Butter" },
   { storeUrl: "https://fridaypickle.com", retailerName: "Friday" },
 ] as const;

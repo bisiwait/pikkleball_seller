@@ -2,6 +2,7 @@ import { appendAffiliateParams } from "@/lib/format";
 import { buildRetailerAffiliateEnvMap } from "@/lib/affiliate/env-registry";
 import {
   isValidOutboundHttpUrl,
+  normalizeProductUrlHost,
   resolveAbsoluteProductUrl,
 } from "@/lib/affiliate/product-url";
 
@@ -92,4 +93,4 @@ export function buildAffiliateProductUrl(
   return appendAffiliateParams(absoluteUrl, resolved);
 }
 
-export { isValidOutboundHttpUrl, resolveAbsoluteProductUrl };
+export { isValidOutboundHttpUrl, normalizeProductUrlHost, resolveAbsoluteProductUrl };
