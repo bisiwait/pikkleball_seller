@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildAffiliateProductUrl } from "@/lib/affiliate";
+import { buildAffiliateProductUrl, isValidOutboundHttpUrl } from "@/lib/affiliate";
 
 interface RedirectRouteProps {
   params: Promise<{ priceId: string }>;
@@ -18,6 +18,7 @@ export async function GET(_request: Request, { params }: RedirectRouteProps) {
       product_url,
       retailers (
         name,
+        base_url,
         affiliate_param_template,
         coupon_code
       )
@@ -43,11 +44,13 @@ export async function GET(_request: Request, { params }: RedirectRouteProps) {
   const retailerRaw = price.retailers as
     | {
         name: string;
+        base_url: string | null;
         affiliate_param_template: string | null;
         coupon_code: string | null;
       }
     | {
         name: string;
+        base_url: string | null;
         affiliate_param_template: string | null;
         coupon_code: string | null;
       }[]
@@ -59,7 +62,21 @@ export async function GET(_request: Request, { params }: RedirectRouteProps) {
     price.product_url,
     retailer?.name ?? "",
     retailer?.affiliate_param_template ?? null,
+    retailer?.base_url ?? null,
   );
+
+  if (!isValidOutboundHttpUrl(destination)) {
+    console.error(
+      "Invalid redirect destination:",
+      destination,
+      "priceId:",
+      priceId,
+    );
+    return NextResponse.json(
+      { error: "Invalid product URL for redirect" },
+      { status: 502 },
+    );
+  }
 
   return NextResponse.redirect(destination, 302);
 }

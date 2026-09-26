@@ -44,12 +44,16 @@ export function dedupeProducts(products: ExternalProductInput[]): ExternalProduc
 
 export function parsePickleballCentralHtml(html: string): ExternalProductInput[] {
   const products: ExternalProductInput[] = [];
+  const baseUrl = "https://www.pickleballcentral.com";
   const blockRe =
     /if\(suprprice\s*==\s*0\)\{\s*if\(([\d.]+)\s*!=\s*''\)\{\s*var suprprice\s*=\s*([\d.]+)[\s\S]*?carturl\s*=\s*"([^"]+)"[\s\S]*?Brandname\s*=\s*"([^"]*)"/g;
 
   for (const match of html.matchAll(blockRe)) {
     const price = Number(match[2]);
-    const url = match[3].replace(/&amp;/g, "&");
+    const rawUrl = match[3].replace(/&amp;/g, "&");
+    const url = rawUrl.startsWith("http")
+      ? rawUrl.trim()
+      : `${baseUrl.replace(/\/$/, "")}/${rawUrl.replace(/^\//, "").trim()}`;
     if (!url.includes("pickleballcentral.com") || !Number.isFinite(price) || price < 50) {
       continue;
     }

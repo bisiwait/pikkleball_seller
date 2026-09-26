@@ -1,5 +1,9 @@
 import { appendAffiliateParams } from "@/lib/format";
 import { buildRetailerAffiliateEnvMap } from "@/lib/affiliate/env-registry";
+import {
+  isValidOutboundHttpUrl,
+  resolveAbsoluteProductUrl,
+} from "@/lib/affiliate/product-url";
 
 /** Maps retailers.name → server env var holding the affiliate ID. */
 export const RETAILER_AFFILIATE_ENV: Record<string, string> =
@@ -62,14 +66,17 @@ export function buildAffiliateProductUrl(
   productUrl: string,
   retailerName: string,
   template: string | null,
+  retailerBaseUrl?: string | null,
 ): string {
+  const absoluteUrl = resolveAbsoluteProductUrl(productUrl, retailerBaseUrl);
+
   if (retailerName === "楽天市場") {
     const affiliateId = readAffiliateId(retailerName);
     if (affiliateId) {
-      if (/hb\.afl\.rakuten\.co\.jp/i.test(productUrl)) {
-        return productUrl;
+      if (/hb\.afl\.rakuten\.co\.jp/i.test(absoluteUrl)) {
+        return absoluteUrl;
       }
-      return wrapRakutenAffiliateUrl(productUrl, affiliateId);
+      return wrapRakutenAffiliateUrl(absoluteUrl, affiliateId);
     }
   }
 
@@ -77,10 +84,12 @@ export function buildAffiliateProductUrl(
     const sid = readAffiliateId(retailerName);
     const pid = (process.env.VALUECOMMERCE_YAHOO_PID ?? "").trim();
     if (sid && pid) {
-      return wrapValueCommerceUrl(productUrl, sid, pid);
+      return wrapValueCommerceUrl(absoluteUrl, sid, pid);
     }
   }
 
   const resolved = resolveAffiliateTemplate(retailerName, template);
-  return appendAffiliateParams(productUrl, resolved);
+  return appendAffiliateParams(absoluteUrl, resolved);
 }
+
+export { isValidOutboundHttpUrl, resolveAbsoluteProductUrl };

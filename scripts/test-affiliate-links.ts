@@ -84,6 +84,20 @@ const rawUrl = buildAffiliateProductUrl(
 assert(rawUrl === SAMPLE_URL, "Missing env should not modify URL");
 console.log(`  URL → ${rawUrl}`);
 
+console.log("\nRelative product URLs (mall scrape):");
+const relative = "/SixZeroDoubleBlackDiamond16mm/";
+const resolved = buildAffiliateProductUrl(
+  relative,
+  "Pickleball Central",
+  "?af_id=AFF_ID",
+  "https://www.pickleballcentral.com",
+);
+assert(
+  resolved.startsWith("https://www.pickleballcentral.com/SixZeroDoubleBlackDiamond16mm"),
+  "Relative paths should resolve against retailer base_url",
+);
+console.log(`  ${relative} → ${resolved}`);
+
 console.log("\nJapan affiliate deep links:");
 const rakutenSample = "https://item.rakuten.co.jp/example/paddle/";
 const prevRakuten = process.env.AFFILIATE_RAKUTEN_ID;
