@@ -4,10 +4,11 @@ import {
   isThicknessCompatible,
   matchGearCandidate,
   normalizeComparisonText,
+  variantTokensCompatible,
   type ExternalProductInput,
   type MasterGearRecord,
 } from "../../../src/lib/matching/matcher";
-import { MIN_JP_PADDLE_PRICE_YEN } from "./constants";
+import { MIN_JP_PADDLE_PRICE_YEN, JP_LISTING_AUTO_MIN_SCORE } from "./constants";
 
 /** Minimum model-token coverage for JP marketplace titles (often katakana). */
 const JP_MODEL_TOKEN_COVERAGE_MIN = 0.25;
@@ -112,10 +113,10 @@ const GENERIC_MODEL_TOKENS = new Set([
   "series",
   "the",
   "mm",
-  "pro",
-  "power",
-  "control",
 ]);
+
+/** Model tokens that appear in many unrelated JP listings (e.g. オリジナル, Artisan board). */
+const WEAK_MODEL_TOKENS = new Set(["original", "artisan"]);
 
 function stripModelForSearch(model: string, brand: string): string {
   return model
@@ -151,9 +152,28 @@ function modelTokensForCoverage(model: string, brand: string): string[] {
 }
 
 function tokenCoverageMin(tokenCount: number): number {
-  if (tokenCount <= 1) return 0;
+  if (tokenCount <= 1) return 1;
   if (tokenCount === 2) return 0.2;
   return JP_MODEL_TOKEN_COVERAGE_MIN;
+}
+
+function listingDeclaresTargetBrand(title: string, brand: string): boolean {
+  const terms = JP_BRAND_SEARCH_ALIASES[brand] ?? [brand];
+  const lower = title.toLowerCase();
+
+  for (const term of terms) {
+    const trimmed = term.trim();
+    if (!trimmed) continue;
+    if (/[\u3040-\u30ff]/.test(trimmed)) {
+      if (title.includes(trimmed)) return true;
+      continue;
+    }
+    if (trimmed.length >= 2 && lower.includes(trimmed.toLowerCase())) {
+      return true;
+    }
+  }
+
+  return lower.includes(brand.toLowerCase());
 }
 
 export function buildJpSearchKeyword(gear: MasterGearRecord): string {
@@ -249,11 +269,14 @@ function scoreJpListingForGear(
   knownBrands: string[],
 ): number {
   const detectedBrand = detectBrandFromText(external.title, knownBrands);
-  if (detectedBrand !== targetGear.brand) return 0;
+  if (!detectedBrand || detectedBrand !== targetGear.brand) return 0;
+  if (!listingDeclaresTargetBrand(external.title, targetGear.brand)) return 0;
 
   const listingThickness = extractThicknessMm(external.title);
   const gearThickness = gearThicknessMm(targetGear);
   if (!isThicknessCompatible(listingThickness, gearThickness)) return 0;
+
+  if (!variantTokensCompatible(external.title, targetGear.model)) return 0;
 
   const tokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
   const tokenCoverage = modelTokenCoverage(targetGear.model, external.title, targetGear.brand);
@@ -261,7 +284,17 @@ function scoreJpListingForGear(
   if (tokenCoverage < coverageMin) return 0;
 
   const match = matchGearCandidate(external, targetGear, knownBrands);
-  return Math.max(match.score, tokenCoverage);
+  if (match.score < JP_LISTING_AUTO_MIN_SCORE) return 0;
+
+  const modelTokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
+  if (
+    modelTokens.some((token) => WEAK_MODEL_TOKENS.has(token)) &&
+    match.score < 0.9
+  ) {
+    return 0;
+  }
+
+  return match.score;
 }
 
 export function isLikelyJpPaddleListing(external: ExternalProductInput): boolean {
@@ -271,6 +304,10 @@ export function isLikelyJpPaddleListing(external: ExternalProductInput): boolean
 
   const title = external.title.toLowerCase();
   if (/\b(ball|balls|ネット|バッグ|シューズ|グリップ|テープ|cover|case)\b/i.test(title)) {
+    return false;
+  }
+
+  if (/cutting board|カッティングボード|まな板|j\.k\. adams/i.test(external.title)) {
     return false;
   }
 
@@ -292,14 +329,12 @@ export function pickBestListingMatch(
 ): { external: ExternalProductInput; score: number } | null {
   const knownBrands = [...new Set(allGears.map((gear) => gear.brand))];
   let best: { external: ExternalProductInput; score: number } | null = null;
-  const tokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
-  const coverageMin = tokenCoverageMin(tokens.length);
 
   for (const external of candidates) {
     if (!isLikelyJpPaddleListing(external)) continue;
 
     const score = scoreJpListingForGear(external, targetGear, knownBrands);
-    if (score < coverageMin) continue;
+    if (score < JP_LISTING_AUTO_MIN_SCORE) continue;
 
     if (!best || score > best.score) {
       best = { external, score };

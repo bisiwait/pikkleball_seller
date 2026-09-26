@@ -1,6 +1,6 @@
 export const CACHE_TAGS = {
-  gears: "pickleball-gears-v2",
-  similarity: "pickleball-similarity-index-v2",
-  slugs: "pickleball-slugs-v2",
-  sitemap: "pickleball-sitemap-v2",
+  gears: "pickleball-gears-v3",
+  similarity: "pickleball-similarity-index-v3",
+  slugs: "pickleball-slugs-v3",
+  sitemap: "pickleball-sitemap-v3",
 } as const;

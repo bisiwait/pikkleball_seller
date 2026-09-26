@@ -12,6 +12,9 @@ export const RAKUTEN_API_DELAY_MS = 900;
 /** Max search keywords tried per gear when earlier queries return no listings. */
 export const JP_SEARCH_KEYWORD_MAX = 3;
 
+/** Minimum matcher score before writing a JP affiliate product URL. */
+export const JP_LISTING_AUTO_MIN_SCORE = 0.8;
+
 /** Pause between Yahoo Shopping API calls. */
 export const YAHOO_API_DELAY_MS = 1100;
 
