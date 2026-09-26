@@ -1,3 +1,10 @@
+import type { SiteMarket } from "@/lib/market/types";
+
+const SHIPPING_ESTIMATE_COPY = {
+  jp: { free: "送料無料", tbd: "要確認" },
+  intl: { free: "Free shipping", tbd: "TBD" },
+} as const;
+
 export function formatPrice(amount: number, currency = "USD") {
   const locale = currency === "JPY" ? "ja-JP" : "en-US";
   return new Intl.NumberFormat(locale, {
@@ -20,9 +27,11 @@ export function formatShippingEstimate(
   min: number | null,
   max: number | null,
   currency = "USD",
+  market: SiteMarket = "intl",
 ): string {
-  if (min == null || max == null) return "要確認";
-  if (min === 0 && max === 0) return "送料無料";
+  const copy = SHIPPING_ESTIMATE_COPY[market];
+  if (min == null || max == null) return copy.tbd;
+  if (min === 0 && max === 0) return copy.free;
   return formatPriceRange(min, max, currency);
 }
 

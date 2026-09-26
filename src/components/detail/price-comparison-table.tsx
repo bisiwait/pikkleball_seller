@@ -248,6 +248,7 @@ function comparisonTable(
                         row.shippingMin,
                         row.shippingMax,
                         price.currency,
+                        isJapanSite ? "jp" : "intl",
                       )}
                     </p>
                   </div>

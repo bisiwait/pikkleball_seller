@@ -23,7 +23,7 @@ import {
   getPickleballSimilarityIndex,
   getPickleballSlugs,
 } from "@/lib/data/gears";
-import { formatPrice, formatPriceRange } from "@/lib/format";
+import { formatPrice, formatPriceRange, formatShippingEstimate } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
@@ -241,8 +241,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                     {bestOffer.shippingMin != null &&
                     bestOffer.shippingMax != null
                       ? isJapanSite
-                        ? ` · 送料目安 ${formatPriceRange(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency)}`
-                        : ` · est. shipping ${formatPriceRange(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency)}`
+                        ? ` · 送料目安 ${formatShippingEstimate(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency, "jp")}`
+                        : ` · est. shipping ${formatShippingEstimate(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency, "intl")}`
                       : ""}
                   </p>
                 </>
