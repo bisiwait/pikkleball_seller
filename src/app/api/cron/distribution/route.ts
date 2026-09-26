@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { runDistributionPing } from "@/lib/seo/distribution-ping";
+import { runAutoSocialPost } from "@/lib/share/auto-post";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,8 +19,18 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const result = await runDistributionPing();
-    return Response.json(result);
+    const distribution = await runDistributionPing();
+    const after = request.nextUrl.searchParams.get("after");
+
+    if (after === "intl-social") {
+      const social = await runAutoSocialPost({ market: "intl" });
+      return Response.json({
+        ...distribution,
+        intlSocial: social,
+      });
+    }
+
+    return Response.json(distribution);
   } catch (error) {
     const message = error instanceof Error ? error.message : "unknown_error";
     console.error("[cron/distribution]", message);

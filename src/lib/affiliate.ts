@@ -1,17 +1,9 @@
 import { appendAffiliateParams } from "@/lib/format";
+import { buildRetailerAffiliateEnvMap } from "@/lib/affiliate/env-registry";
 
 /** Maps retailers.name → server env var holding the affiliate ID. */
-export const RETAILER_AFFILIATE_ENV: Record<string, string> = {
-  Amazon: "AFFILIATE_AMAZON_TAG",
-  "Amazon.co.jp": "AFFILIATE_AMAZON_JP_TAG",
-  "楽天市場": "AFFILIATE_RAKUTEN_ID",
-  "Yahoo!ショッピング": "VALUECOMMERCE_SID",
-  "Pickleball Central": "AFFILIATE_PICKLEBALL_CENTRAL",
-  "Pickleball Warehouse": "AFFILIATE_PICKLEBALL_WAREHOUSE",
-  JustPaddles: "AFFILIATE_JUSTPADDLES",
-  "Pickleball Superstore": "AFFILIATE_PICKLEBALL_SUPERSTORE",
-  "Six Zero": "AFFILIATE_SIX_ZERO",
-};
+export const RETAILER_AFFILIATE_ENV: Record<string, string> =
+  buildRetailerAffiliateEnvMap();
 
 const AFFILIATE_ID_PLACEHOLDER = "AFF_ID";
 

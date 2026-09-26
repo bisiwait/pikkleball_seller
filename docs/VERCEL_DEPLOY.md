@@ -89,6 +89,38 @@ NEXT_PUBLIC_SITE_URL=https://your-app.vercel.app
 - `src/lib/data/gears.ts`（Server Components / Route Handlers 経由）
 - `src/app/api/redirect/[priceId]/route.ts`
 
+### アフィリエイト・Cron（海外版の収益）
+
+正本は [`src/lib/affiliate/env-registry.ts`](../src/lib/affiliate/env-registry.ts) です。Vercel Production に貼る前後でローカルから照合できます。
+
+```bash
+npm run check:affiliate-env
+npm run check:affiliate-env -- --strict-intl   # AFFILIATE_AMAZON_TAG 必須
+```
+
+| 優先度 | 変数 | 用途 |
+|--------|------|------|
+| **必須** | `AFFILIATE_AMAZON_TAG` | Amazon.com 送客・検索リンク bootstrap |
+| 推奨 | `AFFILIATE_PICKLEBALL_*`, `AFFILIATE_JUSTPADDLES`, `AFFILIATE_SIX_ZERO` | 各モールの `AFF_ID` テンプレート |
+| Cron | `CRON_SECRET` | Vercel Cron が `/api/cron/*` を呼ぶ Bearer |
+| X 自動投稿 | `X_API_KEY` ほか 4 本 | 下記スケジュール |
+
+**Vercel Cron（[`vercel.json`](../vercel.json)）**
+
+| UTC | パス | 内容 |
+|-----|------|------|
+| 01:00 | `/api/cron/distribution` | IndexNow（intl + jp） |
+| 14:00 | `/api/cron/distribution?after=intl-social` | IndexNow + **海外版 X 1 投稿**（deals 候補） |
+
+手動テスト（Production）:
+
+```bash
+curl -s -H "Authorization: Bearer $CRON_SECRET" \
+  "https://www.pbprice.com/api/cron/social-post?market=intl&dry=1"
+```
+
+詳細なキー一覧は [`.env.production.example`](../.env.production.example) を参照してください。
+
 ---
 
 ## 4. デプロイ後の疎通テスト
