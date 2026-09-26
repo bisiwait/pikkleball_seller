@@ -6,6 +6,17 @@ import { createAdminClient } from "./lib/supabase-admin";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
 
+type JoinedGear = { model: string; brand: string; slug: string };
+
+function joinedGear(raw: unknown): JoinedGear | null {
+  if (!raw) return null;
+  if (Array.isArray(raw)) {
+    const first = raw[0];
+    return first && typeof first === "object" ? (first as JoinedGear) : null;
+  }
+  return raw as JoinedGear;
+}
+
 function rakutenItemPath(url: string | null | undefined): string | null {
   if (!url) return null;
   const direct = url.match(/item\.rakuten\.co\.jp\/[\w-]+\/[\w-]+/i)?.[0];
@@ -46,7 +57,7 @@ async function main() {
   }
 
   const invalid = (mappings ?? []).filter((row) => {
-    const gear = row.gears as { model: string; brand: string; slug: string } | null;
+    const gear = joinedGear(row.gears);
     if (!gear || !row.external_title) return false;
     if (typeof row.match_score === "number" && row.match_score < JP_LISTING_AUTO_MIN_SCORE) {
       return true;
@@ -57,7 +68,8 @@ async function main() {
   console.log(`Invalid Rakuten mappings: ${invalid.length} / ${mappings?.length ?? 0}`);
 
   for (const row of invalid.slice(0, 30)) {
-    const gear = row.gears as { model: string; brand: string; slug: string };
+    const gear = joinedGear(row.gears);
+    if (!gear) continue;
     console.log(`  - ${gear.brand} ${gear.model} ← ${row.external_title.slice(0, 70)}`);
   }
   if (invalid.length > 30) {
@@ -65,7 +77,7 @@ async function main() {
   }
 
   const urlMismatches = (mappings ?? []).filter((row) => {
-    const gear = row.gears as { model: string; brand: string; slug: string } | null;
+    const gear = joinedGear(row.gears);
     if (!gear || !row.external_title || !row.external_url) return false;
     if (!variantTokensCompatible(row.external_title, gear.model)) return false;
     return true;
@@ -86,7 +98,8 @@ async function main() {
     const pricePath = rakutenItemPath(price.product_url);
     if (mappedPath && pricePath && mappedPath !== pricePath) {
       reconcileCount += 1;
-      const gear = row.gears as { model: string; brand: string };
+      const gear = joinedGear(row.gears);
+      if (!gear) continue;
       console.log(`  URL mismatch: ${gear.brand} ${gear.model}`);
       console.log(`    price: ${pricePath}`);
       console.log(`    map:   ${mappedPath}`);
