@@ -1,15 +1,12 @@
 import Link from "next/link";
 import { ENABLED_SPORTS } from "@/lib/sports";
 import { getSiteMarket } from "@/lib/market";
-import { getDestinationCountry } from "@/lib/shipping/server";
-import { DestinationSelector } from "@/components/shared/destination-selector";
 import { MarketSwitcher } from "@/components/shared/market-switcher";
 import { CompareNavLink } from "@/components/compare/compare-nav-link";
 import { SiteLogo } from "@/components/shared/site-logo";
 
 export async function SiteHeader() {
   const market = await getSiteMarket();
-  const destination = await getDestinationCountry();
   const isJapanSite = market === "jp";
 
   return (
@@ -33,13 +30,6 @@ export async function SiteHeader() {
 
         <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 sm:mt-0 sm:gap-3">
           <MarketSwitcher currentMarket={market} />
-          {!isJapanSite ? (
-            <DestinationSelector
-              value={destination}
-              siteMarket={market}
-              className="min-w-0 max-w-full text-xs sm:text-sm"
-            />
-          ) : null}
           <nav className="hidden items-center gap-4 sm:flex">
             <Link
               href="/pickleball/deals"
