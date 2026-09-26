@@ -29,7 +29,7 @@ export function PaddleProfile({
   brand,
   model,
   specs,
-  siteMarket = "jp",
+  siteMarket = "intl",
 }: PaddleProfileProps) {
   const profile = buildPaddleProfile({ brand, model, specs }, siteMarket);
   const copy = COPY[siteMarket];

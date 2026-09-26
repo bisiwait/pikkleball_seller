@@ -100,7 +100,7 @@ export function CatalogFiltersPanel({
   availableBrands,
   brandsWithInventory,
   profileInventory,
-  siteMarket = "jp",
+  siteMarket = "intl",
   showProfileFilters = true,
   resultCount = 0,
   onApply,

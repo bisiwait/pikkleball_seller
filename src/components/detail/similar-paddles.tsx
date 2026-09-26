@@ -39,7 +39,7 @@ export function SimilarPaddles({
   currentGear,
   matches,
   destination,
-  siteMarket = "jp",
+  siteMarket = "intl",
 }: SimilarPaddlesProps) {
   if (matches.length === 0) return null;
 

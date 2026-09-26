@@ -34,7 +34,7 @@ export function CompareToggleButton({
   slug,
   brand,
   model,
-  siteMarket = "jp",
+  siteMarket = "intl",
   variant = "card",
   className = "",
 }: CompareToggleButtonProps) {

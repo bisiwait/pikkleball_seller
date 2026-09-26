@@ -30,6 +30,53 @@ interface RankedPrice {
   sortKey: number;
 }
 
+const TABLE_COPY = {
+  jp: {
+    empty: "国内ショップの価格データは順次追加中です。",
+    singleStore:
+      "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天市場・Yahoo!ショッピングの他店価格は順次追加予定です。",
+    footnote:
+      "概算送料・総額は各国内ショップの目安です。ポイント還元は含みません。",
+    shop: "ショップ",
+    msrp: "定価",
+    effective: "実質価格",
+    shipping: "概算送料",
+    total: "概算総額",
+    coupon: "クーポン",
+    stock: "在庫",
+    best: "最安",
+    shippingCheck: "配送要確認",
+    priceTbdMobile: "価格 要確認",
+    effectiveMobile: (price: string) => `実質 ${price}`,
+    tbd: "要確認",
+    discountSuffix: " 値引き",
+    searchAmazon: "Amazonで探す",
+    shopNow: "ショップへ",
+  },
+  intl: {
+    empty: "No retailer prices listed yet.",
+    singleStore:
+      "Only one retailer price is available so far. More shops (Pickleball Central, Warehouse, etc.) will be added over time.",
+    footnote:
+      "Shipping and totals are estimates per retailer. Duties, FX, and checkout totals are not included.",
+    shop: "Retailer",
+    msrp: "MSRP",
+    effective: "Price",
+    shipping: "Est. shipping",
+    total: "Est. total",
+    coupon: "Coupon",
+    stock: "Stock",
+    best: "Best",
+    shippingCheck: "Check shipping",
+    priceTbdMobile: "Price TBD",
+    effectiveMobile: (price: string) => price,
+    tbd: "TBD",
+    discountSuffix: " OFF",
+    searchAmazon: "Search on Amazon",
+    shopNow: "Shop now",
+  },
+} as const;
+
 function rankPrices(
   prices: GearPriceWithRetailer[],
   destination: DestinationCountry,
@@ -77,13 +124,12 @@ export function PriceComparisonTable({
 }: PriceComparisonTableProps) {
   const ranked = rankPrices(prices, destination);
   const isJapanSite = siteMarket === "jp";
+  const copy = TABLE_COPY[isJapanSite ? "jp" : "intl"];
 
   if (ranked.length === 0) {
     return (
       <p className="rounded-xl border border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-500">
-        {isJapanSite
-          ? "国内ショップの価格データは順次追加中です。"
-          : "価格情報がありません。"}
+        {copy.empty}
       </p>
     );
   }
@@ -92,43 +138,38 @@ export function PriceComparisonTable({
     return (
       <div className="space-y-3">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {isJapanSite
-            ? "現在この商品は 1 店舗分の国内価格のみです。Amazon.co.jp・楽天市場・Yahoo!ショッピングの他店価格は順次追加予定です。"
-            : "現在この商品は 1 ショップ分の価格のみです。Pickleball Central / Warehouse など他店舗の価格は順次追加予定です。"}
+          {copy.singleStore}
         </div>
-        {comparisonTable(ranked, bestPriceId, isJapanSite, gearSlug)}
+        {comparisonTable(ranked, bestPriceId, copy, isJapanSite, gearSlug)}
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      <p className="text-xs text-zinc-500">
-        {isJapanSite
-          ? "概算送料・総額は各国内ショップの目安です。ポイント還元は含みません。"
-          : "概算送料・総額はリテイラー別の目安です。関税・為替・実際の checkout 条件は含みません。"}
-      </p>
-      {comparisonTable(ranked, bestPriceId, isJapanSite, gearSlug)}
+      <p className="text-xs text-zinc-500">{copy.footnote}</p>
+      {comparisonTable(ranked, bestPriceId, copy, isJapanSite, gearSlug)}
     </div>
   );
 }
 
 function comparisonTable(
   ranked: RankedPrice[],
-  bestPriceId?: string,
-  isJapanSite = false,
+  bestPriceId: string | undefined,
+  copy: (typeof TABLE_COPY)["jp"] | (typeof TABLE_COPY)["intl"],
+  isJapanSite: boolean,
   gearSlug?: string,
 ) {
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
         <div className="hidden lg:grid lg:grid-cols-[1.3fr_0.9fr_0.9fr_0.9fr_0.9fr_0.7fr_0.7fr_0.7fr] lg:gap-3 lg:border-b lg:border-zinc-200 lg:bg-zinc-50 lg:px-4 lg:py-3 lg:text-xs lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
-          <span>ショップ</span>
-          <span>定価</span>
-          <span>実質価格</span>
-          <span>概算送料</span>
-          <span>概算総額</span>
-          <span>クーポン</span>
-          <span>在庫</span>
+          <span>{copy.shop}</span>
+          <span>{copy.msrp}</span>
+          <span>{copy.effective}</span>
+          <span>{copy.shipping}</span>
+          <span>{copy.total}</span>
+          <span>{copy.coupon}</span>
+          <span>{copy.stock}</span>
           <span />
         </div>
 
@@ -157,19 +198,21 @@ function comparisonTable(
                       </p>
                       {isBest && (
                         <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-                          最安
+                          {copy.best}
                         </span>
                       )}
                       {unavailable && (
                         <span className="rounded-full bg-zinc-200 px-2 py-0.5 text-[10px] font-medium text-zinc-600">
-                          配送要確認
+                          {copy.shippingCheck}
                         </span>
                       )}
                     </div>
                     <p className="mt-1 text-xs text-zinc-500 lg:hidden">
                       {isSearchLink
-                        ? "価格 要確認"
-                        : `実質 ${formatPrice(price.effective_price, price.currency)}`}
+                        ? copy.priceTbdMobile
+                        : copy.effectiveMobile(
+                            formatPrice(price.effective_price, price.currency),
+                          )}
                     </p>
                   </div>
 
@@ -181,7 +224,7 @@ function comparisonTable(
 
                   <div>
                     {isSearchLink ? (
-                      <p className="text-sm font-medium text-zinc-500">要確認</p>
+                      <p className="text-sm font-medium text-zinc-500">{copy.tbd}</p>
                     ) : (
                       <>
                         <p className="text-base font-semibold text-emerald-700 lg:text-sm">
@@ -190,7 +233,7 @@ function comparisonTable(
                         {discount > 0 && (
                           <p className="text-xs font-medium text-emerald-600">
                             −{formatPrice(discount, price.currency)}
-                            {isJapanSite ? " 値引き" : " OFF"}
+                            {copy.discountSuffix}
                           </p>
                         )}
                       </>
@@ -247,14 +290,12 @@ function comparisonTable(
                       gearSlug={gearSlug}
                       retailerName={price.retailers.name}
                       pageType="price_table"
-                      label={isSearchLink ? (isJapanSite ? "Amazonで探す" : "Search on Amazon") : "ショップへ"}
+                      label={
+                        isSearchLink ? copy.searchAmazon : copy.shopNow
+                      }
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
-                      {isSearchLink
-                        ? isJapanSite
-                          ? "Amazonで探す"
-                          : "Search on Amazon"
-                        : "ショップへ"}
+                      {isSearchLink ? copy.searchAmazon : copy.shopNow}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </AffiliateLink>
                   </div>

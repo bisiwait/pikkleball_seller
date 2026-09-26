@@ -200,7 +200,11 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               </h1>
             </div>
             {!isJapanSite ? (
-              <DestinationSelector value={destination} className="sm:hidden" />
+              <DestinationSelector
+                value={destination}
+                siteMarket={market}
+                className="sm:hidden"
+              />
             ) : null}
           </div>
 
@@ -220,7 +224,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               bestOffer.landedMax != null ? (
                 <>
                   <p className="text-sm font-medium text-emerald-100">
-                    概算最安（商品＋送料目安）
+                    {isJapanSite
+                      ? "概算最安（商品＋送料目安）"
+                      : "Estimated best (item + shipping)"}
                   </p>
                   <p className="mt-1 text-3xl font-bold">
                     {formatPriceRange(
@@ -230,17 +236,22 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                     )}
                   </p>
                   <p className="mt-1 text-sm text-emerald-100">
-                    商品 {formatPrice(bestOffer.effectivePrice, bestOffer.currency)}
+                    {isJapanSite ? "商品" : "Item"}{" "}
+                    {formatPrice(bestOffer.effectivePrice, bestOffer.currency)}
                     {bestOffer.shippingMin != null &&
                     bestOffer.shippingMax != null
-                      ? ` · 送料目安 ${formatPriceRange(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency)}`
+                      ? isJapanSite
+                        ? ` · 送料目安 ${formatPriceRange(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency)}`
+                        : ` · est. shipping ${formatPriceRange(bestOffer.shippingMin, bestOffer.shippingMax, bestOffer.currency)}`
                       : ""}
                   </p>
                 </>
               ) : (
                 <>
                   <p className="text-sm font-medium text-emerald-100">
-                    商品価格の最安（送料別）
+                    {isJapanSite
+                      ? "商品価格の最安（送料別）"
+                      : "Lowest item price (excl. shipping)"}
                   </p>
                   <p className="mt-1 text-3xl font-bold">
                     {formatPrice(bestOffer.effectivePrice, bestOffer.currency)}
@@ -249,22 +260,26 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               )}
               <p className="mt-1 text-sm text-emerald-100">
                 {bestOffer.retailerName}
-                {bestOffer.couponCode ? ` · クーポン ${bestOffer.couponCode}` : ""}
+                {bestOffer.couponCode
+                  ? isJapanSite
+                    ? ` · クーポン ${bestOffer.couponCode}`
+                    : ` · coupon ${bestOffer.couponCode}`
+                  : ""}
               </p>
               <p className="mt-2 text-xs text-emerald-100/90">
                 {isJapanSite
                   ? "表示価格・送料は各国内ショップの目安です。購入前に店舗で最新情報を確認してください。"
-                  : "関税・為替・checkout 時の実送料は含みません。"}
+                  : "Estimates only. Duties, FX, and checkout shipping may differ. Confirm on the retailer before buying."}
               </p>
               <AffiliateLink
                 priceId={bestOffer.priceId}
                 gearSlug={gear.slug}
                 retailerName={bestOffer.retailerName}
                 pageType="product"
-                label="ショップへ行く"
+                label={isJapanSite ? "ショップへ行く" : "Shop now"}
                 className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
-                ショップへ行く
+                {isJapanSite ? "ショップへ行く" : "Shop now"}
                 <ExternalLink className="h-4 w-4" />
               </AffiliateLink>
             </div>
@@ -312,7 +327,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
             <p className="mt-1 text-sm text-zinc-500">
               {isJapanSite
                 ? "国内ショップの商品代・概算送料・概算総額を比較"
-                : "商品代・概算送料・概算総額を並べて比較（関税・為替別）"}
+                : "Compare item price, estimated shipping, and estimated total by retailer."}
             </p>
           </div>
         </div>

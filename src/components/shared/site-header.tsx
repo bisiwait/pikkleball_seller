@@ -36,6 +36,7 @@ export async function SiteHeader() {
           {!isJapanSite ? (
             <DestinationSelector
               value={destination}
+              siteMarket={market}
               className="min-w-0 max-w-full text-xs sm:text-sm"
             />
           ) : null}

@@ -12,7 +12,9 @@ export async function getDestinationCountry(): Promise<DestinationCountry> {
   if (market === "jp") return "JP";
 
   const cookieStore = await cookies();
-  return parseDestinationCountry(cookieStore.get(DESTINATION_COOKIE)?.value);
+  const raw = cookieStore.get(DESTINATION_COOKIE)?.value;
+  if (raw) return parseDestinationCountry(raw);
+  return "US";
 }
 
 export { DEFAULT_DESTINATION };

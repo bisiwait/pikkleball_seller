@@ -15,10 +15,34 @@ interface CatalogGearCardProps {
   siteMarket?: SiteMarket;
 }
 
+const CARD_COPY = {
+  jp: {
+    coupon: "クーポン",
+    estTotal: "概算総額:",
+    item: "商品",
+    itemPrice: "商品価格:",
+    couponApplied: " · クーポン適用済",
+    shippingCheck: " · 送料要確認",
+    noPrice: "価格情報なし",
+    buyBest: "最安で購入",
+  },
+  intl: {
+    coupon: "Coupon",
+    estTotal: "Est. total:",
+    item: "Item",
+    itemPrice: "Price:",
+    couponApplied: " · coupon applied",
+    shippingCheck: " · check shipping",
+    noPrice: "No price data",
+    buyBest: "Buy best price",
+  },
+} as const;
+
 export function CatalogGearCard({
   card,
   siteMarket = "intl",
 }: CatalogGearCardProps) {
+  const copy = CARD_COPY[siteMarket];
   const offer = card.offer;
   const discountPercent = offer ? getDiscountPercent(offer) : null;
   const showDealBadge = hasActiveDeal(offer);
@@ -44,7 +68,7 @@ export function CatalogGearCard({
           />
           {showDealBadge && (
             <span className="absolute left-2 top-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-              {discountPercent != null ? `${discountPercent}% OFF` : "クーポン"}
+              {discountPercent != null ? `${discountPercent}% OFF` : copy.coupon}
             </span>
           )}
         </div>
@@ -73,7 +97,7 @@ export function CatalogGearCard({
             offer.landedMax != null ? (
               <>
                 <p className="text-xs font-medium text-emerald-800">
-                  概算総額:{" "}
+                  {copy.estTotal}{" "}
                   {formatPriceRange(
                     offer.landedMin,
                     offer.landedMax,
@@ -81,25 +105,26 @@ export function CatalogGearCard({
                   )}
                 </p>
                 <p className="mt-0.5 text-xs text-emerald-700/80">
-                  商品 {formatPrice(offer.effectivePrice, offer.currency)} ·{" "}
+                  {copy.item} {formatPrice(offer.effectivePrice, offer.currency)} ·{" "}
                   {offer.retailerName}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-xs font-medium text-emerald-800">
-                  商品価格: {formatPrice(offer.effectivePrice, offer.currency)}
+                  {copy.itemPrice}{" "}
+                  {formatPrice(offer.effectivePrice, offer.currency)}
                 </p>
                 <p className="mt-0.5 text-xs text-emerald-700/80">
                   {offer.retailerName}
-                  {offer.couponCode ? " · クーポン適用済" : ""}
-                  {!offer.shipsToDestination ? " · 送料要確認" : ""}
+                  {offer.couponCode ? copy.couponApplied : ""}
+                  {!offer.shipsToDestination ? copy.shippingCheck : ""}
                 </p>
               </>
             )}
           </div>
         ) : (
-          <p className="mt-4 text-xs text-zinc-400">価格情報なし</p>
+          <p className="mt-4 text-xs text-zinc-400">{copy.noPrice}</p>
         )}
       </Link>
 
@@ -109,10 +134,10 @@ export function CatalogGearCard({
           gearSlug={card.slug}
           retailerName={offer.retailerName}
           pageType="catalog"
-          label="最安で購入"
+          label={copy.buyBest}
           className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-700 active:bg-zinc-800`}
         >
-          最安で購入
+          {copy.buyBest}
           <ExternalLink className="h-3.5 w-3.5" />
         </AffiliateLink>
       ) : null}

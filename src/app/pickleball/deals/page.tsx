@@ -224,7 +224,7 @@ export default async function DealsPage() {
                         gearSlug={deal.gear.slug}
                         retailerName={deal.offer.retailerName}
                         pageType="catalog"
-                        label="最安で購入"
+                        label={isJapan ? "最安で購入" : "Buy best price"}
                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto"
                       >
                         {isJapan ? "最安で購入" : "Buy best price"}

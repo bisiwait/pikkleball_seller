@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import {
   getMarketPublicUrl,
-  MARKET_LABELS,
 } from "@/lib/market/config";
 import type { SiteMarket } from "@/lib/market/types";
 
@@ -31,11 +30,11 @@ function MarketSwitcherLink({
     >
       {currentMarket === "jp" ? (
         <>
-          <span className="sm:hidden">海外版</span>
-          <span className="hidden sm:inline">海外版（US輸入比較）</span>
+          <span className="sm:hidden">International</span>
+          <span className="hidden sm:inline">International (US import compare)</span>
         </>
       ) : (
-        `${MARKET_LABELS.jp}へ`
+        "Japan edition"
       )}
     </Link>
   );

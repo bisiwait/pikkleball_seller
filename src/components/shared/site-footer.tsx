@@ -47,9 +47,9 @@ export async function SiteFooter() {
     <footer className="border-t border-zinc-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <p className="text-sm leading-relaxed text-zinc-600">
-          当サイトの「ショップへ」などの購入リンクには、Amazon Associates・Pickleball
-          Central・Pickleball Warehouse
-          などのアフィリエイト（紹介）プログラムを利用している場合があります。リンク経由の購入により、当サイト運営者が報酬を受け取ることがあります。
+          Outbound purchase links (for example Shop now) may use affiliate
+          programs such as Amazon Associates, Pickleball Central, and Pickleball
+          Warehouse. We may earn a commission when you buy through those links.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-zinc-500">
           As an Amazon Associate I earn from qualifying purchases. Some outbound

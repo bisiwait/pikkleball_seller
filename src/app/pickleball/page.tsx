@@ -67,7 +67,7 @@ export default async function PickleballCatalogPage({
             <p className="mt-2 text-zinc-600">
               {isJapanSite
                 ? "Amazon.co.jp・楽天市場の価格比較。プレースタイル・世代・素材でも絞り込めます。"
-                : "配送先を選んで概算総額（商品代＋送料目安）で比較できます。関税・為替は含みません。"}
+                : "Pick a shipping country to compare estimated totals (item + shipping). Duties and FX not included."}
             </p>
             <Link
               href="/pickleball/deals"
@@ -79,7 +79,11 @@ export default async function PickleballCatalogPage({
             </Link>
           </div>
           {!isJapanSite ? (
-            <DestinationSelector value={destination} className="sm:hidden" />
+            <DestinationSelector
+              value={destination}
+              siteMarket={market}
+              className="sm:hidden"
+            />
           ) : null}
         </div>
       </div>
@@ -87,7 +91,7 @@ export default async function PickleballCatalogPage({
       <Suspense
         fallback={
           <div className="rounded-xl border border-zinc-200 bg-white px-6 py-16 text-center text-sm text-zinc-500">
-            カタログを読み込み中…
+            {isJapanSite ? "カタログを読み込み中…" : "Loading catalog…"}
           </div>
         }
       >

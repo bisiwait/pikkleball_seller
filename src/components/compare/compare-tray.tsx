@@ -12,6 +12,7 @@ const COPY = {
     clear: "クリア",
     needMore: "あと1本追加で比較できます",
     slot: "スロット",
+    removeFromCompare: (model: string) => `${model} を比較から外す`,
   },
   intl: {
     title: "Compare list",
@@ -19,6 +20,7 @@ const COPY = {
     clear: "Clear",
     needMore: "Add 1 more paddle to compare",
     slot: "slot",
+    removeFromCompare: (model: string) => `Remove ${model} from compare`,
   },
 } as const;
 
@@ -26,7 +28,7 @@ interface CompareTrayProps {
   siteMarket?: SiteMarket;
 }
 
-export function CompareTray({ siteMarket = "jp" }: CompareTrayProps) {
+export function CompareTray({ siteMarket = "intl" }: CompareTrayProps) {
   const { items, count, maxItems, removeItem, clearAll, goToCompare } =
     useCompare();
   const copy = COPY[siteMarket];
@@ -53,7 +55,7 @@ export function CompareTray({ siteMarket = "jp" }: CompareTrayProps) {
                 </span>
                 <button
                   type="button"
-                  aria-label={`${item.model} を比較から外す`}
+                  aria-label={copy.removeFromCompare(item.model)}
                   onClick={() => removeItem(item.slug)}
                   className="rounded-full p-1 text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900"
                 >
