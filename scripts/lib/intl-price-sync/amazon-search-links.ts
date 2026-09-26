@@ -4,7 +4,7 @@ import {
   AMAZON_US_SEARCH_PLACEHOLDER_PRICE_USD,
   buildAmazonUsSearchUrl,
 } from "../../../src/lib/market/amazon-us";
-import { buildUsSearchKeyword } from "./gear-search";
+import { buildUsAmazonSearchKeyword } from "../../../src/lib/market/amazon-us-search-keyword";
 
 export async function loadAmazonUsRetailerId(
   supabase: SupabaseClient,
@@ -76,7 +76,7 @@ export async function upsertAmazonUsSearchLinks(
   let upserted = 0;
 
   for (const gear of gears) {
-    const keyword = buildUsSearchKeyword(gear);
+    const keyword = buildUsAmazonSearchKeyword(gear);
     const productUrl = buildAmazonUsSearchUrl(keyword);
 
     const { error } = await supabase.from("gear_prices").upsert(

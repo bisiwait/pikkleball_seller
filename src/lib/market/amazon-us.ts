@@ -1,8 +1,9 @@
+import { sanitizeAmazonSearchKeyword } from "@/lib/market/amazon-us-search-keyword";
+
 /** Amazon.com product search URL (tag added at redirect time). */
 export function buildAmazonUsSearchUrl(keyword: string): string {
-  const params = new URLSearchParams({
-    k: keyword.replace(/\s+/g, " ").trim(),
-  });
+  const params = new URLSearchParams();
+  params.set("k", sanitizeAmazonSearchKeyword(keyword));
   return `https://www.amazon.com/s?${params.toString()}`;
 }
 
