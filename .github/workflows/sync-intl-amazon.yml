@@ -1,0 +1,41 @@
+name: Sync Amazon.com (PA-API)
+
+on:
+  schedule:
+    # Daily 08:30 UTC — after JP sync and US Shopify price sync
+    - cron: "30 8 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sync-intl-amazon
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Amazon.com PA-API
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Sync Amazon.com prices (upgrade search links when PA-API matches)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          AMAZON_PA_API_ACCESS_KEY: ${{ secrets.AMAZON_PA_API_ACCESS_KEY }}
+          AMAZON_PA_API_SECRET_KEY: ${{ secrets.AMAZON_PA_API_SECRET_KEY }}
+          AFFILIATE_AMAZON_TAG: ${{ secrets.AFFILIATE_AMAZON_TAG }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: npm run sync:intl -- --upgrade-search

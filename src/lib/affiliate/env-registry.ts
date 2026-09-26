@@ -70,6 +70,18 @@ export const AFFILIATE_ENV_SPECS: readonly AffiliateEnvSpec[] = [
     requiredIntlProduction: false,
   },
   {
+    envKey: "AMAZON_PA_API_ACCESS_KEY",
+    description: "Amazon PA-API 5.0 access key (JP + US search sync)",
+    scopes: ["jp", "intl"],
+    vercelHint: "Associates → Product Advertising API",
+  },
+  {
+    envKey: "AMAZON_PA_API_SECRET_KEY",
+    description: "Amazon PA-API 5.0 secret key",
+    scopes: ["jp", "intl"],
+    companionEnvKeys: ["AMAZON_PA_API_ACCESS_KEY"],
+  },
+  {
     envKey: "AFFILIATE_RAKUTEN_ID",
     description: "楽天アフィリエイト ID (hgc deep link)",
     scopes: ["jp"],

@@ -17,6 +17,7 @@
     "seed:retailers": "tsx scripts/seed-retailers.ts",
     "scrape:retailers": "tsx scripts/scrape-and-match-retailers.ts",
     "sync:jp": "tsx scripts/sync-jp-retailers.ts",
+    "sync:intl": "tsx scripts/sync-intl-retailers.ts",
     "prune:jp-mappings": "tsx scripts/prune-invalid-jp-mappings.ts",
     "check:security": "tsx scripts/check-env-security.ts",
     "check:affiliate-env": "tsx scripts/check-affiliate-env.ts",

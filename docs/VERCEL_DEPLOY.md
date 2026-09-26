@@ -101,6 +101,7 @@ npm run check:affiliate-env -- --strict-intl   # AFFILIATE_AMAZON_TAG 必須
 | 優先度 | 変数 | 用途 |
 |--------|------|------|
 | **必須** | `AFFILIATE_AMAZON_TAG` | Amazon.com 送客・検索リンク bootstrap |
+| **PA-API 時** | `AMAZON_PA_API_ACCESS_KEY`, `AMAZON_PA_API_SECRET_KEY` | `npm run sync:intl` で `/dp/` 直リンク＋実価格（JP と同じキー） |
 | 推奨 | `AFFILIATE_PICKLEBALL_*`, `AFFILIATE_JUSTPADDLES`, `AFFILIATE_SIX_ZERO` | 各モールの `AFF_ID` テンプレート |
 | Cron | `CRON_SECRET` | Vercel Cron が `/api/cron/*` を呼ぶ Bearer |
 | X 自動投稿 | `X_API_KEY` ほか 4 本 | 下記スケジュール |
@@ -120,6 +121,19 @@ curl -s -H "Authorization: Bearer $CRON_SECRET" \
 ```
 
 詳細なキー一覧は [`.env.production.example`](../.env.production.example) を参照してください。
+
+**Amazon.com 価格同期（GitHub Actions: `sync-intl-amazon.yml`）**
+
+```bash
+# PA-API 未設定 → bootstrap と同様に検索リンクのみ
+npm run sync:intl
+
+# 検索プレースホルダ (/s?k=) を PA-API マッチで /dp/ に置換（日常運用向け）
+npm run sync:intl -- --upgrade-search
+
+# 試行
+npm run sync:intl -- --limit 20 --upgrade-search
+```
 
 ---
 
