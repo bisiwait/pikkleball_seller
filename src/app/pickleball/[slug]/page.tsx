@@ -14,7 +14,10 @@ import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { SharePanel } from "@/components/shared/share-panel";
 import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import {
+  filterMonetizedPrices,
+  getMarketLowestOffer,
+} from "@/lib/catalog/market-offer";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { findSimilarPaddleSlugMatches, type SimilarPaddleMatch } from "@/lib/catalog/paddle-similarity";
 import {
@@ -52,7 +55,7 @@ export async function generateMetadata({
     return { title: "Not Found — GearCompare" };
   }
 
-  const bestOffer = getLowestOffer(gear, destination);
+  const bestOffer = getMarketLowestOffer(gear, destination, market);
   const profile = buildPaddleProfile(
     {
       brand: gear.brand,
@@ -139,7 +142,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
     })
     .filter((match): match is SimilarPaddleMatch => match != null);
 
-  const bestOffer = getLowestOffer(gear, destination);
+  const bestOffer = getMarketLowestOffer(gear, destination, market);
+  const comparisonPrices = filterMonetizedPrices(gear.gear_prices, market);
   const requestHeaders = await headers();
   const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
   const shareContent =
@@ -332,7 +336,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           </div>
         </div>
         <PriceComparisonTable
-          prices={gear.gear_prices}
+          prices={comparisonPrices}
           bestPriceId={bestOffer?.priceId}
           destination={destination}
           siteMarket={market}

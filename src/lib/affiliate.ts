@@ -20,6 +20,35 @@ function readAffiliateId(retailerName: string): string | null {
   return value || null;
 }
 
+/** True when /api/redirect can attach affiliate tracking for this retailer. */
+export function isRetailerAffiliateConfigured(
+  retailerName: string,
+  affiliateParamTemplate: string | null,
+): boolean {
+  if (retailerName === "楽天市場") {
+    return Boolean(readAffiliateId(retailerName));
+  }
+
+  if (retailerName === "Yahoo!ショッピング") {
+    const sid = (process.env.VALUECOMMERCE_SID ?? "").trim();
+    const pid = (process.env.VALUECOMMERCE_YAHOO_PID ?? "").trim();
+    return Boolean(sid && pid);
+  }
+
+  if (retailerName === "Amazon.co.jp") {
+    return Boolean(readAffiliateId(retailerName));
+  }
+
+  if (affiliateParamTemplate?.includes(AFFILIATE_ID_PLACEHOLDER)) {
+    return Boolean(readAffiliateId(retailerName));
+  }
+
+  const envKey = RETAILER_AFFILIATE_ENV[retailerName];
+  if (!envKey) return false;
+
+  return Boolean(readAffiliateId(retailerName));
+}
+
 function wrapRakutenAffiliateUrl(productUrl: string, affiliateId: string): string {
   const params = new URLSearchParams({ pc: productUrl });
   return `https://hb.afl.rakuten.co.jp/hgc/${affiliateId}/?${params.toString()}`;

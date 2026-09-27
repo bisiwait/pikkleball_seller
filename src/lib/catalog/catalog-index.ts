@@ -1,5 +1,5 @@
 import { formatShape, formatShapeJa } from "@/lib/format";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import {
   getPaddleProfileTraits,
   getProfileTagLabels,
@@ -22,7 +22,7 @@ export interface CatalogGearIndexEntry {
   searchText: string;
   effectivePrice: number | null;
   profileTags: string[];
-  offer: ReturnType<typeof getLowestOffer>;
+  offer: ReturnType<typeof getMarketLowestOffer>;
 }
 
 function asString(value: unknown): string | null {
@@ -86,7 +86,7 @@ export function buildCatalogIndex(
       specs: gear.specs,
     };
     const traits = getPaddleProfileTraits(input, market);
-    const offer = getLowestOffer(gear, destination);
+    const offer = getMarketLowestOffer(gear, destination, market);
 
     return {
       gear,

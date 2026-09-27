@@ -72,11 +72,11 @@ printSection(
 );
 
 const xReady = isXPostingConfigured();
-console.log("\nX auto-post (intl Cron)");
-console.log("-----------------------");
+console.log("\nX auto-post (optional — intl edition disabled by default)");
+console.log("-----------------------------------------------------------");
 console.log(`  ${xReady ? "✓ ready" : "✗ incomplete"} OAuth credentials for /api/cron/social-post`);
 console.log(
-  "  Vercel Cron: 14:00 UTC run calls /api/cron/distribution?after=intl-social",
+  "  Only used when NEXT_PUBLIC_INTL_EDITION_ENABLED=true and intl cron is enabled",
 );
 
 const requiredMissing = intlProductionAffiliateSpecs().filter(

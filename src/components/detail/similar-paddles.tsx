@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import {
   buildCompareUrl,
   type SimilarPaddleMatch,
@@ -67,7 +67,7 @@ export function SimilarPaddles({
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {matches.map((match) => {
-          const offer = getLowestOffer(match.gear, destination);
+          const offer = getMarketLowestOffer(match.gear, destination, siteMarket ?? "jp");
 
           return (
             <div

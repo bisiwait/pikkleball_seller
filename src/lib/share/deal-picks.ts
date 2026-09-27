@@ -3,7 +3,8 @@ import {
   hasActiveDeal,
   hasShareableJpPrice,
 } from "@/lib/catalog/deals";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
+import "server-only";
 import {
   AMAZON_JP_SEARCH_PLACEHOLDER_PRICE_YEN,
   isAmazonJpSearchUrl,
@@ -55,7 +56,7 @@ function pickCouponDeals(
   const picks: DealPick[] = [];
 
   for (const gear of gears) {
-    const offer = getLowestOffer(gear, destination);
+    const offer = getMarketLowestOffer(gear, destination, market);
     if (!offer || !hasActiveDeal(offer)) continue;
 
     picks.push({
@@ -83,7 +84,7 @@ function pickJpBestPricePicks(
   const picks: DealPick[] = [];
 
   for (const gear of gears) {
-    const offer = getLowestOffer(gear, "JP");
+    const offer = getMarketLowestOffer(gear, "JP", "jp");
     if (!offer || !hasShareableJpPrice(offer)) continue;
 
     picks.push({
@@ -132,7 +133,7 @@ export function pickNextAutoPostCandidate(
   for (const gear of gears) {
     if (postedSlugs.has(gear.slug)) continue;
 
-    const offer = getLowestOffer(gear, destination);
+    const offer = getMarketLowestOffer(gear, destination, market);
     if (!offer) continue;
     if (market === "jp" && !hasShareableJpPrice(offer) && !hasActiveDeal(offer)) {
       continue;

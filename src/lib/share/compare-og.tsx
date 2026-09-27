@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { formatPrice } from "@/lib/format";
 import { getSiteMarket } from "@/lib/market/server";
@@ -36,7 +36,7 @@ function buildCompareColumns(
   const copy = COPY[market];
 
   return gears.map((gear) => {
-    const offer = getLowestOffer(gear, destination);
+    const offer = getMarketLowestOffer(gear, destination, market);
     return {
       brand: gear.brand,
       model: truncate(gear.model, 28),

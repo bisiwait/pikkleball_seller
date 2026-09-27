@@ -7,7 +7,7 @@ import { CompareSharePanel } from "@/components/detail/compare-share-panel";
 import { ComparePageToolbar } from "@/components/compare/compare-page-toolbar";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
-import { getLowestOffer } from "@/lib/catalog/filters";
+import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { getGearsBySlugs } from "@/lib/data/gears";
 import { formatPrice, formatShape, formatShapeJa } from "@/lib/format";
@@ -175,7 +175,7 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
       },
       market,
     ),
-    offer: getLowestOffer(gear, destination),
+    offer: getMarketLowestOffer(gear, destination, market),
   }));
 
   const requestHeaders = await headers();
