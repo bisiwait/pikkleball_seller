@@ -194,6 +194,13 @@ function entryMatchesFilters(
   return true;
 }
 
+/** Entries with a comparable monetized best price (shown in the default catalog list). */
+export function isListableCatalogEntry(
+  entry: CatalogGearIndexEntry,
+): boolean {
+  return entry.effectivePrice != null;
+}
+
 export function filterCatalogIndexEntries(
   entries: CatalogGearIndexEntry[],
   filters: CatalogFilters,
@@ -223,14 +230,15 @@ export function resolveCatalogView(
   sort: CatalogSortKey,
 ): CatalogViewResult {
   const index = buildCatalogIndex(gears, destination, market);
+  const listableIndex = index.filter(isListableCatalogEntry);
   const filtered = filterCatalogIndexEntries(index, filters);
   const sorted = sortCatalogEntries(filtered, sort);
 
   return {
     cards: sorted.map(toCatalogCardDTO),
     resultCount: sorted.length,
-    totalCount: gears.length,
-    profileInventory: getProfileFilterInventoryFromIndex(index),
+    totalCount: listableIndex.length,
+    profileInventory: getProfileFilterInventoryFromIndex(listableIndex),
   };
 }
 
