@@ -67,7 +67,11 @@ export function getMarketPublicUrl(market: SiteMarket): string {
       if (url.hostname === "localhost" || url.hostname.endsWith(".localhost")) {
         return `${url.protocol}//jp.localhost:${url.port || "3000"}`;
       }
-      url.hostname = `jp.${url.hostname.replace(/^www\./, "")}`;
+      let host = url.hostname.replace(/^www\./, "");
+      if (!host.startsWith("jp.")) {
+        host = `jp.${host}`;
+      }
+      url.hostname = host;
       return url.origin;
     } catch {
       return "https://jp.pbprice.com";
