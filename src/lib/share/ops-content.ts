@@ -76,8 +76,8 @@ const INTL_WEEKLY_CHECKLIST: OpsChecklistItem[] = [
 const JP_MONTHLY_CHECKLIST: OpsChecklistItem[] = [
   {
     id: "search_console",
-    label: "Search Console でクリック・表示・クエリを確認",
-    hint: "https://search.google.com/search-console",
+    label: "運用ページ上部の「Google 検索への登録依頼」を3リンク実行",
+    hint: "月1回で可。あわせて Search Console の「検索のパフォーマンス」を見る",
   },
   {
     id: "review_deals",

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DealsOpsConsole } from "@/components/ops/deals-ops-console";
+import { GscIndexPanel } from "@/components/ops/gsc-index-panel";
 import { getPickleballCatalogForMarket } from "@/lib/data/gears";
 import { getMarketPublicUrl } from "@/lib/market/config";
+import { getGscPriorityPages } from "@/lib/seo/gsc-links";
 import { getSiteMarket } from "@/lib/market/server";
 import { pickDealsForMarket } from "@/lib/share/deal-picks";
 import { buildAutoPostContent } from "@/lib/share/social-templates";
@@ -31,6 +33,10 @@ export default async function DealsOpsPage() {
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const dealsUrl = `${origin}/pickleball/deals?utm_source=pbprice&utm_medium=share&utm_campaign=deals`;
   const compareUrl = `${origin}/pickleball/compare?utm_source=pbprice&utm_medium=share&utm_campaign=compare`;
+  const gscPages = getGscPriorityPages(origin);
+  const googleVerificationOnSite = Boolean(
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim(),
+  );
 
   const suggestedDeals = deals.slice(0, 3).map((deal) => ({
     brand: deal.gear.brand,
@@ -57,6 +63,15 @@ export default async function DealsOpsPage() {
       >
         {isJapan ? "← deals ページに戻る" : "← Back to deals"}
       </Link>
+
+      {isJapan ? (
+        <div className="mt-6">
+          <GscIndexPanel
+            pages={gscPages}
+            googleVerificationOnSite={googleVerificationOnSite}
+          />
+        </div>
+      ) : null}
 
       <div className="mt-6">
         <DealsOpsConsole
