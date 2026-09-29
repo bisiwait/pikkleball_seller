@@ -74,10 +74,12 @@ export function GscIndexPanel({ pages, googleVerificationOnSite }: GscIndexPanel
           </Step>
 
           <Step n={2}>
-            画面<strong>いちばん上</strong>の横長ボックスを探す。
+            画面<strong>いちばん上</strong>（Google のロゴの右）の検索バーを使う。
             <br />
-            日本語なら <strong>「任意の URL を検索…」</strong>、英語なら{" "}
-            <strong>Inspect any URL…</strong> と書いてある入力欄（左メニューの右隣）。
+            あなたの画面では <strong>「pbprice.com 内のすべての URL を検査」</strong>{" "}
+            と書いてある横長の枠（虫眼鏡アイコン付き）。
+            <br />
+            または左メニューの <strong>「URL 検査」</strong> をクリックしても同じです。
           </Step>
 
           <Step n={3}>
@@ -116,8 +118,11 @@ export function GscIndexPanel({ pages, googleVerificationOnSite }: GscIndexPanel
         </div>
 
         <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
-          よくある勘違い: 左メニューの「サイトマップ」「ページ」からはこのボタンは出ません。
-          必ず<strong className="text-zinc-700">上の URL 検索欄</strong>から開いてください。
+          よくある勘違い: いま見ている <strong>「サマリー」</strong> や左の{" "}
+          <strong>「サイトマップ」</strong> には依頼ボタンは出ません。
+          <strong className="text-zinc-700">上の「…すべての URL を検査」</strong>{" "}
+          か <strong className="text-zinc-700">左の「URL 検査」</strong>{" "}
+          から URL を入れてください。
         </p>
       </div>
 
