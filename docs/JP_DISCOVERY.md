@@ -26,11 +26,7 @@ SEO だけでは数週間〜数ヶ月かかります。**検索登録 + 定期�
 
 ### コマンド（ローカル or CI）
 
-```bash
-npm run ping:discovery
-```
-
-Google / Bing へ sitemap ping。`INDEXNOW_KEY` があれば IndexNow も実行。
+Google / Bing の sitemap ping API は廃止・制限されています。**Search Console / Bing Webmaster でサイトマップ送信が必須**です。`npm run ping:discovery` は IndexNow（`INDEXNOW_KEY` 設定時）と確認用です。
 
 ## 3. 毎週やる（流入の種）
 
