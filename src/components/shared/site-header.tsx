@@ -17,6 +17,12 @@ export async function SiteHeader() {
           <SiteLogo market={market} />
           <nav className="flex shrink-0 items-center gap-3 sm:hidden">
             <Link
+              href="/pickleball"
+              className="text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900"
+            >
+              {isJapanSite ? "一覧" : "Catalog"}
+            </Link>
+            <Link
               href="/pickleball/deals"
               className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
             >
@@ -34,6 +40,12 @@ export async function SiteHeader() {
             <MarketSwitcher currentMarket={market} />
           ) : null}
           <nav className="hidden items-center gap-4 sm:flex">
+            <Link
+              href="/pickleball"
+              className="text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900"
+            >
+              {isJapanSite ? "パドル一覧" : "Catalog"}
+            </Link>
             <Link
               href="/pickleball/deals"
               className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"

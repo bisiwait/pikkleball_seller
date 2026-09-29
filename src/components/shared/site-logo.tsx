@@ -18,7 +18,7 @@ export function SiteLogo({ market, className = "" }: SiteLogoProps) {
 
   return (
     <Link
-      href="/"
+      href={isJapan ? "/pickleball" : "/"}
       className={`inline-flex min-w-0 items-center gap-2 ${className}`}
       aria-label={isJapan ? "PBprice JP ホーム" : "PBprice home"}
     >

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getSiteMarket } from "@/lib/market";
 
 import { getGaMeasurementId } from "@/lib/analytics/ga-id";
@@ -11,6 +12,23 @@ export async function SiteFooter() {
     return (
       <footer className="border-t border-zinc-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-8">
+          <nav className="mb-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-zinc-700">
+            <Link href="/pickleball" className="hover:text-emerald-800">
+              パドル一覧
+            </Link>
+            <Link href="/pickleball/deals" className="hover:text-emerald-800">
+              セール・値下げ
+            </Link>
+            <Link href="/pickleball/compare" className="hover:text-emerald-800">
+              2本比較
+            </Link>
+            <a
+              href="/feed/deals.xml"
+              className="hover:text-emerald-800"
+            >
+              RSS
+            </a>
+          </nav>
           <p className="text-sm leading-relaxed text-zinc-600">
             当サイトの購入リンクには、Amazon.co.jp・楽天市場・Yahoo!ショッピングなどのアフィリエイト（紹介）プログラムを利用している場合があります。リンク経由の購入により、当サイト運営者が報酬を受け取ることがあります。
           </p>

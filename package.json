@@ -22,13 +22,17 @@
     "check:security": "tsx scripts/check-env-security.ts",
     "check:affiliate-env": "tsx scripts/check-affiliate-env.ts",
     "verify:production": "tsx scripts/verify-production.ts",
+    "ping:discovery": "tsx scripts/ping-discovery.ts",
     "post:social": "tsx scripts/post-social-deals.ts",
     "test:matching": "tsx scripts/test-matching.ts",
     "test:jp-gear-search": "tsx scripts/test-jp-gear-search.ts",
     "test:affiliate": "tsx scripts/test-affiliate-links.ts",
     "test:comparison": "tsx scripts/test-price-comparison.ts",
     "bootstrap:amazon-jp": "tsx scripts/bootstrap-amazon-jp-search-links.ts",
-    "bootstrap:amazon-us": "tsx scripts/bootstrap-amazon-us-search-links.ts"
+    "bootstrap:amazon-us": "tsx scripts/bootstrap-amazon-us-search-links.ts",
+    "import:amazon-us-asins": "tsx scripts/import-amazon-us-asins.ts",
+    "export:amazon-us-asin-template": "tsx scripts/export-amazon-us-asin-template.ts",
+    "suggest:amazon-us-asins": "tsx scripts/suggest-amazon-us-asins.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

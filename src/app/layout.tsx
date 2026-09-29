@@ -6,6 +6,7 @@ import {
 } from "@/components/shared/google-analytics";
 import { SiteHeader } from "@/components/shared/site-header";
 import { SiteFooter } from "@/components/shared/site-footer";
+import { SiteJsonLdScripts } from "@/components/seo/site-jsonld-scripts";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import "./globals.css";
@@ -24,16 +25,42 @@ export async function generateMetadata(): Promise<Metadata> {
   const market = await getSiteMarket();
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const isJapan = market === "jp";
+  const googleVerification =
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? "";
+
+  const title = isJapan
+    ? "PBprice JP — ピックルボールパドル価格比較"
+    : "PBprice — Sports Gear Price Comparison";
+  const description = isJapan
+    ? "Amazon.co.jp・楽天市場のピックルボールパドル最安値・価格比較。スペック・プレースタイル・セール情報。"
+    : "Compare prices for pickleball paddles and other sports gear across retailers.";
 
   return {
     metadataBase: new URL(origin),
-    title: isJapan
-      ? "PBprice JP — ピックルボール価格比較"
-      : "PBprice — Sports Gear Price Comparison",
-    description: isJapan
-      ? "ピックルボールパドルの国内最安値・価格比較。Amazon.co.jp・楽天市場など。"
-      : "Compare prices for pickleball paddles and other sports gear across retailers.",
+    title: {
+      default: title,
+      template: isJapan ? "%s | PBprice JP" : "%s | PBprice",
+    },
+    description,
+    robots: { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: isJapan ? `${origin}/pickleball` : origin,
+      siteName: isJapan ? "PBprice JP" : "PBprice",
+      locale: isJapan ? "ja_JP" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+    ...(googleVerification
+      ? { verification: { google: googleVerification } }
+      : {}),
     alternates: {
+      canonical: isJapan ? `${origin}/pickleball` : origin,
       types: {
         "application/rss+xml": [
           {
@@ -56,6 +83,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <GoogleAnalyticsScripts />
+        {market === "jp" ? <SiteJsonLdScripts /> : null}
       </head>
       <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
         <SiteHeader />

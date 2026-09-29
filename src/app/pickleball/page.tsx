@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
+import { CatalogDiscoverySection } from "@/components/catalog/catalog-discovery-section";
 import { DestinationSelector } from "@/components/shared/destination-selector";
+import { getMarketPublicUrl } from "@/lib/market/config";
 import { resolveCatalogView } from "@/lib/catalog/catalog-index";
 import {
   getAvailableBrands,
@@ -18,14 +20,26 @@ import { TAP_LINK } from "@/lib/ui/touch-classes";
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getSiteMarket();
   const isJapan = market === "jp";
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+  const pageUrl = `${origin}/pickleball`;
+
+  const title = isJapan
+    ? "ピックルボールパドル価格比較 — Amazon・楽天"
+    : "Pickleball Paddles — PBprice";
+  const description = isJapan
+    ? "Amazon.co.jp・楽天市場のピックルボールパドル価格比較。JOOLA・Selkirk・Six Zeroなど。スペック・セール情報付き。"
+    : "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.";
 
   return {
-    title: isJapan
-      ? "パドル価格比較 — PBprice JP"
-      : "Pickleball Paddles — PBprice",
-    description: isJapan
-      ? "Amazon.co.jp・楽天市場のピックルボールパドル価格比較。プレースタイル・世代・素材でも絞り込めます。"
-      : "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.",
+    title,
+    description,
+    alternates: { canonical: pageUrl },
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      type: "website",
+    },
   };
 }
 
@@ -87,6 +101,8 @@ export default async function PickleballCatalogPage({
           ) : null}
         </div>
       </div>
+
+      <CatalogDiscoverySection />
 
       <Suspense
         fallback={

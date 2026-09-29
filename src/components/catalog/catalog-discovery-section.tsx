@@ -1,0 +1,71 @@
+import Link from "next/link";
+import { getMarketPublicUrl } from "@/lib/market/config";
+
+/** Brands often with JP retailer prices — internal links for crawl + discovery. */
+const FEATURED_BRANDS = [
+  "JOOLA",
+  "Selkirk",
+  "Six Zero",
+  "Head",
+  "Gearbox",
+  "Wilson",
+  "Paddletek",
+  "Diadem",
+] as const;
+
+function brandHref(brand: string): string {
+  return `/pickleball?brand=${encodeURIComponent(brand)}`;
+}
+
+export function CatalogDiscoverySection() {
+  const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
+
+  return (
+    <section
+      className="mb-8 rounded-xl border border-zinc-200 bg-white px-5 py-5 text-sm text-zinc-700"
+      aria-labelledby="catalog-discovery-heading"
+    >
+      <h2
+        id="catalog-discovery-heading"
+        className="text-base font-semibold text-zinc-900"
+      >
+        国内ショップのパドル価格を比較
+      </h2>
+      <p className="mt-2 leading-relaxed">
+        Amazon.co.jp・楽天市場の価格を横並びで確認できます。プレースタイル・厚み・形状で絞り込み、
+        <Link href="/pickleball/compare" className="font-medium text-emerald-700 hover:underline">
+          2本比較
+        </Link>
+        や
+        <Link href="/pickleball/deals" className="font-medium text-emerald-700 hover:underline">
+          セール一覧
+        </Link>
+        もご利用ください。
+      </p>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
+        人気ブランド
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {FEATURED_BRANDS.map((brand) => (
+          <li key={brand}>
+            <Link
+              href={brandHref(brand)}
+              className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
+            >
+              {brand}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-4 text-xs text-zinc-500">
+        更新情報:{" "}
+        <a
+          href={`${origin}/feed/deals.xml`}
+          className="text-emerald-700 hover:underline"
+        >
+          RSS（deals.xml）
+        </a>
+      </p>
+    </section>
+  );
+}
