@@ -8,6 +8,7 @@ import {
 import {
   computeOpsCookieValue,
   getOpsSecret,
+  isOpsPublicAccessEnabled,
   isValidOpsKey,
   OPS_COOKIE_NAME,
   verifyOpsCookieValue,
@@ -38,7 +39,7 @@ export async function middleware(request: NextRequest) {
   const isOpsRoute =
     pathname === OPS_PATH || pathname.startsWith(`${OPS_PATH}/`);
 
-  if (isOpsRoute) {
+  if (isOpsRoute && !isOpsPublicAccessEnabled()) {
     const secret = getOpsSecret();
     if (!secret) {
       return NextResponse.rewrite(new URL("/404", request.url));

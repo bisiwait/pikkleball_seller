@@ -76,8 +76,8 @@ const INTL_WEEKLY_CHECKLIST: OpsChecklistItem[] = [
 const JP_MONTHLY_CHECKLIST: OpsChecklistItem[] = [
   {
     id: "search_console",
-    label: "（任意）Search Console 上段の URL 欄で /pickleball を確認",
-    hint: "「Google に登録されています」なら十分。ボタンが無くても OK",
+    label: "Search Console「検索パフォーマンス」で表示回数を見る",
+    hint: "手動登録は不要。数字が動いていれば OK",
     optional: true,
   },
   {

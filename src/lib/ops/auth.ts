@@ -9,6 +9,11 @@ export function getOpsSecret(): string | null {
   );
 }
 
+/** When true, /pickleball/deals/ops is reachable without ?key= (still noindex). */
+export function isOpsPublicAccessEnabled(): boolean {
+  return process.env.OPS_PUBLIC_ACCESS?.trim().toLowerCase() === "true";
+}
+
 export function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let mismatch = 0;
