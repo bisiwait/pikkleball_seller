@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Notify search engines about jp.pbprice.com sitemap + optional IndexNow batch.
+ * Notify search engines about jp.pbprice.com sitemap (+ optional IndexNow).
  *
  * Usage:
  *   npm run ping:discovery
@@ -9,7 +9,6 @@
 
 import { resolve } from "node:path";
 import { config as loadEnv } from "dotenv";
-import { buildDistributionUrls, runDistributionPing } from "../src/lib/seo/distribution-ping";
 import { submitIndexNow, getIndexNowKey } from "../src/lib/seo/indexnow";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
@@ -35,6 +34,16 @@ async function pingSitemap(sitemapUrl: string, label: string): Promise<void> {
   }
 }
 
+function parseSitemapLocs(xml: string): string[] {
+  const locs: string[] = [];
+  const re = /<loc>([^<]+)<\/loc>/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(xml)) !== null) {
+    locs.push(match[1]!.trim());
+  }
+  return locs;
+}
+
 async function main() {
   const origin = (
     process.env.PRODUCTION_URL ??
@@ -57,29 +66,26 @@ async function main() {
 
   const key = getIndexNowKey();
   if (key) {
-    console.log("\nIndexNow (jp URLs sample)");
-    const urls = await buildDistributionUrls("jp");
-    const submit = await submitIndexNow({ host, key, urls });
-    console.log(
-      `  ${submit.ok ? "✓" : "✗"} ${submit.urlCount} URLs → status ${submit.status}${submit.error ? ` (${submit.error})` : ""}`,
-    );
+    console.log("\nIndexNow (from sitemap.xml)");
+    try {
+      const response = await fetch(sitemapUrl);
+      const xml = await response.text();
+      const urls = parseSitemapLocs(xml).slice(0, 10_000);
+      const submit = await submitIndexNow({ host, key, urls });
+      console.log(
+        `  ${submit.ok ? "✓" : "✗"} ${submit.urlCount} URLs → status ${submit.status}${submit.error ? ` (${submit.error})` : ""}`,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "failed";
+      console.log(`  ✗ sitemap fetch: ${message}`);
+    }
   } else {
     console.log("\nIndexNow skipped — set INDEXNOW_KEY in Vercel / .env.local");
   }
 
-  console.log("\nFull IndexNow cron payload (optional)");
-  const batch = await runDistributionPing();
-  if (!batch.indexNow.configured) {
-    console.log(`  skipped: ${batch.indexNow.reason ?? "not configured"}`);
-  } else {
-    for (const row of batch.indexNow.markets) {
-      console.log(
-        `  ${row.ok ? "✓" : "✗"} ${row.market} ${row.host} (${row.urlCount} URLs) status ${row.status}`,
-      );
-    }
-  }
-
-  console.log("\nNext: Google Search Console → add property jp.pbprice.com → submit sitemap");
+  console.log(
+    "\nNext: Google Search Console → property jp.pbprice.com → submit sitemap (see docs/JP_DISCOVERY.md)",
+  );
 }
 
 main().catch((error) => {
