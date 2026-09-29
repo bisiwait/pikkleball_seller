@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, ClipboardCopy, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { Check, ClipboardCopy } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import type { GscPriorityPage } from "@/lib/seo/gsc-links";
-import { BING_WEBMASTER, buildGscUrlInspectionLink, GSC_HOME } from "@/lib/seo/gsc-links";
+import { GSC_HOME } from "@/lib/seo/gsc-links";
 import { TAP, TAP_OUTLINE } from "@/lib/ui/touch-classes";
 
 interface GscIndexPanelProps {
@@ -33,71 +33,121 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 }
 
 export function GscIndexPanel({ pages, googleVerificationOnSite }: GscIndexPanelProps) {
+  const primary = pages[0];
+
   return (
     <section className="rounded-xl border border-sky-200 bg-sky-50/80 p-5">
-      <h2 className="text-sm font-semibold text-zinc-900">Google 検索への登録依頼</h2>
-      <p className="mt-1 text-xs leading-relaxed text-zinc-600">
-        サイトマップ・IndexNow はサーバー側で設定済みです。残りは Google に「この URL を検索結果に載せて」と依頼する作業だけです（Google
-        ログインが必要なため、ボタン操作はこちらから代行できません）。
-      </p>
+      <h2 className="text-lg font-semibold text-zinc-900">Google Search Console（任意）</h2>
+
+      <div className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+        <p className="font-semibold">まず知っておいてください</p>
+        <p className="mt-1 leading-relaxed">
+          サイトマップはすでに <strong>成功（441 URL）</strong> です。Google は順番に読みに来ます。
+          <strong className="block mt-2">
+            「インデックス登録をリクエスト」ボタンは必須ではありません。見つからなくても問題ありません。
+          </strong>
+        </p>
+      </div>
 
       {!googleVerificationOnSite ? (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-          補足: サイト HTML の Google 確認タグは未設定です。Search Console を{" "}
-          <strong>ドメイン（pbprice.com）の DNS 確認</strong>で済ませているならそのままで問題ありません。
+        <p className="mt-3 text-xs text-zinc-600">
+          所有権は DNS（pbprice.com）で確認済みなら、そのままで大丈夫です。
         </p>
-      ) : (
-        <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-          Google 確認用 HTML タグは本番サイトに出力されています。
+      ) : null}
+
+      <div className="mt-5 rounded-lg border border-zinc-200 bg-white p-4">
+        <p className="text-sm font-semibold text-zinc-900">
+          それでも早く載せたいときだけ（1 URL・約2分）
         </p>
-      )}
 
-      <ol className="mt-4 list-decimal space-y-4 pl-4 text-sm text-zinc-800">
-        {pages.map((page, index) => (
-          <li key={page.id} className="pl-1">
-            <span className="font-medium">{page.title}</span>
-            <p className="mt-1 font-mono text-xs text-zinc-500 break-all">{page.url}</p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <a
-                href={buildGscUrlInspectionLink(page.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`${TAP_OUTLINE} ${TAP} border-sky-300 bg-white text-sky-800 hover:bg-sky-100`}
-              >
-                手順 {index + 1}: Search Console で開く
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-              <CopyButton text={page.url} label="URL をコピー" />
-            </div>
-            <p className="mt-2 text-xs text-zinc-500">
-              ページが開いたら、表示を下までスクロールし{" "}
-              <strong className="text-zinc-700">「インデックス登録をリクエスト」</strong>{" "}
-              を押す（表示されない場合はすでに依頼済みか、Google 側の処理待ちです）。
-            </p>
-          </li>
-        ))}
-      </ol>
+        <div className="mt-4 space-y-3 text-sm text-zinc-800">
+          <Step n={1}>
+            <a
+              href={GSC_HOME}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-sky-800 underline underline-offset-2"
+            >
+              Search Console を開く
+            </a>
+            （左上が <strong>pbprice.com</strong> になっていること）
+          </Step>
 
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-sky-200/80 pt-4">
-        <a
-          href={GSC_HOME}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-xs text-zinc-700`}
-        >
-          Search Console トップ
-          <ExternalLink className="h-3 w-3" />
-        </a>
-        <a
-          href={BING_WEBMASTER}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${TAP_OUTLINE} ${TAP} border-zinc-200 bg-white text-xs text-zinc-700`}
-        >
-          Bing Webmaster（任意・初回だけサイト追加）
-          <ExternalLink className="h-3 w-3" />
-        </a>
+          <Step n={2}>
+            画面<strong>いちばん上</strong>の横長ボックスを探す。
+            <br />
+            日本語なら <strong>「任意の URL を検索…」</strong>、英語なら{" "}
+            <strong>Inspect any URL…</strong> と書いてある入力欄（左メニューの右隣）。
+          </Step>
+
+          <Step n={3}>
+            下の URL をコピーして、そのボックスに<strong>貼り付け → Enter</strong>。
+            {primary ? (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <code className="block max-w-full break-all rounded bg-zinc-100 px-2 py-1 text-xs">
+                  {primary.url}
+                </code>
+                <CopyButton text={primary.url} label="この URL をコピー" />
+              </div>
+            ) : null}
+          </Step>
+
+          <Step n={4}>
+            <strong>10〜60 秒待つ。</strong>
+            「ライブ URL をテスト中…」などの表示が終わるまで触らない。
+          </Step>
+
+          <Step n={5}>
+            結果が出たあと、同じ画面の<strong>下の方</strong>を見る。
+            <ul className="mt-2 list-disc space-y-2 pl-5 text-xs leading-relaxed text-zinc-700">
+              <li>
+                <strong className="text-zinc-900">「インデックス登録をリクエスト」</strong>
+                という青いボタン → 押してよい（1日数回まで）
+              </li>
+              <li>
+                <strong className="text-zinc-900">「URL は Google に登録されています」</strong>
+                （英語: URL is on Google）だけ → <strong>もう完了。ボタンは出ません</strong>
+              </li>
+              <li>
+                ボタンがどこにもない → <strong>サイトマップ任せで OK</strong>。探し続けなくてよい
+              </li>
+            </ul>
+          </Step>
+        </div>
+
+        <p className="mt-4 border-t border-zinc-100 pt-3 text-xs text-zinc-500">
+          よくある勘違い: 左メニューの「サイトマップ」「ページ」からはこのボタンは出ません。
+          必ず<strong className="text-zinc-700">上の URL 検索欄</strong>から開いてください。
+        </p>
       </div>
+
+      {pages.length > 1 ? (
+        <details className="mt-4 rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-medium text-zinc-800">
+            ほかの URL（deals / compare）も試す
+          </summary>
+          <ul className="mt-3 space-y-2 text-xs text-zinc-600">
+            {pages.slice(1).map((page) => (
+              <li key={page.id} className="flex flex-wrap items-center gap-2">
+                <span className="text-zinc-800">{page.title}:</span>
+                <code className="break-all">{page.url}</code>
+                <CopyButton text={page.url} label="コピー" />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </section>
+  );
+}
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-100 text-xs font-bold text-sky-900">
+        {n}
+      </span>
+      <div className="min-w-0 pt-0.5 leading-relaxed">{children}</div>
+    </div>
   );
 }
