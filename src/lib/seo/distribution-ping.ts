@@ -1,8 +1,7 @@
-import { getPickleballCatalogForMarket } from "@/lib/data/gears";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import type { SiteMarket } from "@/lib/market/types";
-import { pickDealsForMarket } from "@/lib/share/deal-picks";
 import { getIndexNowKey, submitIndexNow } from "@/lib/seo/indexnow";
+import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const STATIC_PATHS = [
   "/",
@@ -11,8 +10,6 @@ const STATIC_PATHS = [
   "/pickleball/compare",
   "/feed/deals.xml",
 ] as const;
-
-const DEAL_PRODUCT_LIMIT = 15;
 
 export interface MarketPingResult {
   market: SiteMarket;
@@ -42,11 +39,9 @@ export async function buildDistributionUrls(
     urls.add(`${origin}${path}`);
   }
 
-  const gears = await getPickleballCatalogForMarket(market);
-  const { picks } = pickDealsForMarket(gears, market, DEAL_PRODUCT_LIMIT);
-
-  for (const pick of picks) {
-    urls.add(`${origin}/pickleball/${pick.gear.slug}`);
+  const gears = await fetchPickleballSitemapGears();
+  for (const gear of gears) {
+    urls.add(`${origin}/pickleball/${gear.slug}`);
   }
 
   return [...urls];

@@ -1,0 +1,43 @@
+name: Discovery ping (IndexNow)
+
+on:
+  push:
+    branches: [master]
+  schedule:
+    # Weekly Monday 09:00 UTC (18:00 JST)
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: discovery-ping
+  cancel-in-progress: false
+
+jobs:
+  indexnow:
+    name: IndexNow from production sitemap
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Submit sitemap URLs to IndexNow
+        env:
+          PRODUCTION_URL: https://jp.pbprice.com
+        run: |
+          KEY="$(curl -sfL "https://jp.pbprice.com/indexnow-key.txt")"
+          if [ -z "$KEY" ] || [ "$KEY" = "Not configured" ]; then
+            echo "IndexNow key not available on production — skip"
+            exit 0
+          fi
+          INDEXNOW_KEY="$KEY" npm run ping:discovery

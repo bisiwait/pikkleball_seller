@@ -1,23 +1,11 @@
 import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getMarketPublicUrl } from "@/lib/market/config";
-
-async function fetchSitemapSlugs() {
-  const supabase = createAdminClient();
-  const { data } = await supabase
-    .from("gears")
-    .select("slug, created_at")
-    .eq("sport_id", "pickleball")
-    .order("brand")
-    .order("model");
-
-  return data ?? [];
-}
+import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const getCachedSitemapSlugs = unstable_cache(
-  async () => fetchSitemapSlugs(),
+  async () => fetchPickleballSitemapGears(),
   ["pickleball-sitemap-slugs"],
   { revalidate: 3600, tags: [CACHE_TAGS.sitemap, CACHE_TAGS.gears] },
 );
