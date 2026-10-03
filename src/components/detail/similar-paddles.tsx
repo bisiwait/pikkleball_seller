@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
+import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import {
   buildCompareUrl,
@@ -44,6 +47,14 @@ export function SimilarPaddles({
   if (matches.length === 0) return null;
 
   const copy = COPY[siteMarket];
+  const ordered = [...matches].sort((a, b) => {
+    const aOffer = getMarketLowestOffer(a.gear, destination, siteMarket);
+    const bOffer = getMarketLowestOffer(b.gear, destination, siteMarket);
+    const aBuy = aOffer && aOffer.effectivePrice > 1 ? 1 : 0;
+    const bBuy = bOffer && bOffer.effectivePrice > 1 ? 1 : 0;
+    if (aBuy !== bBuy) return bBuy - aBuy;
+    return b.score - a.score;
+  });
 
   return (
     <section className="mt-10">
@@ -66,7 +77,7 @@ export function SimilarPaddles({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {matches.map((match) => {
+        {ordered.map((match) => {
           const offer = getMarketLowestOffer(match.gear, destination, siteMarket ?? "jp");
 
           return (
@@ -104,10 +115,23 @@ export function SimilarPaddles({
                 </p>
               )}
 
-              {offer ? (
-                <p className="mt-3 text-sm font-semibold text-emerald-700">
-                  {formatPrice(offer.effectivePrice, offer.currency)}
-                </p>
+              {offer && offer.effectivePrice > 1 ? (
+                <>
+                  <p className="mt-3 text-sm font-semibold text-emerald-700">
+                    {formatPrice(offer.effectivePrice, offer.currency)}
+                  </p>
+                  <AffiliateLink
+                    priceId={offer.priceId}
+                    gearSlug={match.gear.slug}
+                    retailerName={offer.retailerName}
+                    pageType="product"
+                    label={buyCtaLabel(offer.retailerName, siteMarket === "jp")}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    {buyCtaLabel(offer.retailerName, siteMarket === "jp")}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </AffiliateLink>
+                </>
               ) : null}
 
               <div className="mt-4 flex gap-2">

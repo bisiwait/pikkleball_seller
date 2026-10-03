@@ -1,3 +1,4 @@
+import { demandBrandRank, isSecondaryListing } from "@/lib/catalog/demand-brands";
 import {
   getDiscountPercent,
   hasActiveDeal,
@@ -96,13 +97,47 @@ function pickJpBestPricePicks(
   }
 
   picks.sort((a, b) => {
-    const aRetailers = countComparableJpPrices(a.gear);
-    const bRetailers = countComparableJpPrices(b.gear);
-    if (aRetailers !== bRetailers) return bRetailers - aRetailers;
+    const rank = demandBrandRank(a.gear.brand) - demandBrandRank(b.gear.brand);
+    if (rank !== 0) return rank;
+    const secondary =
+      Number(isSecondaryListing(a.gear.model)) -
+      Number(isSecondaryListing(b.gear.model));
+    if (secondary !== 0) return secondary;
     return a.offer.effectivePrice - b.offer.effectivePrice;
   });
 
-  return picks.slice(0, limit);
+  return interleaveByBrand(picks, limit);
+}
+
+function interleaveByBrand(picks: DealPick[], limit: number): DealPick[] {
+  const groups = new Map<string, DealPick[]>();
+  const order: string[] = [];
+
+  for (const pick of picks) {
+    const key = pick.gear.brand.trim().toLowerCase();
+    const group = groups.get(key);
+    if (group) {
+      group.push(pick);
+      continue;
+    }
+    groups.set(key, [pick]);
+    order.push(key);
+  }
+
+  const result: DealPick[] = [];
+  let added = true;
+  while (result.length < limit && added) {
+    added = false;
+    for (const key of order) {
+      const next = groups.get(key)?.shift();
+      if (!next) continue;
+      result.push(next);
+      added = true;
+      if (result.length >= limit) break;
+    }
+  }
+
+  return result;
 }
 
 export function pickDealsForMarket(

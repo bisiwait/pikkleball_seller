@@ -1,3 +1,4 @@
+import { demandBrandRank, isSecondaryListing } from "@/lib/catalog/demand-brands";
 import { getDiscountPercent } from "@/lib/catalog/deals";
 import type { SiteMarket } from "@/lib/market/types";
 import type { GearWithPrices } from "@/types/gear";
@@ -62,6 +63,10 @@ export function getCatalogSortOptions(market: SiteMarket) {
   ];
 }
 
+function isBuyableEntry(entry: CatalogGearIndexEntry): boolean {
+  return entry.effectivePrice != null && entry.effectivePrice > 1;
+}
+
 function compareByBrandModel(a: GearWithPrices, b: GearWithPrices): number {
   const brandCompare = a.brand
     .toLowerCase()
@@ -108,8 +113,18 @@ function compareEntries(
       return 0;
     }
     case "featured":
-    default:
-      return compareByBrandModel(a.gear, b.gear);
+    default: {
+      const buyableA = isBuyableEntry(a) ? 0 : 1;
+      const buyableB = isBuyableEntry(b) ? 0 : 1;
+      if (buyableA !== buyableB) return buyableA - buyableB;
+      const rankA = demandBrandRank(a.gear.brand);
+      const rankB = demandBrandRank(b.gear.brand);
+      if (rankA !== rankB) return rankA - rankB;
+      const secondaryA = isSecondaryListing(a.gear.model) ? 1 : 0;
+      const secondaryB = isSecondaryListing(b.gear.model) ? 1 : 0;
+      if (secondaryA !== secondaryB) return secondaryA - secondaryB;
+      break;
+    }
   }
 
   return compareByBrandModel(a.gear, b.gear);

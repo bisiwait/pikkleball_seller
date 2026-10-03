@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "セール中のパドルを買う"
     : "Deals & Coupons — PBprice";
   const description = isJapan
-    ? "楽天・Amazon.co.jpで今買えるピックルボールパドルの最安値。セールとクーポン付き。"
+    ? "楽天・Amazon.co.jpで今買えるピックルボールパドル。JOOLA・Selkirk・Six Zeroなど、購入ボタンから店舗へ進めます。"
     : "Paddles with coupons and discounts. Open the shop to buy at the listed price.";
 
   return {
@@ -98,13 +98,13 @@ export default async function DealsPage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
             {isJapan
               ? isBestPriceMode
-                ? "国内最安値のパドル"
+                ? "今すぐ買えるパドル"
                 : "セール中のパドル"
               : "Deals & Coupon Paddles"}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-600">
             {isJapan
-              ? "価格の安い順に、楽天・Amazon.co.jp へそのまま進めます。購入前に店舗ページで在庫と送料を確認してください。"
+              ? "検索されやすいモデルから、楽天・Amazon.co.jp へそのまま進めます。購入前に店舗ページで在庫と送料を確認してください。"
               : "Products with coupons or discounts. Open the shop to buy at the listed price."}
           </p>
         </div>
@@ -194,7 +194,7 @@ export default async function DealsPage() {
                         </span>
                       ) : isBestPriceMode ? (
                         <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-xs font-bold text-white">
-                          最安値
+                          購入可
                         </span>
                       ) : null}
                       {deal.offer.couponCode ? (

@@ -13,7 +13,7 @@ export function TodayBuys({ picks }: { picks: DealPick[] }) {
     <section className="mb-8" aria-labelledby="today-buys-heading">
       <div className="mb-3 flex items-end justify-between gap-3">
         <h2 id="today-buys-heading" className="text-lg font-semibold text-zinc-900">
-          今日買える最安
+          今すぐ買える
         </h2>
         <Link
           href="/pickleball/deals"
