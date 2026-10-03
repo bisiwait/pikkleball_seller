@@ -292,11 +292,19 @@ function comparisonTable(
                       retailerName={price.retailers.name}
                       pageType="price_table"
                       label={
-                        isSearchLink ? copy.searchAmazon : copy.shopNow
+                        isSearchLink
+                          ? copy.searchAmazon
+                          : isJapanSite
+                            ? `${price.retailers.name}で購入`
+                            : copy.shopNow
                       }
                       className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 lg:w-auto"
                     >
-                      {isSearchLink ? copy.searchAmazon : copy.shopNow}
+                      {isSearchLink
+                        ? copy.searchAmazon
+                        : isJapanSite
+                          ? `${price.retailers.name}で購入`
+                          : copy.shopNow}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </AffiliateLink>
                   </div>

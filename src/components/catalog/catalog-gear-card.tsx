@@ -6,6 +6,7 @@ import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
+import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
 import { TAP, TAP_CARD, TAP_FILLED } from "@/lib/ui/touch-classes";
@@ -24,7 +25,6 @@ const CARD_COPY = {
     couponApplied: " · クーポン適用済",
     shippingCheck: " · 送料要確認",
     noPrice: "価格情報なし",
-    buyBest: "最安で購入",
   },
   intl: {
     coupon: "Coupon",
@@ -34,7 +34,6 @@ const CARD_COPY = {
     couponApplied: " · coupon applied",
     shippingCheck: " · check shipping",
     noPrice: "No price data",
-    buyBest: "Buy best price",
   },
 } as const;
 
@@ -134,10 +133,10 @@ export function CatalogGearCard({
           gearSlug={card.slug}
           retailerName={offer.retailerName}
           pageType="catalog"
-          label={copy.buyBest}
-          className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-700 active:bg-zinc-800`}
+          label={buyCtaLabel(offer.retailerName, siteMarket === "jp")}
+          className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 active:bg-emerald-800`}
         >
-          {copy.buyBest}
+          {buyCtaLabel(offer.retailerName, siteMarket === "jp")}
           <ExternalLink className="h-3.5 w-3.5" />
         </AffiliateLink>
       ) : null}

@@ -311,11 +311,15 @@ export default async function ComparePage({ searchParams }: ComparePageProps) {
               gearSlug={gear.slug}
               retailerName={offer.retailerName}
               pageType="compare"
-              label={market === "jp" ? "最安で購入" : "Buy best price"}
+              label={
+                market === "jp"
+                  ? `${offer.retailerName}で購入`
+                  : "Buy best price"
+              }
               className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
             >
               {market === "jp"
-                ? `${gear.model} を最安で購入`
+                ? `${offer.retailerName}で購入`
                 : `Buy ${gear.model}`}
               <ExternalLink className="h-4 w-4" />
             </AffiliateLink>

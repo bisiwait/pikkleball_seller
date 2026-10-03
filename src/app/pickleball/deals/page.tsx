@@ -92,21 +92,19 @@ export default async function DealsPage() {
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
           <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
-            {isJapan ? "自動拡散コンテンツ" : "Auto-share content"}
+            {isJapan ? "今買える" : "Buy now"}
           </p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-3xl">
             {isJapan
               ? isBestPriceMode
-                ? "国内最安値パドル（シェア用）"
-                : "セール・クーポン付きパドル"
+                ? "国内最安値のパドル"
+                : "セール中のパドル"
               : "Deals & Coupon Paddles"}
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-zinc-600">
             {isJapan
-              ? isBestPriceMode
-                ? "楽天・Amazon.co.jp に実価格がある商品をピックアップしました。各カードのシェア文を X / LINE にそのまま投稿できます。"
-                : "割引・クーポンがある商品だけを集めました。各カードのシェア文を X / LINE にそのまま投稿できます。RSS フィード連携で Zapier 等からの自動投稿も可能です。"
-              : "Products with coupons or discounts. Copy-ready share text on each card. Connect the RSS feed to Zapier for automated posting."}
+              ? "価格の安い順に、楽天・Amazon.co.jp へそのまま進めます。購入前に店舗ページで在庫と送料を確認してください。"
+              : "Products with coupons or discounts. Open the shop to buy at the listed price."}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2 self-start">
@@ -209,25 +207,22 @@ export default async function DealsPage() {
                       </span>
                     </div>
 
-                    <div className="mt-3">
-                      <SharePanel
-                        content={shareContent}
-                        siteMarket={market}
-                        pageType="product"
-                        variant="compact"
-                      />
-                    </div>
-
                     <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:gap-3">
                       <AffiliateLink
                         priceId={deal.offer.priceId}
                         gearSlug={deal.gear.slug}
                         retailerName={deal.offer.retailerName}
                         pageType="catalog"
-                        label={isJapan ? "最安で購入" : "Buy best price"}
+                        label={
+                          isJapan
+                            ? `${deal.offer.retailerName}で購入`
+                            : "Buy best price"
+                        }
                         className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto"
                       >
-                        {isJapan ? "最安で購入" : "Buy best price"}
+                        {isJapan
+                          ? `${deal.offer.retailerName}で購入`
+                          : "Buy best price"}
                         <ExternalLink className="h-4 w-4" />
                       </AffiliateLink>
                       <Link
@@ -238,9 +233,22 @@ export default async function DealsPage() {
                       </Link>
                     </div>
 
-                    <pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
-                      {shareContent.body}
-                    </pre>
+                    <details className="mt-4">
+                      <summary className="cursor-pointer text-xs font-medium text-zinc-500">
+                        {isJapan ? "シェア用の文章" : "Share text"}
+                      </summary>
+                      <div className="mt-3">
+                        <SharePanel
+                          content={shareContent}
+                          siteMarket={market}
+                          pageType="product"
+                          variant="compact"
+                        />
+                      </div>
+                      <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-zinc-50 p-4 text-xs leading-relaxed text-zinc-600">
+                        {shareContent.body}
+                      </pre>
+                    </details>
                   </div>
                 </div>
               </article>

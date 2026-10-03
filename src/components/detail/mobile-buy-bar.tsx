@@ -2,6 +2,7 @@
 
 import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
+import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import type { LowestOffer } from "@/types/gear";
 
@@ -38,10 +39,10 @@ export function MobileBuyBar({
           gearSlug={gearSlug}
           retailerName={offer.retailerName}
           pageType="mobile_bar"
-          label={isJapanSite ? "最安で購入" : "Buy best price"}
+          label={buyCtaLabel(offer.retailerName, isJapanSite)}
           className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
         >
-          {isJapanSite ? "最安で購入" : "Buy now"}
+          {buyCtaLabel(offer.retailerName, isJapanSite)}
           <ExternalLink className="h-4 w-4" />
         </AffiliateLink>
       </div>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
+import { TodayBuys } from "@/components/catalog/today-buys";
 import { CatalogDiscoverySection } from "@/components/catalog/catalog-discovery-section";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getMarketPublicUrl } from "@/lib/market/config";
@@ -13,6 +14,7 @@ import {
 } from "@/lib/catalog/filters";
 import { parseCatalogSort } from "@/lib/catalog/sort";
 import { getPickleballCatalog } from "@/lib/data/gears";
+import { pickDealsForMarket } from "@/lib/share/deal-picks";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { TAP_LINK } from "@/lib/ui/touch-classes";
@@ -66,6 +68,9 @@ export default async function PickleballCatalogPage({
   );
   const availableBrands = getAvailableBrands(allGears);
   const brandsWithInventory = [...getBrandsWithInventory(allGears)];
+  const todayBuys = isJapanSite
+    ? pickDealsForMarket(allGears, market, 4).picks
+    : [];
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -88,8 +93,8 @@ export default async function PickleballCatalogPage({
               className={`${TAP_LINK} mt-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 active:bg-emerald-100`}
             >
               {isJapanSite
-                ? "セール・クーポン付き一覧（SNS拡散用）→"
-                : "Deals & coupons (ready to share) →"}
+                ? "セール中のパドルを買う →"
+                : "Deals & coupons →"}
             </Link>
           </div>
           {!isJapanSite ? (
@@ -101,6 +106,8 @@ export default async function PickleballCatalogPage({
           ) : null}
         </div>
       </div>
+
+      {isJapanSite ? <TodayBuys picks={todayBuys} /> : null}
 
       <CatalogDiscoverySection />
 

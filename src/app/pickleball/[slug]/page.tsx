@@ -280,10 +280,16 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                 gearSlug={gear.slug}
                 retailerName={bestOffer.retailerName}
                 pageType="product"
-                label={isJapanSite ? "ショップへ行く" : "Shop now"}
+                label={
+                  isJapanSite
+                    ? `${bestOffer.retailerName}で購入`
+                    : "Shop now"
+                }
                 className="mt-4 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 transition-colors hover:bg-emerald-50"
               >
-                {isJapanSite ? "ショップへ行く" : "Shop now"}
+                {isJapanSite
+                  ? `${bestOffer.retailerName}で購入`
+                  : "Shop now"}
                 <ExternalLink className="h-4 w-4" />
               </AffiliateLink>
             </div>
