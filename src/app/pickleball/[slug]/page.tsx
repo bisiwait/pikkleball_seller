@@ -27,7 +27,7 @@ import {
   getPickleballSlugs,
 } from "@/lib/data/gears";
 import { formatPrice, formatPriceRange, formatShippingEstimate } from "@/lib/format";
-import { getSiteMarket } from "@/lib/market";
+import { getMarketPublicUrl, getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
 import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
@@ -91,12 +91,19 @@ export async function generateMetadata({
     ? [{ url: gear.image_url, alt: productName }]
     : undefined;
 
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+
   return {
-    title: `${productName} — GearCompare`,
+    title:
+      market === "jp"
+        ? `${productName}の最安値`
+        : `${productName} — PBprice`,
     description,
+    alternates: { canonical: `${origin}/pickleball/${slug}` },
     openGraph: {
       title: productName,
       description,
+      url: `${origin}/pickleball/${slug}`,
       type: "website",
       images: ogImages,
     },

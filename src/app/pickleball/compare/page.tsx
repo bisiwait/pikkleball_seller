@@ -11,7 +11,7 @@ import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { getGearsBySlugs } from "@/lib/data/gears";
 import { formatPrice, formatShape, formatShapeJa } from "@/lib/format";
-import { getSiteMarket } from "@/lib/market";
+import { getMarketPublicUrl, getSiteMarket } from "@/lib/market";
 import type { SiteMarket } from "@/lib/market/types";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import {
@@ -81,12 +81,15 @@ export async function generateMetadata({
   const market = await getSiteMarket();
   const slugs = parseCompareSlugs(params.slugs);
 
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+  const canonical = `${origin}/pickleball/compare${
+    slugs.length >= 2 ? `?slugs=${slugs.join(",")}` : ""
+  }`;
+
   if (slugs.length < 2) {
     return {
-      title:
-        market === "jp"
-          ? "パドル比較 — GearCompare"
-          : "Paddle Comparison — GearCompare",
+      title: market === "jp" ? "パドルを比較して安い方を買う" : "Paddle Comparison",
+      alternates: { canonical: `${origin}/pickleball/compare` },
     };
   }
 
@@ -104,8 +107,9 @@ export async function generateMetadata({
   const ogImage = buildCompareOgImagePath(slugs);
 
   return {
-    title: `${names} — GearCompare`,
+    title: market === "jp" ? `${names}の価格比較` : `${names} — PBprice`,
     description,
+    alternates: { canonical },
     openGraph: {
       title: names,
       description,

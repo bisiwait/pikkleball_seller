@@ -18,7 +18,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
     priority: number;
   }> = [
-    { path: "/", changeFrequency: "weekly", priority: 0.7 },
     { path: "/pickleball", changeFrequency: "daily", priority: 1 },
     { path: "/pickleball/deals", changeFrequency: "daily", priority: 0.9 },
     { path: "/pickleball/compare", changeFrequency: "weekly", priority: 0.6 },

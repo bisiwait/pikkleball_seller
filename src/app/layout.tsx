@@ -46,7 +46,6 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      url: isJapan ? `${origin}/pickleball` : origin,
       siteName: isJapan ? "PBprice JP" : "PBprice",
       locale: isJapan ? "ja_JP" : "en_US",
       type: "website",
@@ -60,7 +59,6 @@ export async function generateMetadata(): Promise<Metadata> {
       ? { verification: { google: googleVerification } }
       : {}),
     alternates: {
-      canonical: isJapan ? `${origin}/pickleball` : origin,
       types: {
         "application/rss+xml": [
           {

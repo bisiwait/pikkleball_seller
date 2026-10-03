@@ -24,15 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/deals`;
   const title = isJapan
-    ? "セール・クーポン付きパドル — PBprice"
+    ? "セール中のパドルを買う"
     : "Deals & Coupons — PBprice";
   const description = isJapan
-    ? "クーポンコード・割引付きパドルの一覧。SNSシェア用テキスト付き。RSSフィード対応。"
-    : "Paddles with coupons and discounts. Ready-to-share SNS copy and RSS feed.";
+    ? "楽天・Amazon.co.jpで今買えるピックルボールパドルの最安値。セールとクーポン付き。"
+    : "Paddles with coupons and discounts. Open the shop to buy at the listed price.";
 
   return {
     title,
     description,
+    alternates: { canonical: pageUrl },
     openGraph: {
       title,
       description,
