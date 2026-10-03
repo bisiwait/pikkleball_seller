@@ -19,7 +19,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): object {
           price: input.offer.effectivePrice,
           priceCurrency: input.offer.currency,
           availability: "https://schema.org/InStock",
-          url: `${input.pageUrl.replace(/\/$/, "")}/api/redirect/${input.offer.priceId}`,
+          url: input.pageUrl,
           seller: {
             "@type": "Organization",
             name: input.offer.retailerName,
