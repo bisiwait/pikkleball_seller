@@ -4,14 +4,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: "/vc/g/collect",
-        destination: "https://www.google-analytics.com/g/collect",
-      },
-      {
-        source: "/vc/g/collect/:path*",
-        destination: "https://www.google-analytics.com/g/collect/:path*",
-      },
-      {
         source: "/vc/a.js",
         destination: "https://www.googletagmanager.com/gtag/js",
       },

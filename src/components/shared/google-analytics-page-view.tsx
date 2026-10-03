@@ -2,7 +2,6 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
-import { GA_TRANSPORT_PATH } from "@/lib/analytics/ga-id";
 
 function PageViewTracker({ gaId }: { gaId: string }) {
   const pathname = usePathname();
@@ -16,7 +15,6 @@ function PageViewTracker({ gaId }: { gaId: string }) {
 
     window.gtag("config", gaId, {
       page_path: pagePath,
-      transport_url: `${window.location.origin}${GA_TRANSPORT_PATH}`,
     });
   }, [pathname, searchParams, gaId]);
 
