@@ -7,10 +7,13 @@ interface ProductJsonLdInput {
   imageUrl: string | null;
   pageUrl: string;
   offer: LowestOffer | null;
+  /** Japanese query name. English brand + model stays as alternateName. */
+  name?: string;
 }
 
 export function buildProductJsonLd(input: ProductJsonLdInput): object {
-  const name = `${input.brand} ${input.model}`;
+  const englishName = `${input.brand} ${input.model}`;
+  const name = input.name ?? englishName;
 
   const offers =
     input.offer != null
@@ -31,6 +34,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): object {
     "@context": "https://schema.org",
     "@type": "Product",
     name,
+    alternateName: name === englishName ? undefined : englishName,
     brand: {
       "@type": "Brand",
       name: input.brand,

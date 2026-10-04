@@ -30,6 +30,7 @@ import { formatPrice, formatPriceRange, formatShippingEstimate } from "@/lib/for
 import { getMarketPublicUrl, getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
+import { japaneseSearchName } from "@/lib/seo/jp-search-name";
 import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
 interface PaddleDetailPageProps {
@@ -77,16 +78,19 @@ export async function generateMetadata({
         ? formatPrice(bestOffer.effectivePrice, bestOffer.currency)
         : null;
 
+  const productName = `${gear.brand} ${gear.model}`;
+  const jpName =
+    market === "jp" ? japaneseSearchName(gear.brand, gear.model) : null;
+
   const description = priceText
     ? market === "jp"
-      ? `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}。概算最安 ${priceText}。国内ショップ価格比較。`
+      ? `${jpName ?? productName}（${productName}）— ${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}。楽天・Amazonの最安 ${priceText}。`
       : `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "paddle"}${profile.generation ? ` / ${profile.generation}` : ""}. Best est. ${priceText}. Compare retailer prices.`
     : profile.description ||
       (market === "jp"
         ? `${gear.brand} ${gear.model} の価格比較。`
         : `Compare prices for ${gear.brand} ${gear.model} across retailers.`);
 
-  const productName = `${gear.brand} ${gear.model}`;
   const ogImages = gear.image_url
     ? [{ url: gear.image_url, alt: productName }]
     : undefined;
@@ -96,12 +100,12 @@ export async function generateMetadata({
   return {
     title:
       market === "jp"
-        ? `${productName}の最安値`
+        ? `${jpName ?? productName}の最安値`
         : `${productName} — PBprice`,
     description,
     alternates: { canonical: `${origin}/pickleball/${slug}` },
     openGraph: {
-      title: productName,
+      title: jpName ?? productName,
       description,
       url: `${origin}/pickleball/${slug}`,
       type: "website",
@@ -109,7 +113,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: productName,
+      title: jpName ?? productName,
       description,
       images: gear.image_url ? [gear.image_url] : undefined,
     },
@@ -149,6 +153,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
     })
     .filter((match): match is SimilarPaddleMatch => match != null);
 
+  const jpName = isJapanSite
+    ? japaneseSearchName(gear.brand, gear.model)
+    : null;
   const bestOffer = getMarketLowestOffer(gear, destination, market);
   const comparisonPrices = filterMonetizedPrices(gear.gear_prices, market);
   const requestHeaders = await headers();
@@ -175,6 +182,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
             buildProductJsonLd({
               brand: gear.brand,
               model: gear.model,
+              name: jpName ?? undefined,
               slug: gear.slug,
               imageUrl: gear.image_url,
               pageUrl,
@@ -209,6 +217,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
                 {gear.model}
               </h1>
+              {jpName ? (
+                <p className="mt-2 text-sm text-zinc-600">{jpName}</p>
+              ) : null}
             </div>
             {!isJapanSite ? (
               <DestinationSelector
