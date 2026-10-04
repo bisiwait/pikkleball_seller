@@ -10,6 +10,9 @@ const getCachedSitemapSlugs = unstable_cache(
   { revalidate: 3600, tags: [CACHE_TAGS.sitemap, CACHE_TAGS.gears] },
 );
 
+/** Titles and visible Japanese names changed on this date. */
+const JAPAN_COPY_UPDATED_AT = new Date("2026-10-04T00:00:00+09:00");
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getCachedSitemapSlugs();
   const origins = [getMarketPublicUrl("jp")];
@@ -29,6 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const page of staticPaths) {
       entries.push({
         url: `${origin}${page.path}`,
+        lastModified: JAPAN_COPY_UPDATED_AT,
         changeFrequency: page.changeFrequency,
         priority: page.priority,
       });
@@ -37,7 +41,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const gear of slugs) {
       entries.push({
         url: `${origin}/pickleball/${gear.slug}`,
-        lastModified: gear.created_at ? new Date(gear.created_at) : undefined,
+        lastModified:
+          gear.created_at && new Date(gear.created_at) > JAPAN_COPY_UPDATED_AT
+            ? new Date(gear.created_at)
+            : JAPAN_COPY_UPDATED_AT,
         changeFrequency: "daily",
         priority: 0.8,
       });
