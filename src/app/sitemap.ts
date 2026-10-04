@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getMarketPublicUrl } from "@/lib/market/config";
+import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
 import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const getCachedSitemapSlugs = unstable_cache(
@@ -22,6 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: number;
   }> = [
     { path: "/pickleball", changeFrequency: "daily", priority: 1 },
+    { path: "/pickleball/brand", changeFrequency: "daily", priority: 0.9 },
+    ...JP_BRAND_PAGES.map((page) => ({
+      path: `/pickleball/brand/${page.slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.9,
+    })),
     { path: "/pickleball/deals", changeFrequency: "daily", priority: 0.9 },
     { path: "/pickleball/compare", changeFrequency: "weekly", priority: 0.6 },
   ];

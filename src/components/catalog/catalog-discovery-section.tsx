@@ -1,21 +1,6 @@
 import Link from "next/link";
 import { getMarketPublicUrl } from "@/lib/market/config";
-
-/** Brands often with JP retailer prices — internal links for crawl + discovery. */
-const FEATURED_BRANDS = [
-  "JOOLA",
-  "Selkirk",
-  "Six Zero",
-  "Head",
-  "Gearbox",
-  "Wilson",
-  "Paddletek",
-  "Diadem",
-] as const;
-
-function brandHref(brand: string): string {
-  return `/pickleball?brand=${encodeURIComponent(brand)}`;
-}
+import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
 
 export function CatalogDiscoverySection() {
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
@@ -46,13 +31,13 @@ export function CatalogDiscoverySection() {
         人気ブランド
       </p>
       <ul className="mt-2 flex flex-wrap gap-2">
-        {FEATURED_BRANDS.map((brand) => (
-          <li key={brand}>
+        {JP_BRAND_PAGES.map((page) => (
+          <li key={page.slug}>
             <Link
-              href={brandHref(brand)}
+              href={`/pickleball/brand/${page.slug}`}
               className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-900"
             >
-              {brand}
+              {page.ja}（{page.brand}）
             </Link>
           </li>
         ))}

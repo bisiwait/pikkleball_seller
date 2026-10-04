@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "ピックルボールパドル価格比較 — Amazon・楽天"
     : "Pickleball Paddles — PBprice";
   const description = isJapan
-    ? "Amazon.co.jp・楽天市場のピックルボールパドル価格比較。JOOLA・Selkirk・Six Zeroなど。スペック・セール情報付き。"
+    ? "楽天市場・Amazon.co.jpのピックルボールパドル価格。ヨーラ、セルカーク、シックスゼロ、ダイアデムなど、日本で検索されるブランドの購入先を比較できます。"
     : "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.";
 
   return {
