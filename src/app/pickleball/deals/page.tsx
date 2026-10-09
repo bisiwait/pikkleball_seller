@@ -16,6 +16,7 @@ import {
   buildDealsDigestShareContent,
 } from "@/lib/share/social-templates";
 import { buildDealsItemListJsonLd } from "@/lib/seo/deals-jsonld";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { pickDealsForMarket } from "@/lib/share/deal-picks";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "セール中のパドルを買う"
     : "Deals & Coupons — PBprice";
   const description = isJapan
-    ? "楽天・Amazon.co.jpで今買えるピックルボールパドル。JOOLA・Selkirk・Six Zeroなど、購入ボタンから店舗へ進めます。"
+    ? "楽天市場とAmazon.co.jpで今買えるピックルボールパドル。ヨーラ、セルカーク、シックスゼロなど、購入ボタンから店舗へ進めます。"
     : "Paddles with coupons and discounts. Open the shop to buy at the listed price.";
 
   return {
@@ -68,7 +69,9 @@ export default async function DealsPage() {
     pageUrl: canonicalPageUrl,
     market,
     deals: deals.map((deal) => ({
-      name: `${deal.gear.brand} ${deal.gear.model}`,
+      name: isJapan
+        ? japanFacingName(deal.gear.brand, deal.gear.model)
+        : `${deal.gear.brand} ${deal.gear.model}`,
       url: `${origin}/pickleball/${deal.gear.slug}`,
     })),
   });
@@ -174,7 +177,11 @@ export default async function DealsPage() {
                   >
                     <GearImage
                       imageUrl={deal.gear.image_url}
-                      alt={`${deal.gear.brand} ${deal.gear.model}`}
+                      alt={
+                        isJapan
+                          ? japanFacingName(deal.gear.brand, deal.gear.model)
+                          : `${deal.gear.brand} ${deal.gear.model}`
+                      }
                       brand={deal.gear.brand}
                       className="aspect-[4/3] rounded-lg"
                     />
@@ -182,7 +189,9 @@ export default async function DealsPage() {
                       {deal.gear.brand}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-zinc-900">
-                      {deal.gear.model}
+                      {isJapan
+                        ? japanFacingName(deal.gear.brand, deal.gear.model)
+                        : deal.gear.model}
                     </p>
                   </Link>
 

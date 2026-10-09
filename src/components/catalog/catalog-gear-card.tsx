@@ -5,6 +5,7 @@ import { CompareToggleButton } from "@/components/compare/compare-toggle-button"
 import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
 import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { formatPrice, formatPriceRange } from "@/lib/format";
@@ -42,6 +43,10 @@ export function CatalogGearCard({
   siteMarket = "intl",
 }: CatalogGearCardProps) {
   const copy = CARD_COPY[siteMarket];
+  const title =
+    siteMarket === "jp"
+      ? japanFacingName(card.brand, card.model)
+      : card.model;
   const offer = card.offer;
   const discountPercent = offer ? getDiscountPercent(offer) : null;
   const showDealBadge = hasActiveDeal(offer);
@@ -61,7 +66,7 @@ export function CatalogGearCard({
         <div className="relative">
           <GearImage
             imageUrl={card.imageUrl}
-            alt={`${card.brand} ${card.model}`}
+            alt={title}
             brand={card.brand}
             className="mb-4 aspect-[4/3] rounded-lg"
           />
@@ -76,7 +81,7 @@ export function CatalogGearCard({
           {card.brand}
         </p>
         <h2 className="mt-1 text-base font-semibold text-zinc-900 group-hover:text-emerald-700">
-          {card.model}
+          {title}
         </h2>
 
         <div className="mt-3">

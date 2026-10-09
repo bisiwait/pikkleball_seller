@@ -46,6 +46,11 @@ const REPLACEMENTS: ReadonlyArray<[RegExp, string]> = [
   [/\bpaddle\b/gi, "パドル"],
 ];
 
+/** Visible title on the Japan site. English model stays when no katakana maps. */
+export function japanFacingName(brand: string, model: string): string {
+  return japaneseSearchName(brand, model) ?? model;
+}
+
 /** Katakana query string Japanese shoppers type. Returns null when nothing maps. */
 export function japaneseSearchName(brand: string, model: string): string | null {
   let text = `${brand} ${model}`;

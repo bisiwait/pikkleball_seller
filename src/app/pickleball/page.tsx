@@ -81,11 +81,11 @@ export default async function PickleballCatalogPage({
               {isJapanSite ? "ピックルボール" : "Pickleball"}
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-              {isJapanSite ? "パドル価格比較" : "Paddle Price Comparison"}
+              {isJapanSite ? "ピックルボールパドルの最安値" : "Paddle Price Comparison"}
             </h1>
             <p className="mt-2 text-zinc-600">
               {isJapanSite
-                ? "Amazon.co.jp・楽天市場の価格比較。プレースタイル・世代・素材でも絞り込めます。"
+                ? "楽天市場とAmazon.co.jpの価格です。ヨーラ、セルカーク、シックスゼロ、ダイアデムから、今買えるモデルを選べます。"
                 : "Pick a shipping country to compare estimated totals (item + shipping). Duties and FX not included."}
             </p>
             <Link

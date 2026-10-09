@@ -10,6 +10,7 @@ import {
   type SimilarPaddleMatch,
 } from "@/lib/catalog/paddle-similarity";
 import { formatPrice } from "@/lib/format";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import type { SiteMarket } from "@/lib/market/types";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { GearWithPrices } from "@/types/gear";
@@ -79,6 +80,10 @@ export function SimilarPaddles({
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {ordered.map((match) => {
           const offer = getMarketLowestOffer(match.gear, destination, siteMarket ?? "jp");
+          const title =
+            siteMarket === "jp"
+              ? japanFacingName(match.gear.brand, match.gear.model)
+              : match.gear.model;
 
           return (
             <div
@@ -88,7 +93,7 @@ export function SimilarPaddles({
               <Link href={`/pickleball/${match.gear.slug}`} className="group">
                 <GearImage
                   imageUrl={match.gear.image_url}
-                  alt={`${match.gear.brand} ${match.gear.model}`}
+                  alt={title}
                   brand={match.gear.brand}
                   className="mb-3 aspect-[4/3] rounded-lg"
                 />
@@ -96,7 +101,7 @@ export function SimilarPaddles({
                   {match.gear.brand}
                 </p>
                 <h3 className="mt-1 text-sm font-semibold text-zinc-900 group-hover:text-emerald-700">
-                  {match.gear.model}
+                  {title}
                 </h3>
               </Link>
 

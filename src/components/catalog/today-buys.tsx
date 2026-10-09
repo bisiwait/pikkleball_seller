@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { buyCtaLabel } from "@/lib/catalog/buy-label";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { formatPrice } from "@/lib/format";
 import type { DealPick } from "@/lib/share/deal-picks";
 import Link from "next/link";
@@ -32,7 +33,7 @@ export function TodayBuys({ picks }: { picks: DealPick[] }) {
               {deal.gear.brand}
             </p>
             <p className="mt-1 line-clamp-2 text-sm font-semibold text-zinc-900">
-              {deal.gear.model}
+              {japanFacingName(deal.gear.brand, deal.gear.model)}
             </p>
             <p className="mt-3 text-xl font-bold text-zinc-900">
               {formatPrice(deal.offer.effectivePrice, deal.offer.currency)}

@@ -215,10 +215,10 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                 {gear.brand}
               </p>
               <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
-                {gear.model}
+                {jpName ?? gear.model}
               </h1>
               {jpName ? (
-                <p className="mt-2 text-sm text-zinc-600">{jpName}</p>
+                <p className="mt-2 text-sm text-zinc-600">{gear.model}</p>
               ) : null}
             </div>
             {!isJapanSite ? (
