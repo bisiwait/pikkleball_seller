@@ -11,8 +11,8 @@ const getCachedSitemapSlugs = unstable_cache(
   { revalidate: 3600, tags: [CACHE_TAGS.sitemap, CACHE_TAGS.gears] },
 );
 
-/** Titles and visible Japanese names changed on this date. */
-const JAPAN_COPY_UPDATED_AT = new Date("2026-10-04T00:00:00+09:00");
+/** Visible Japanese headings changed on this date. */
+const JAPAN_COPY_UPDATED_AT = new Date("2026-10-09T09:00:00+09:00");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getCachedSitemapSlugs();
