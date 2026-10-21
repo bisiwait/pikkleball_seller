@@ -16,6 +16,15 @@ export async function SiteFooter() {
             <Link href="/pickleball" className="hover:text-emerald-800">
               パドル一覧
             </Link>
+            <Link href="/pickleball/guide/osusume" className="hover:text-emerald-800">
+              おすすめ
+            </Link>
+            <Link href="/pickleball/guide/beginner" className="hover:text-emerald-800">
+              初心者
+            </Link>
+            <Link href="/pickleball/guide/yasui" className="hover:text-emerald-800">
+              安いパドル
+            </Link>
             <Link href="/pickleball/brand" className="hover:text-emerald-800">
               ブランド別
             </Link>

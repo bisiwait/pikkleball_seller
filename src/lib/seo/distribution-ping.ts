@@ -1,6 +1,8 @@
 import { getMarketPublicUrl } from "@/lib/market/config";
 import type { SiteMarket } from "@/lib/market/types";
 import { getIndexNowKey, submitIndexNow } from "@/lib/seo/indexnow";
+import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
+import { JP_GUIDES } from "@/lib/seo/jp-guides";
 import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const STATIC_PATHS = [
@@ -8,8 +10,12 @@ const STATIC_PATHS = [
   "/pickleball",
   "/pickleball/deals",
   "/pickleball/compare",
+  "/pickleball/brand",
+  "/pickleball/guide",
+  ...JP_BRAND_PAGES.map((page) => `/pickleball/brand/${page.slug}`),
+  ...JP_GUIDES.map((guide) => `/pickleball/guide/${guide.slug}`),
   "/feed/deals.xml",
-] as const;
+];
 
 export interface MarketPingResult {
   market: SiteMarket;

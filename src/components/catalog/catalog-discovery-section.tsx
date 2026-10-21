@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
+import { JP_GUIDES } from "@/lib/seo/jp-guides";
 
 export function CatalogDiscoverySection() {
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
@@ -27,6 +28,21 @@ export function CatalogDiscoverySection() {
         </Link>
         もご利用ください。
       </p>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
+        目的から探す
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {JP_GUIDES.map((guide) => (
+          <li key={guide.slug}>
+            <Link
+              href={`/pickleball/guide/${guide.slug}`}
+              className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
+            >
+              {guide.h1}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
         人気ブランド
       </p>

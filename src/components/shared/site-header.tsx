@@ -28,6 +28,14 @@ export async function SiteHeader() {
             >
               {isJapanSite ? "セール" : "Deals"}
             </Link>
+            {isJapanSite ? (
+              <Link
+                href="/pickleball/guide/osusume"
+                className="text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900"
+              >
+                おすすめ
+              </Link>
+            ) : null}
             <CompareNavLink
               siteMarket={market}
               className="text-zinc-600"
@@ -52,6 +60,14 @@ export async function SiteHeader() {
             >
               {isJapanSite ? "セール" : "Deals"}
             </Link>
+            {isJapanSite ? (
+              <Link
+                href="/pickleball/guide/osusume"
+                className="text-sm font-medium text-zinc-700 transition-colors hover:text-zinc-900"
+              >
+                おすすめ
+              </Link>
+            ) : null}
             <CompareNavLink
               siteMarket={market}
               className="text-zinc-600"

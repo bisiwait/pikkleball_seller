@@ -30,6 +30,7 @@ import { formatPrice, formatPriceRange, formatShippingEstimate } from "@/lib/for
 import { getMarketPublicUrl, getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
+import { findJpBrandPageByName } from "@/lib/seo/jp-brand-pages";
 import { japaneseSearchName } from "@/lib/seo/jp-search-name";
 import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
@@ -156,6 +157,25 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const jpName = isJapanSite
     ? japaneseSearchName(gear.brand, gear.model)
     : null;
+  const brandPage = isJapanSite ? findJpBrandPageByName(gear.brand) : undefined;
+  const playStyle = isJapanSite
+    ? buildPaddleProfile(
+        { brand: gear.brand, model: gear.model, specs: gear.specs },
+        "jp",
+      ).playStyle
+    : null;
+  const styleGuideHref =
+    playStyle === "power"
+      ? "/pickleball/guide/power"
+      : playStyle === "control"
+        ? "/pickleball/guide/control"
+        : "/pickleball/guide/osusume";
+  const styleGuideLabel =
+    playStyle === "power"
+      ? "パワー系の一覧"
+      : playStyle === "control"
+        ? "コントロール系の一覧"
+        : "おすすめ一覧";
   const bestOffer = getMarketLowestOffer(gear, destination, market);
   const comparisonPrices = filterMonetizedPrices(gear.gear_prices, market);
   const requestHeaders = await headers();
@@ -219,6 +239,24 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               </h1>
               {jpName ? (
                 <p className="mt-2 text-sm text-zinc-600">{gear.model}</p>
+              ) : null}
+              {isJapanSite ? (
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                  {brandPage ? (
+                    <Link
+                      href={`/pickleball/brand/${brandPage.slug}`}
+                      className="font-medium text-emerald-700 hover:underline"
+                    >
+                      {brandPage.ja}の価格一覧
+                    </Link>
+                  ) : null}
+                  <Link
+                    href={styleGuideHref}
+                    className="font-medium text-emerald-700 hover:underline"
+                  >
+                    {styleGuideLabel}
+                  </Link>
+                </p>
               ) : null}
             </div>
             {!isJapanSite ? (

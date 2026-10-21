@@ -56,6 +56,10 @@ export function findJpBrandPage(slug: string): JpBrandPage | undefined {
   return JP_BRAND_PAGES.find((page) => page.slug === slug);
 }
 
+export function findJpBrandPageByName(brand: string): JpBrandPage | undefined {
+  return JP_BRAND_PAGES.find((page) => brandNameMatches(brand, page.brand));
+}
+
 export function brandNameMatches(gearBrand: string, target: string): boolean {
   return gearBrand.trim().toLowerCase() === target.trim().toLowerCase();
 }
