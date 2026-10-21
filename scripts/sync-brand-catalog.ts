@@ -315,13 +315,15 @@ async function main() {
     }
   }
 
-  if (totalErrors > 0) {
+  if (totalImported === 0) {
+    console.error("\nNo paddles were imported.");
     process.exit(1);
   }
 
-  if (totalImported === 0) {
-    console.warn("\nNo paddles were imported.");
-    process.exit(1);
+  if (totalErrors > 0) {
+    console.warn(
+      `\nCompleted with ${totalErrors} warning(s). Imported paddles were saved, so this run is successful.`,
+    );
   }
 }
 
