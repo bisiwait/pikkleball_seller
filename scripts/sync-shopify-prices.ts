@@ -13,7 +13,12 @@
 import { config as loadEnv } from "dotenv";
 import { resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { parseShopifyPriceInDollars } from "./lib/paddle-catalog";
+import {
+  parseShopifyPriceInDollars,
+  type ShopifyProduct,
+  type ShopifyVariant,
+} from "./lib/paddle-catalog";
+import { fetchShopifyProducts } from "./lib/shopify-products";
 import {
   GEAR_IMAGE_MAP,
   GEAR_PRODUCT_MAP,
@@ -29,31 +34,6 @@ loadEnv({ path: resolve(process.cwd(), ".env") });
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
-
-interface ShopifyVariant {
-  id: number;
-  title: string;
-  price: string;
-  available: boolean;
-}
-
-interface ShopifyImage {
-  src: string;
-}
-
-interface ShopifyProduct {
-  id: number;
-  title: string;
-  handle: string;
-  vendor: string;
-  product_type: string;
-  variants: ShopifyVariant[];
-  images: ShopifyImage[];
-}
-
-interface ShopifyProductsResponse {
-  products: ShopifyProduct[];
-}
 
 interface DbRetailer {
   id: string;
@@ -96,40 +76,6 @@ function createAdminClient() {
   return createClient(url, serviceRoleKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-}
-
-// ---------------------------------------------------------------------------
-// Shopify fetch
-// ---------------------------------------------------------------------------
-
-async function fetchShopifyProducts(
-  storeUrl: string,
-): Promise<ShopifyProduct[]> {
-  const products: ShopifyProduct[] = [];
-  const base = storeUrl.replace(/\/$/, "");
-  let page = 1;
-
-  while (true) {
-    const url = `${base}/products.json?limit=250&page=${page}`;
-    const response = await fetch(url, {
-      headers: { Accept: "application/json" },
-    });
-
-    if (!response.ok) {
-      throw new Error(
-        `Shopify request failed (${response.status}) for ${url}`,
-      );
-    }
-
-    const data = (await response.json()) as ShopifyProductsResponse;
-    if (data.products.length === 0) break;
-
-    products.push(...data.products);
-    if (data.products.length < 250) break;
-    page += 1;
-  }
-
-  return products;
 }
 
 // ---------------------------------------------------------------------------

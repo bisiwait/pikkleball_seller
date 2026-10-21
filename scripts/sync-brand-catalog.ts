@@ -26,15 +26,12 @@ import {
   parseShopifyPriceInDollars,
   type ShopifyProduct,
 } from "./lib/paddle-catalog";
+import { fetchShopifyProducts } from "./lib/shopify-products";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
 loadEnv({ path: resolve(process.cwd(), ".env") });
 
 const SPORT_ID = "pickleball";
-
-interface ShopifyProductsResponse {
-  products: ShopifyProduct[];
-}
 
 interface BrandSyncStats {
   brand: string;
@@ -49,37 +46,6 @@ function parseBrandFilter(): string | null {
   const idx = process.argv.indexOf("--brand");
   if (idx === -1 || !process.argv[idx + 1]) return null;
   return process.argv[idx + 1];
-}
-
-async function fetchShopifyProducts(storeUrl: string): Promise<ShopifyProduct[]> {
-  const products: ShopifyProduct[] = [];
-  const base = storeUrl.replace(/\/$/, "");
-  let page = 1;
-
-  while (true) {
-    const url = `${base}/products.json?limit=250&page=${page}`;
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "GearCompare/1.0" },
-    });
-
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!response.ok) {
-      throw new Error(`Shopify request failed (${response.status}) for ${url}`);
-    }
-
-    if (!contentType.includes("application/json")) {
-      throw new Error(`Non-JSON response from ${url} (likely blocked or redirected)`);
-    }
-
-    const data = (await response.json()) as ShopifyProductsResponse;
-    if (data.products.length === 0) break;
-
-    products.push(...data.products);
-    if (data.products.length < 250) break;
-    page += 1;
-  }
-
-  return products;
 }
 
 async function ensureSport(supabase: SupabaseClient): Promise<void> {

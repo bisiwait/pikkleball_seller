@@ -13,44 +13,10 @@ import {
   parseShopifyPriceInDollars,
   type ShopifyProduct,
 } from "../paddle-catalog";
+import { fetchShopifyProducts } from "../shopify-products";
 import { PickleballCentralScraper } from "./pickleball-central";
 import { PickleballWarehouseScraper } from "./pickleball-warehouse";
 import type { RetailerScraper, ScrapeResult } from "./types";
-
-interface ShopifyProductsResponse {
-  products: ShopifyProduct[];
-}
-
-async function fetchShopifyProducts(storeUrl: string): Promise<ShopifyProduct[]> {
-  const products: ShopifyProduct[] = [];
-  const base = storeUrl.replace(/\/$/, "");
-  let page = 1;
-
-  while (true) {
-    const url = `${base}/products.json?limit=250&page=${page}`;
-    const response = await fetch(url, {
-      headers: { Accept: "application/json", "User-Agent": "GearCompare/1.0" },
-    });
-
-    if (!response.ok) {
-      throw new Error(`Shopify request failed (${response.status}) for ${url}`);
-    }
-
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.includes("application/json")) {
-      throw new Error(`Non-JSON response from ${url}`);
-    }
-
-    const data = (await response.json()) as ShopifyProductsResponse;
-    if (data.products.length === 0) break;
-
-    products.push(...data.products);
-    if (data.products.length < 250) break;
-    page += 1;
-  }
-
-  return products;
-}
 
 const JP_EXCLUDE_PRODUCT_TYPES = new Set([
   "バッグ",
