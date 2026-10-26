@@ -36,6 +36,9 @@ export default async function DealsOpsPage() {
   const compareUrl = `${origin}/pickleball/compare?utm_source=pbprice&utm_medium=share&utm_campaign=compare`;
 
   const todayPost = await prepareManualSocialPost(market);
+  const todayImageUrl = todayPost
+    ? (gears.find((gear) => gear.slug === todayPost.gearSlug)?.image_url ?? null)
+    : null;
 
   const suggestedDeals = deals.slice(0, 3).map((deal) => ({
     brand: deal.gear.brand,
@@ -74,6 +77,7 @@ export default async function DealsOpsPage() {
           <TodayXPost
             gearSlug={todayPost.gearSlug}
             postText={todayPost.postText}
+            imageUrl={todayImageUrl}
             isJapan={isJapan}
           />
         ) : (
