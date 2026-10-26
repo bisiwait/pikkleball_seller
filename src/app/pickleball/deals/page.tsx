@@ -117,7 +117,7 @@ export default async function DealsPage() {
               href="/pickleball/deals/ops"
               className="inline-flex rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 hover:border-emerald-300 hover:bg-emerald-100"
             >
-              {isJapan ? "運用コンソール" : "Ops console"}
+              {isJapan ? "今日のX投稿" : "Today's X post"}
             </Link>
           ) : null}
           <a

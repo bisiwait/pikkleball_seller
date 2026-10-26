@@ -41,6 +41,34 @@ export async function getPostedSlugs(
   }
 }
 
+export async function getLatestSocialPostSince(
+  market: SiteMarket,
+  platform: SocialPlatform,
+  sinceIso: string,
+): Promise<{ gearSlug: string; postText: string; postUrl: string } | null> {
+  try {
+    const supabase = createAdminClient();
+    const { data, error } = await supabase
+      .from("social_posts")
+      .select("gear_slug, post_text, post_url")
+      .eq("market", market)
+      .eq("platform", platform)
+      .gte("posted_at", sinceIso)
+      .order("posted_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data?.gear_slug || !data.post_text) return null;
+    return {
+      gearSlug: data.gear_slug,
+      postText: data.post_text,
+      postUrl: data.post_url ?? "",
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function logSocialPost(options: {
   gearSlug: string;
   market: SiteMarket;

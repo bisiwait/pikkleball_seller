@@ -288,8 +288,8 @@ export function DealsOpsConsole({
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-zinc-600">
               {isJapan
-                ? "deals ページからの手動投稿用チェックリストとテンプレートです。週2回の X 運用をここで管理できます（ブラウザに保存）。"
-                : "Checklist and templates for manual posting from the deals page. Tracks weekly progress in your browser."}
+                ? "上のボタンが今日の投稿です。下のテンプレートは、文面を変えたいときだけ使ってください。"
+                : "The button above is today's post. Templates below are only for a different wording."}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

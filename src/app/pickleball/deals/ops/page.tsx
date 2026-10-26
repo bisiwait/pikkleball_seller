@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DealsOpsConsole } from "@/components/ops/deals-ops-console";
+import { TodayXPost } from "@/components/ops/today-x-post";
 import { SeoAutomationStatus } from "@/components/ops/seo-automation-status";
 import { getPickleballCatalogForMarket } from "@/lib/data/gears";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { prepareManualSocialPost } from "@/lib/share/auto-post";
 import { pickDealsForMarket } from "@/lib/share/deal-picks";
 import { buildAutoPostContent } from "@/lib/share/social-templates";
 
@@ -32,6 +34,8 @@ export default async function DealsOpsPage() {
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const dealsUrl = `${origin}/pickleball/deals?utm_source=pbprice&utm_medium=share&utm_campaign=deals`;
   const compareUrl = `${origin}/pickleball/compare?utm_source=pbprice&utm_medium=share&utm_campaign=compare`;
+
+  const todayPost = await prepareManualSocialPost(market);
 
   const suggestedDeals = deals.slice(0, 3).map((deal) => ({
     brand: deal.gear.brand,
@@ -64,6 +68,22 @@ export default async function DealsOpsPage() {
           <SeoAutomationStatus />
         </div>
       ) : null}
+
+      <div className="mt-6">
+        {todayPost ? (
+          <TodayXPost
+            gearSlug={todayPost.gearSlug}
+            postText={todayPost.postText}
+            isJapan={isJapan}
+          />
+        ) : (
+          <p className="rounded-xl border border-dashed border-zinc-300 bg-white px-4 py-6 text-sm text-zinc-600">
+            {isJapan
+              ? "今日投稿できる価格のあるパドルがありません。"
+              : "No priced paddle is ready to post today."}
+          </p>
+        )}
+      </div>
 
       <div className="mt-6">
         <DealsOpsConsole

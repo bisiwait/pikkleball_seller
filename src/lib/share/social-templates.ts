@@ -20,24 +20,27 @@ export function buildAutoPostContent(options: {
   discountPercent: number | null;
   pageUrl: string;
   market: SiteMarket;
+  displayName?: string;
 }): ShareContent {
   const price = formatPrice(options.effectivePrice, options.currency ?? "USD");
   const isJapan = options.market === "jp";
   const tags = socialHashtags(options.market);
+  const name =
+    options.displayName?.trim() || `${options.brand} ${options.model}`.trim();
 
   let headline: string;
   if (options.discountPercent != null && options.discountPercent > 0) {
     headline = isJapan
-      ? `【${options.discountPercent}%OFF】${options.brand} ${options.model} が ${price}`
-      : `${options.discountPercent}% OFF — ${options.brand} ${options.model} at ${price}`;
+      ? `【${options.discountPercent}%OFF】${name} が ${price}`
+      : `${options.discountPercent}% OFF — ${name} at ${price}`;
   } else if (options.couponCode) {
     headline = isJapan
-      ? `【クーポン】${options.brand} ${options.model} ${price}`
-      : `Coupon deal: ${options.brand} ${options.model} at ${price}`;
+      ? `【クーポン】${name} ${price}`
+      : `Coupon deal: ${name} at ${price}`;
   } else {
     headline = isJapan
-      ? `【最安値】${options.brand} ${options.model} ${price}`
-      : `Best price: ${options.brand} ${options.model} at ${price}`;
+      ? `【最安値】${name} ${price}`
+      : `Best price: ${name} at ${price}`;
   }
 
   const lines = [headline];

@@ -1,6 +1,8 @@
 import { pickNextAutoPostCandidate } from "@/lib/share/deal-picks";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import {
   clearOldestPostsIfNeeded,
+  getLatestSocialPostSince,
   getPostedSlugs,
   logSocialPost,
 } from "@/lib/share/social-post-log";
@@ -23,6 +25,93 @@ export interface AutoPostResult {
   postUrl?: string;
   tweetId?: string;
   reason?: string;
+}
+
+export interface ManualSocialPost {
+  gearSlug: string;
+  postText: string;
+  postUrl: string;
+  headline: string;
+}
+
+export function startOfTodayJstIso(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+  return new Date(`${year}-${month}-${day}T00:00:00+09:00`).toISOString();
+}
+
+/** Today's prepared post. Reuses the same copy until the next Japan date. */
+export async function prepareManualSocialPost(
+  market: SiteMarket,
+): Promise<ManualSocialPost | null> {
+  const postedToday = await getLatestSocialPostSince(
+    market,
+    "x",
+    startOfTodayJstIso(),
+  );
+  if (postedToday) {
+    const headline = postedToday.postText.split("\n")[0] ?? postedToday.postText;
+    return {
+      gearSlug: postedToday.gearSlug,
+      postText: postedToday.postText,
+      postUrl: postedToday.postUrl,
+      headline,
+    };
+  }
+
+  const gears = await getPickleballCatalogForMarket(market);
+  const postedSlugs = await getPostedSlugs(market, "x");
+  const candidate = pickNextAutoPostCandidate(gears, market, postedSlugs);
+  if (!candidate) return null;
+
+  const displayName =
+    market === "jp"
+      ? japanFacingName(candidate.gear.brand, candidate.gear.model)
+      : undefined;
+  const content = buildAutoPostContent({
+    brand: candidate.gear.brand,
+    model: candidate.gear.model,
+    effectivePrice: candidate.offer.effectivePrice,
+    currency: candidate.offer.currency,
+    couponCode: candidate.offer.couponCode,
+    discountPercent: candidate.discountPercent,
+    pageUrl: candidate.pageUrl,
+    market,
+    displayName,
+  });
+
+  return {
+    gearSlug: candidate.gear.slug,
+    postText: trimForX(content.body),
+    postUrl: candidate.pageUrl,
+    headline: content.headline,
+  };
+}
+
+export async function recordManualSocialPost(
+  market: SiteMarket,
+  gearSlug: string,
+): Promise<boolean> {
+  const prepared = await prepareManualSocialPost(market);
+  if (!prepared || prepared.gearSlug !== gearSlug) return false;
+
+  await logSocialPost({
+    gearSlug: prepared.gearSlug,
+    market,
+    platform: "x",
+    postText: prepared.postText,
+    postUrl: prepared.postUrl,
+    externalPostId: null,
+  });
+  await clearOldestPostsIfNeeded(market, "x");
+  return true;
 }
 
 export async function runAutoSocialPost(options: {
