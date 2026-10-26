@@ -19,18 +19,18 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const distribution = await runDistributionPing();
-    const after = request.nextUrl.searchParams.get("after");
+    const [distribution, jpSocial] = await Promise.all([
+      runDistributionPing(),
+      runAutoSocialPost({ market: "jp" }).catch((error: unknown) => ({
+        ok: false,
+        dryRun: false,
+        market: "jp" as const,
+        posted: false,
+        reason: error instanceof Error ? error.message : "social_post_failed",
+      })),
+    ]);
 
-    if (after === "intl-social") {
-      const social = await runAutoSocialPost({ market: "intl" });
-      return Response.json({
-        ...distribution,
-        intlSocial: social,
-      });
-    }
-
-    return Response.json(distribution);
+    return Response.json({ ...distribution, jpSocial });
   } catch (error) {
     const message = error instanceof Error ? error.message : "unknown_error";
     console.error("[cron/distribution]", message);

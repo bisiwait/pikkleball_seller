@@ -26,7 +26,11 @@ export function CatalogDiscoverySection() {
         <Link href="/pickleball/deals" className="font-medium text-emerald-700 hover:underline">
           セール一覧
         </Link>
-        もご利用ください。
+        もご利用ください。価格があるモデルは
+        <Link href="/pickleball/list" className="font-medium text-emerald-700 hover:underline">
+          全モデル一覧
+        </Link>
+        にまとまっています。
       </p>
       <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
         目的から探す

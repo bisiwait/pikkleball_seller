@@ -31,6 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     })),
     { path: "/pickleball/guide", changeFrequency: "daily", priority: 0.9 },
+    { path: "/pickleball/list", changeFrequency: "daily", priority: 0.8 },
     ...JP_GUIDES.map((guide) => ({
       path: `/pickleball/guide/${guide.slug}`,
       changeFrequency: "daily" as const,

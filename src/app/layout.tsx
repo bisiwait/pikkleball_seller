@@ -26,7 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const isJapan = market === "jp";
   const googleVerification =
-    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ?? "";
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+    "i9thrc0QL006aaoCJIg-l5GnVnIK0009sygQhmMg2S4";
 
   const title = isJapan
     ? "PBprice JP — ピックルボールパドル価格比較"

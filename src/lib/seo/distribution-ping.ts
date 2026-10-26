@@ -12,6 +12,7 @@ const STATIC_PATHS = [
   "/pickleball/compare",
   "/pickleball/brand",
   "/pickleball/guide",
+  "/pickleball/list",
   ...JP_BRAND_PAGES.map((page) => `/pickleball/brand/${page.slug}`),
   ...JP_GUIDES.map((guide) => `/pickleball/guide/${guide.slug}`),
   "/feed/deals.xml",
