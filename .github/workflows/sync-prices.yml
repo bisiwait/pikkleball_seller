@@ -1,9 +1,7 @@
 name: Sync Paddle Prices
 
+# Japan-only production: US Shopify / Amazon.com bootstrap not shown on site (manual runs only).
 on:
-  schedule:
-    # Every day at 00:00 UTC (09:00 JST)
-    - cron: "0 0 * * *"
   workflow_dispatch:
 
 concurrency:

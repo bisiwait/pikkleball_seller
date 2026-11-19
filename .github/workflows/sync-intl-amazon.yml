@@ -1,9 +1,7 @@
 name: Sync Amazon.com (PA-API)
 
+# Japan-only production: Amazon.com sync not used on jp.pbprice.com (manual runs only).
 on:
-  schedule:
-    # Daily 08:30 UTC — after JP sync and US Shopify price sync
-    - cron: "30 8 * * *"
   workflow_dispatch:
 
 concurrency:
