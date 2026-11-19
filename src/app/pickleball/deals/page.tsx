@@ -134,6 +134,23 @@ export default async function DealsPage() {
         siteMarket={market}
         pageType="catalog"
       />
+      {isJapan ? (
+        <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-500">
+          無料運用: 上の X / LINE から週2〜3回シェアするだけでOKです（有料の X
+          API は不要）。画像付きの下書きは
+          {showOpsLink ? (
+            <Link
+              href="/pickleball/deals/ops"
+              className="font-medium text-emerald-700 hover:underline"
+            >
+              今日のX投稿
+            </Link>
+          ) : (
+            "運用者向け ops ページ"
+          )}
+          でも用意しています。
+        </p>
+      ) : null}
 
       {deals.length === 0 ? (
         <div className="mt-10 rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
