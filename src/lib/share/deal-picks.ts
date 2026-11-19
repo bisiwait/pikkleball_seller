@@ -208,3 +208,45 @@ export function pickNextAutoPostCandidate(
 
   return candidates[0] ?? null;
 }
+
+/** Stable JST week bucket for rotating manual share picks. */
+export function weekIndexJst(now = new Date()): number {
+  const dayKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const noonJst = new Date(`${dayKey}T12:00:00+09:00`).getTime();
+  return Math.floor(noonJst / (7 * 24 * 60 * 60 * 1000));
+}
+
+/** Three brand-diverse picks that rotate weekly — for free X/LINE sharing. */
+export function pickWeeklySharePicks(
+  gears: GearWithPrices[],
+  market: SiteMarket,
+  count = 3,
+): DealPick[] {
+  const { picks } = pickDealsForMarket(gears, market, 48);
+  if (picks.length === 0) return [];
+
+  const start = weekIndexJst() % picks.length;
+  const selected: DealPick[] = [];
+  const seenBrands = new Set<string>();
+
+  for (let offset = 0; offset < picks.length && selected.length < count; offset += 1) {
+    const pick = picks[(start + offset) % picks.length]!;
+    const brand = pick.gear.brand.trim().toLowerCase();
+    if (seenBrands.has(brand)) continue;
+    seenBrands.add(brand);
+    selected.push({
+      ...pick,
+      pageUrl: pick.pageUrl.replace(
+        "utm_medium=auto",
+        "utm_medium=share&utm_campaign=weekly",
+      ),
+    });
+  }
+
+  return selected;
+}

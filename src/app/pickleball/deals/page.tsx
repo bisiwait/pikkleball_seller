@@ -17,7 +17,11 @@ import {
 } from "@/lib/share/social-templates";
 import { buildDealsItemListJsonLd } from "@/lib/seo/deals-jsonld";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
-import { pickDealsForMarket } from "@/lib/share/deal-picks";
+import { WeeklySharePicks } from "@/components/catalog/weekly-share-picks";
+import {
+  pickDealsForMarket,
+  pickWeeklySharePicks,
+} from "@/lib/share/deal-picks";
 
 export async function generateMetadata(): Promise<Metadata> {
   const market = await getSiteMarket();
@@ -55,6 +59,16 @@ export default async function DealsPage() {
   const isJapan = market === "jp";
   const gears = await getPickleballCatalogForMarket(market);
   const { picks: deals, mode: dealMode } = pickDealsForMarket(gears, market, 24);
+  const weeklySharePicks = isJapan ? pickWeeklySharePicks(gears, market) : [];
+  const validCompareSlugs = new Set(gears.map((gear) => gear.slug));
+  const shareWeekLabel = isJapan
+    ? new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(new Date())
+    : "";
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/deals?utm_source=gearcompare&utm_medium=share&utm_campaign=deals`;
   const digestShare = buildDealsDigestShareContent({
@@ -136,20 +150,17 @@ export default async function DealsPage() {
       />
       {isJapan ? (
         <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-500">
-          無料運用: 上の X / LINE から週2〜3回シェアするだけでOKです（有料の X
-          API は不要）。画像付きの下書きは
-          {showOpsLink ? (
-            <Link
-              href="/pickleball/deals/ops"
-              className="font-medium text-emerald-700 hover:underline"
-            >
-              今日のX投稿
-            </Link>
-          ) : (
-            "運用者向け ops ページ"
-          )}
-          でも用意しています。
+          無料運用: 下の「今週シェアする3本」から週2〜3回 X / LINE 投稿（有料 API
+          不要）。月1回は上の一覧シェアも。
         </p>
+      ) : null}
+
+      {isJapan ? (
+        <WeeklySharePicks
+          picks={weeklySharePicks}
+          validCompareSlugs={validCompareSlugs}
+          weekLabel={shareWeekLabel}
+        />
       ) : null}
 
       {deals.length === 0 ? (
@@ -178,6 +189,10 @@ export default async function DealsPage() {
               discountPercent: deal.discountPercent,
               pageUrl: deal.pageUrl.replace("utm_medium=auto", "utm_medium=share"),
               market,
+              displayName: isJapan
+                ? japanFacingName(deal.gear.brand, deal.gear.model)
+                : undefined,
+              retailerName: deal.offer.retailerName,
             });
             const discount = getDiscountPercent(deal.offer);
 

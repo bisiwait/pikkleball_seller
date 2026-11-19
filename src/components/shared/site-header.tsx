@@ -24,9 +24,13 @@ export async function SiteHeader() {
             </Link>
             <Link
               href="/pickleball/deals"
-              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+              className={
+                isJapanSite
+                  ? "rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                  : "text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+              }
             >
-              {isJapanSite ? "セール" : "Deals"}
+              {isJapanSite ? "今すぐ買う" : "Deals"}
             </Link>
             {isJapanSite ? (
               <Link
@@ -56,9 +60,13 @@ export async function SiteHeader() {
             </Link>
             <Link
               href="/pickleball/deals"
-              className="text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+              className={
+                isJapanSite
+                  ? "rounded-full bg-emerald-600 px-3 py-1 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+                  : "text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900"
+              }
             >
-              {isJapanSite ? "セール" : "Deals"}
+              {isJapanSite ? "今すぐ買う" : "Deals"}
             </Link>
             {isJapanSite ? (
               <Link
