@@ -1,0 +1,5 @@
+# slug,asin — required columns (header row required)
+# Optional: price_usd, in_stock (true/false/1/0). Omit price to keep existing DB values.
+# Lines starting with # are ignored.
+slug,asin,price_usd,in_stock
+example-gear-slug,B0CQ2EXAMPLE,199.99,true

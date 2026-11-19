@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amazon US ASIN 入力ヘルパー — PBprice</title>
+    <style>
+      :root {
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        color: #18181b;
+        background: #fafafa;
+      }
+      body {
+        max-width: 44rem;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 1.25rem;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e4e4e7;
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin: 1rem 0;
+      }
+      .notice {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-radius: 8px;
+        padding: 0.75rem 1rem;
+        font-size: 0.875rem;
+        color: #713f12;
+      }
+      .error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+      }
+      label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 600;
+        margin-top: 0.75rem;
+      }
+      input[type="text"],
+      input[type="number"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.5rem;
+        margin-top: 0.25rem;
+        border: 1px solid #d4d4d8;
+        border-radius: 6px;
+      }
+      button,
+      .btn {
+        display: inline-block;
+        margin-top: 0.5rem;
+        margin-right: 0.35rem;
+        padding: 0.55rem 1rem;
+        border-radius: 6px;
+        border: none;
+        background: #18181b;
+        color: #fff;
+        font-size: 0.9rem;
+        cursor: pointer;
+        text-decoration: none;
+      }
+      button.secondary,
+      a.secondary {
+        background: #fff;
+        color: #18181b;
+        border: 1px solid #d4d4d8;
+      }
+      button.next-primary {
+        display: block;
+        width: 100%;
+        max-width: 22rem;
+        margin: 1rem 0 0.5rem;
+        padding: 0.85rem 1rem;
+        font-size: 1rem;
+        background: #2563eb;
+      }
+      button.next-primary:hover {
+        background: #1d4ed8;
+      }
+      .hidden {
+        display: none;
+      }
+      #drop {
+        border: 2px dashed #a1a1aa;
+        padding: 2rem;
+        text-align: center;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      code {
+        font-size: 0.8rem;
+        background: #f4f4f5;
+        padding: 0.1rem 0.35rem;
+        border-radius: 4px;
+      }
+      .steps {
+        font-size: 0.875rem;
+        color: #52525b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Amazon.com ASIN 入力ヘルパー</h1>
+    <p class="steps">
+      手順: ① Amazon で探す → ② 見つかれば ASIN を貼る → ③
+      <strong>青い「次へ」</strong>（ASIN なしでも進めます）
+    </p>
+
+    <div id="loadSection" class="card">
+      <div id="drop">
+        <strong>amazon-us-asins.csv</strong> をドロップ（最新版を使う）<br />
+        <span style="font-size: 0.85rem; color: #71717a"
+          >1件目は JOOLA など Amazon に多いブランドから始まります</span
+        >
+      </div>
+      <input id="fileInput" type="file" accept=".csv,text/csv" class="hidden" />
+    </div>
+
+    <div id="workSection" class="card hidden">
+      <p id="progressText" style="font-size: 0.875rem; color: #71717a"></p>
+      <p><strong id="brandModel"></strong></p>
+      <p style="font-size: 0.875rem; color: #71717a" id="slugText"></p>
+
+      <button type="button" class="next-primary" id="nextBtn">
+        次のモデルへ（ASIN なしで OK）
+      </button>
+      <p style="font-size: 0.8rem; color: #71717a; margin: 0">
+        ショートカット: <kbd>N</kbd> = 次へ /
+        <kbd>S</kbd> = ASIN 保存して次へ
+      </p>
+
+      <div class="notice" style="margin-top: 1rem">
+        Amazon のタイトルは PBprice と違います。合わない・無い →
+        <strong>青ボタンで次へ</strong>。
+      </div>
+
+      <label for="customSearch">Amazon 検索キーワード</label>
+      <input id="customSearch" type="text" />
+      <button type="button" id="openSearch">Amazon で検索を開く</button>
+
+      <label for="asinInput">ASIN（見つかったときだけ）</label>
+      <input id="asinInput" type="text" placeholder="B0DQ5XXPML または /dp/ の URL" />
+      <p id="asinError" class="error hidden"></p>
+
+      <label for="priceInput">価格 USD（任意）</label>
+      <input id="priceInput" type="number" step="0.01" min="0" />
+
+      <div style="margin-top: 1rem">
+        <button type="button" id="saveBtn">ASIN を保存して次へ</button>
+        <button type="button" class="secondary" id="backBtn">戻る</button>
+      </div>
+      <div id="renderError" class="error hidden"></div>
+    </div>
+
+    <div id="doneSection" class="card hidden">
+      <p>一覧を最後まで進めました。</p>
+      <button type="button" id="downloadBtn">CSV をダウンロード</button>
+      <p class="steps" style="margin-top: 1rem">
+        <code
+          >npm run import:amazon-us-asins -- --file
+          scripts/data/amazon-us-asins.csv --apply --revalidate</code
+        >
+      </p>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "pbprice-amazon-asin-helper-v2";
+      const BRAND_PHRASES = {
+        Honolulu: "Honolulu Pickleball",
+        "Bread & Butter": "Bread and Butter",
+      };
+      const BRAND_PRIORITY = [
+        "JOOLA",
+        "Selkirk",
+        "CRBN",
+        "Paddletek",
+        "Gearbox",
+        "Wilson",
+        "Head",
+        "Franklin",
+        "Diadem",
+        "Six Zero",
+        "Vatic Pro",
+        "11SIX24",
+      ];
+
+      const state = { header: [], rows: [], index: 0, rawComments: [] };
+
+      const drop = document.getElementById("drop");
+      const fileInput = document.getElementById("fileInput");
+      const loadSection = document.getElementById("loadSection");
+      const workSection = document.getElementById("workSection");
+      const doneSection = document.getElementById("doneSection");
+
+      drop.addEventListener("click", () => fileInput.click());
+      drop.addEventListener("dragover", (e) => e.preventDefault());
+      drop.addEventListener("drop", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files[0]) loadFile(fileInput.files[0]);
+      });
+
+      function parseCsvLine(line) {
+        const fields = [];
+        let cur = "";
+        let q = false;
+        for (let i = 0; i < line.length; i++) {
+          const c = line[i];
+          if (c === '"') {
+            if (q && line[i + 1] === '"') {
+              cur += '"';
+              i++;
+            } else q = !q;
+            continue;
+          }
+          if (c === "," && !q) {
+            fields.push(cur);
+            cur = "";
+            continue;
+          }
+          cur += c;
+        }
+        fields.push(cur);
+        return fields;
+      }
+
+      function normalizeModel(model) {
+        return String(model || "")
+          .replace(/pickleball paddle/gi, " ")
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/\s+-\s+(?:standard|complete set|preorder).*$/gi, " ")
+          .replace(/\s+-\s+blemished\b/gi, " ")
+          .replace(/\bblemish(ed)?\b/gi, " ")
+          .replace(/\bwarranty paddle\b/gi, " ")
+          .replace(/&/g, " and ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function brandPhrase(brand) {
+        return BRAND_PHRASES[brand] || brand || "";
+      }
+
+      function defaultSearchQuery(brand, model) {
+        const b = brandPhrase(brand);
+        const m = normalizeModel(model);
+        return `${b} ${m} pickleball paddle`.replace(/\s+/g, " ").trim();
+      }
+
+      function sortRows(rows) {
+        return [...rows].sort((a, b) => {
+          const pa = BRAND_PRIORITY.indexOf(a.brand);
+          const pb = BRAND_PRIORITY.indexOf(b.brand);
+          const sa = pa === -1 ? 500 : pa;
+          const sb = pb === -1 ? 500 : pb;
+          if (sa !== sb) return sa - sb;
+          return String(a.model).localeCompare(String(b.model));
+        });
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              header: state.header,
+              rows: state.rows,
+              index: state.index,
+            }),
+          );
+        } catch (_) {
+          /* ignore */
+        }
+      }
+
+      function loadFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const text = String(reader.result || "");
+            state.rawComments = text.split(/\r?\n/).filter((l) => l.startsWith("#"));
+            state.header = null;
+            state.rows = [];
+            for (const line of text.split(/\r?\n/)) {
+              const raw = line.trim();
+              if (!raw || raw.startsWith("#")) continue;
+              const fields = parseCsvLine(raw);
+              if (!state.header) {
+                state.header = fields.map((h) =>
+                  h.toLowerCase().replace(/^\ufeff/, ""),
+                );
+                if (!state.header.includes("slug") || !state.header.includes("asin")) {
+                  throw new Error("CSV に slug と asin 列がありません");
+                }
+                continue;
+              }
+              const row = {};
+              state.header.forEach((h, i) => {
+                row[h] = fields[i] ?? "";
+              });
+              state.rows.push(row);
+            }
+            if (state.rows.length === 0) {
+              throw new Error("データ行が 0 件です");
+            }
+            state.rows = sortRows(state.rows);
+            state.index = 0;
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+              try {
+                const parsed = JSON.parse(saved);
+                if (parsed.rows?.length === state.rows.length) {
+                  state.index = Math.min(
+                    parsed.index ?? 0,
+                    state.rows.length - 1,
+                  );
+                  parsed.rows.forEach((savedRow, i) => {
+                    if (savedRow.slug === state.rows[i]?.slug && savedRow.asin) {
+                      state.rows[i].asin = savedRow.asin;
+                      if (savedRow.price_usd) state.rows[i].price_usd = savedRow.price_usd;
+                    }
+                  });
+                }
+              } catch (_) {
+                /* ignore */
+              }
+            }
+            loadSection.classList.add("hidden");
+            workSection.classList.remove("hidden");
+            doneSection.classList.add("hidden");
+            renderRow();
+          } catch (err) {
+            alert(err.message || String(err));
+          }
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      function normalizeAsin(raw) {
+        const t = String(raw || "").trim();
+        if (!t) return "";
+        const m = t.match(/\/dp\/([A-Z0-9]{10})/i);
+        if (m) return m[1].toUpperCase();
+        if (/^[A-Z0-9]{10}$/i.test(t)) return t.toUpperCase();
+        return "";
+      }
+
+      function goNext(saveAsin) {
+        document.getElementById("asinError").classList.add("hidden");
+        const row = state.rows[state.index];
+        if (saveAsin) {
+          const asin = normalizeAsin(document.getElementById("asinInput").value);
+          if (!asin) {
+            const el = document.getElementById("asinError");
+            el.textContent =
+              "ASIN が読み取れません。10文字（B0…）か amazon.com/dp/… の URL を貼ってください。無い場合は青い「次へ」を押してください。";
+            el.classList.remove("hidden");
+            return;
+          }
+          row.asin = asin;
+          const price = document.getElementById("priceInput").value.trim();
+          if (price) row.price_usd = price;
+        }
+        state.index += 1;
+        persist();
+        renderRow();
+      }
+
+      function renderRow() {
+        document.getElementById("renderError").classList.add("hidden");
+        try {
+          if (state.index >= state.rows.length) {
+            workSection.classList.add("hidden");
+            doneSection.classList.remove("hidden");
+            return;
+          }
+          const row = state.rows[state.index];
+          const filled = state.rows.filter((r) => String(r.asin || "").trim()).length;
+          document.getElementById("progressText").textContent =
+            `${state.index + 1} / ${state.rows.length}（ASIN 入力済み ${filled} 件）`;
+          document.getElementById("brandModel").textContent =
+            `${row.brand || ""} — ${row.model || ""}`;
+          document.getElementById("slugText").textContent = `slug: ${row.slug || ""}`;
+
+          const q =
+            defaultSearchQuery(row.brand, row.model) ||
+            String(row.brand || "") + " pickleball paddle";
+          document.getElementById("customSearch").value = q;
+          document.getElementById("asinInput").value = row.asin || "";
+          document.getElementById("priceInput").value = row.price_usd || "";
+          document.getElementById("asinError").classList.add("hidden");
+        } catch (err) {
+          const el = document.getElementById("renderError");
+          el.textContent = err.message || String(err);
+          el.classList.remove("hidden");
+        }
+      }
+
+      function openAmazon() {
+        const q = document.getElementById("customSearch").value.trim();
+        if (!q) return;
+        window.open(
+          "https://www.amazon.com/s?k=" + encodeURIComponent(q),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      }
+
+      document.getElementById("nextBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        goNext(false);
+      });
+      document.getElementById("saveBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        goNext(true);
+      });
+      document.getElementById("backBtn").addEventListener("click", (e) => {
+        e.preventDefault();
+        if (state.index > 0) {
+          state.index -= 1;
+          persist();
+          renderRow();
+        }
+      });
+      document.getElementById("openSearch").addEventListener("click", (e) => {
+        e.preventDefault();
+        openAmazon();
+      });
+
+      document.getElementById("downloadBtn").addEventListener("click", () => {
+        const lines = [...state.rawComments];
+        if (!lines.length) lines.push("# amazon-us-asins export");
+        lines.push(state.header.join(","));
+        for (const row of state.rows) {
+          const fields = state.header.map((h) => {
+            const v = String(row[h] ?? "");
+            if (/[",\n]/.test(v)) return `"${v.replace(/"/g, '""')}"`;
+            return v;
+          });
+          lines.push(fields.join(","));
+        }
+        const blob = new Blob([lines.join("\n") + "\n"], { type: "text/csv" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "amazon-us-asins.csv";
+        a.click();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (workSection.classList.contains("hidden")) return;
+        if (e.target.tagName === "INPUT" && e.key !== "Enter") return;
+        if (e.key === "n" || e.key === "N") {
+          e.preventDefault();
+          goNext(false);
+        }
+        if (e.key === "s" || e.key === "S") {
+          e.preventDefault();
+          goNext(true);
+        }
+      });
+    </script>
+  </body>
+</html>

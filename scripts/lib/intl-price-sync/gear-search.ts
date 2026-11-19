@@ -31,8 +31,9 @@ function modelCoreFromGear(gear: MasterGearRecord): string {
     .replace(/pickleball paddle/gi, " ")
     .replace(/\([^)]*\)/g, " ")
     .replace(/\s+-\s+(?:standard|complete set|preorder).*$/gi, " ")
+    .replace(/\s+-\s+blemished\b/gi, " ")
+    .replace(/\bblemish(ed)?\b/gi, " ")
     .replace(/&/g, " and ")
-    .replace(/\b(\d+(?:\.\d+)?)\s*mm\b/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
 }

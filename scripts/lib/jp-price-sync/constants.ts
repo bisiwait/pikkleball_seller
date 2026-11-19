@@ -7,7 +7,7 @@ export const MIN_JP_PADDLE_PRICE_YEN = 10000;
 export const AMAZON_API_DELAY_MS = 1100;
 
 /** Pause between Rakuten Ichiba API calls (stay under rate limits). */
-export const RAKUTEN_API_DELAY_MS = 900;
+export const RAKUTEN_API_DELAY_MS = 1800;
 
 /** Max search keywords tried per gear when earlier queries return no listings. */
 export const JP_SEARCH_KEYWORD_MAX = 3;

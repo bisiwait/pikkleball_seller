@@ -12,9 +12,12 @@ function normalizeModelForAmazonSearch(model: string): string {
     .replace(/pickleball paddle/gi, " ")
     .replace(/\([^)]*\)/g, " ")
     .replace(/\s+-\s+(?:standard|complete set|preorder).*$/gi, " ")
+    .replace(/\s+-\s+blemished\b/gi, " ")
+    .replace(/\bblemish(ed)?\b/gi, " ")
+    .replace(/\bwarranty paddle\b/gi, " ")
+    .replace(/\bdual-signature\b/gi, " ")
     .replace(/&/g, " and ")
     .replace(/\bsword\s+and\s+shield\b/gi, "Sword Shield")
-    .replace(/\b(\d+(?:\.\d+)?)\s*mm\b/gi, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -32,4 +35,34 @@ export function buildUsAmazonSearchKeyword(gear: MasterGearRecord): string {
 
 export function sanitizeAmazonSearchKeyword(keyword: string): string {
   return keyword.replace(/&/g, " and ").replace(/\s+/g, " ").trim();
+}
+
+/** Alternate queries when the primary Amazon search misses (helper UI, ops). */
+export function buildUsAmazonSearchKeywordVariants(
+  gear: MasterGearRecord,
+): string[] {
+  const modelCore = normalizeModelForAmazonSearch(gear.model);
+  const brand = brandPhraseForAmazonSearch(gear.brand);
+  const primary = buildUsAmazonSearchKeyword(gear);
+  const seen = new Set<string>();
+  const variants: string[] = [];
+
+  const push = (value: string) => {
+    const q = sanitizeAmazonSearchKeyword(value);
+    if (!q || seen.has(q.toLowerCase())) return;
+    seen.add(q.toLowerCase());
+    variants.push(q);
+  };
+
+  push(primary);
+  push(`${brand} ${modelCore}`);
+  const tokens = modelCore.split(/\s+/).filter(Boolean);
+  if (tokens.length > 4) {
+    push(`${brand} ${tokens.slice(0, 4).join(" ")} pickleball paddle`);
+  }
+  if (tokens.length > 2) {
+    push(`${brand} ${tokens.slice(0, 2).join(" ")} paddle`);
+  }
+
+  return variants;
 }

@@ -157,6 +157,20 @@ async function loadRetailerByName(
   return data as DbRetailer;
 }
 
+async function searchWithRateLimitRetry<T>(search: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      return await search();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!message.includes("429") || attempt === 3) throw error;
+      await sleep(6000 * (attempt + 1));
+    }
+  }
+
+  throw new Error("Rakuten search failed: HTTP 429");
+}
+
 async function syncMarketplaceByGearSearch(
   supabase: SupabaseClient,
   gears: MasterGearRecord[],
@@ -204,11 +218,11 @@ async function syncMarketplaceByGearSearch(
           await sleep(input.delayMs);
         }
 
-        const candidates = await input.search(keywords[keywordIndex]);
+        const candidates = await searchWithRateLimitRetry(
+          () => input.search(keywords[keywordIndex]),
+        );
         picked = pickBestListingMatch(candidates, gear, gears);
         if (picked) break;
-        // Listings returned but none matched — extra keywords rarely help.
-        if (candidates.length > 0) break;
       }
 
       if (picked) {

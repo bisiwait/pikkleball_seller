@@ -88,13 +88,25 @@ export async function searchRakutenProducts(
   });
 
   const response = await fetch(`${SEARCH_ENDPOINT}?${params.toString()}`, {
-    headers: { Accept: "application/json", "User-Agent": "PBPrice/1.0" },
+    headers: {
+      Accept: "application/json",
+      "User-Agent": "PBPrice/1.0",
+      Origin: "https://jp.pbprice.com",
+      Referer: "https://jp.pbprice.com/",
+      accessKey: config.accessKey,
+    },
   });
 
-  const body = (await response.json()) as RakutenSearchResponse;
+  const body = (await response.json()) as RakutenSearchResponse & {
+    errors?: { errorMessage?: string };
+  };
 
-  if (!response.ok || body.error) {
-    const message = body.error_description ?? body.error ?? `HTTP ${response.status}`;
+  if (!response.ok || body.error || body.errors?.errorMessage) {
+    const message =
+      body.error_description ??
+      body.error ??
+      body.errors?.errorMessage ??
+      `HTTP ${response.status}`;
     throw new Error(`Rakuten search failed: ${message}`);
   }
 

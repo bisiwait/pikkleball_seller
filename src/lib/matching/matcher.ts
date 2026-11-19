@@ -158,13 +158,35 @@ const VARIANT_TOKENS = [
   "elongated",
   "widebody",
   "lightweight",
+  "infinity",
+  "max",
 ] as const;
+
+const KATAKANA_VARIANT_TOKENS: Record<(typeof VARIANT_TOKENS)[number], string[]> = {
+  pro: ["プロ"],
+  control: ["コントロール"],
+  power: ["パワー"],
+  elongated: ["イロンゲイテッド", "エロンゲーテッド"],
+  widebody: ["ワイドボディ", "ワイドボディー"],
+  lightweight: ["ライトウェイト", "軽量"],
+  infinity: ["インフィニティ", "∞"],
+  max: ["マックス"],
+};
+
+/** 「プロ仕様」is marketing copy, not the Pro model. */
+function textHasKatakanaVariant(text: string, hint: string): boolean {
+  if (hint === "プロ") return /プロ(?!仕様)/.test(text);
+  return text.includes(hint);
+}
 
 function extractVariantTokens(text: string): Set<string> {
   const lower = stripDiacritics(text).toLowerCase();
   const found = new Set<string>();
   for (const token of VARIANT_TOKENS) {
     if (new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i").test(lower)) {
+      found.add(token);
+    }
+    if ((KATAKANA_VARIANT_TOKENS[token] ?? []).some((hint) => textHasKatakanaVariant(text, hint))) {
       found.add(token);
     }
   }
@@ -227,7 +249,9 @@ export function extractThicknessMm(text: string): number | null {
     if (Number.isFinite(value)) return value;
   }
 
-  const compact = text.match(/\b(?:hybrid|pro|max)[\s-]*(\d{2}(?:\.\d)?)\b/i);
+  const compact = text.match(
+    /(?:hybrid|pro|max|standard|std)[\s-]*(\d{2}(?:\.\d)?)/i,
+  );
   if (compact) {
     const value = Number(compact[1]);
     if (Number.isFinite(value) && value >= 8 && value <= 22) return value;

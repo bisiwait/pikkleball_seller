@@ -11,7 +11,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { config as loadEnv } from "dotenv";
 import {
+  extractThicknessMm,
   matchExternalProduct,
+  variantTokensCompatible,
   type ExternalProductInput,
   type MasterGearRecord,
 } from "../src/lib/matching/matcher";
@@ -198,6 +200,43 @@ async function main() {
 
   if (coralProVsHybrid.tier !== "unmatched" || coralProVsHybrid.score > 0) {
     console.error("Expected Coral Pro listing to reject Coral Hybrid-only catalog.");
+    process.exit(1);
+  }
+
+  const wideMarketingTitle =
+    "【正規代理店】シックスゼロ コーラル ワイドボディ 16mm ピックルボール パドル Six Zero Coral Widebody プロ仕様 USAP認定";
+  const realProWideTitle =
+    "シックスゼロ Coral Pro Widebody 16mm コーラルプロ ワイドボディ ピックルボール パドル";
+
+  if (variantTokensCompatible(wideMarketingTitle, "Coral Pro 16mm")) {
+    console.error("Expected プロ仕様 Widebody listing to reject Coral Pro.");
+    process.exit(1);
+  }
+  if (variantTokensCompatible(wideMarketingTitle, "Coral Pro Widebody 16mm")) {
+    console.error("Expected プロ仕様 Widebody listing to reject Coral Pro Widebody.");
+    process.exit(1);
+  }
+  if (!variantTokensCompatible(wideMarketingTitle, "Coral Widebody 16mm")) {
+    console.error("Expected プロ仕様 Widebody listing to match Coral Widebody.");
+    process.exit(1);
+  }
+  if (!variantTokensCompatible(realProWideTitle, "Coral Pro Widebody 16mm")) {
+    console.error("Expected Coral Pro Widebody listing to match Coral Pro Widebody.");
+    process.exit(1);
+  }
+
+  const iconMaxTitle =
+    "ダイアデム DIADEM ピックルボール パドル ICON IN MAX アイコンインフィニティマックス TPA011";
+  if (variantTokensCompatible(iconMaxTitle, "Icon 16mm")) {
+    console.error("Expected Icon Infinity Max listing to reject Icon 16mm.");
+    process.exit(1);
+  }
+
+  const standard19 = extractThicknessMm(
+    "WARRIOR BLUCORE STANDARD19 TPA019",
+  );
+  if (standard19 !== 19) {
+    console.error(`Expected STANDARD19 to be 19mm, got ${standard19}`);
     process.exit(1);
   }
 
