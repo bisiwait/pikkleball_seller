@@ -85,6 +85,7 @@ export async function prepareManualSocialPost(
     pageUrl: candidate.pageUrl,
     market,
     displayName,
+    retailerName: candidate.offer.retailerName,
   });
 
   return {
@@ -134,6 +135,10 @@ export async function runAutoSocialPost(options: {
     };
   }
 
+  const displayName =
+    market === "jp"
+      ? japanFacingName(candidate.gear.brand, candidate.gear.model)
+      : undefined;
   const content = buildAutoPostContent({
     brand: candidate.gear.brand,
     model: candidate.gear.model,
@@ -143,6 +148,8 @@ export async function runAutoSocialPost(options: {
     discountPercent: candidate.discountPercent,
     pageUrl: candidate.pageUrl,
     market,
+    displayName,
+    retailerName: candidate.offer.retailerName,
   });
 
   const postText = trimForX(content.body);

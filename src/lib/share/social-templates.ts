@@ -11,6 +11,13 @@ export function socialHashtags(market: SiteMarket): string {
   return HASHTAGS[market];
 }
 
+function shortenJpRetailerForPost(name: string): string {
+  if (name.includes("楽天")) return "楽天";
+  if (name.includes("Amazon")) return "Amazon.co.jp";
+  if (name.includes("Yahoo")) return "Yahoo";
+  return name;
+}
+
 export function buildAutoPostContent(options: {
   brand: string;
   model: string;
@@ -21,6 +28,7 @@ export function buildAutoPostContent(options: {
   pageUrl: string;
   market: SiteMarket;
   displayName?: string;
+  retailerName?: string | null;
 }): ShareContent {
   const price = formatPrice(options.effectivePrice, options.currency ?? "USD");
   const isJapan = options.market === "jp";
@@ -38,9 +46,16 @@ export function buildAutoPostContent(options: {
       ? `【クーポン】${name} ${price}`
       : `Coupon deal: ${name} at ${price}`;
   } else {
-    headline = isJapan
-      ? `【最安値】${name} ${price}`
-      : `Best price: ${name} at ${price}`;
+    const retailerTag =
+      isJapan && options.retailerName
+        ? shortenJpRetailerForPost(options.retailerName)
+        : null;
+    headline =
+      isJapan && retailerTag
+        ? `【${retailerTag}】${name} ${price}`
+        : isJapan
+          ? `【最安値】${name} ${price}`
+          : `Best price: ${name} at ${price}`;
   }
 
   const lines = [headline];

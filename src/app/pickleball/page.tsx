@@ -4,6 +4,11 @@ import { Suspense } from "react";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { TodayBuys } from "@/components/catalog/today-buys";
 import { CatalogDiscoverySection } from "@/components/catalog/catalog-discovery-section";
+import { JpComparePresets } from "@/components/catalog/jp-compare-presets";
+import {
+  JP_COMPARE_PRESETS,
+  type JpComparePreset,
+} from "@/lib/seo/jp-compare-presets";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { resolveCatalogView } from "@/lib/catalog/catalog-index";
@@ -69,7 +74,13 @@ export default async function PickleballCatalogPage({
   const availableBrands = getAvailableBrands(allGears);
   const brandsWithInventory = [...getBrandsWithInventory(allGears)];
   const todayBuys = isJapanSite
-    ? pickDealsForMarket(allGears, market, 4).picks
+    ? pickDealsForMarket(allGears, market, 6).picks
+    : [];
+  const slugSet = new Set(allGears.map((gear) => gear.slug));
+  const comparePresets: JpComparePreset[] = isJapanSite
+    ? JP_COMPARE_PRESETS.filter((preset) =>
+        preset.slugs.every((item) => slugSet.has(item)),
+      )
     : [];
 
   return (
@@ -108,6 +119,8 @@ export default async function PickleballCatalogPage({
       </div>
 
       {isJapanSite ? <TodayBuys picks={todayBuys} /> : null}
+
+      {isJapanSite ? <JpComparePresets presets={comparePresets} /> : null}
 
       <CatalogDiscoverySection />
 

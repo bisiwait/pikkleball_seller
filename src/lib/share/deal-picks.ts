@@ -196,6 +196,9 @@ export function pickNextAutoPostCandidate(
     const bDiscount = b.discountPercent ?? 0;
     if (aDiscount !== bDiscount) return bDiscount - aDiscount;
     if (market === "jp") {
+      const aRakuten = a.offer.retailerName.includes("楽天") ? 1 : 0;
+      const bRakuten = b.offer.retailerName.includes("楽天") ? 1 : 0;
+      if (aRakuten !== bRakuten) return bRakuten - aRakuten;
       const aRetailers = countComparableJpPrices(a.gear);
       const bRetailers = countComparableJpPrices(b.gear);
       if (aRetailers !== bRetailers) return bRetailers - aRetailers;

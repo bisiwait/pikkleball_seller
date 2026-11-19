@@ -32,7 +32,8 @@ Google / Bing の sitemap ping API は廃止・制限されています。**Sear
 
 | 施策 | 内容 |
 |------|------|
-| **X（日本語 or 英語）** | `/pickleball/deals` の「シェア用テキスト」をコピーして週2〜3投稿。ハッシュタグ例: `#ピックルボール #pickleball` |
+| **X 自動投稿（本番）** | Vercel Cron が **毎日 18:00 JST** 頃 `POST /api/cron/social-post?market=jp` を実行。`X_API_*` 4キーが Vercel Production にあること |
+| **X（手動）** | `/pickleball/deals` の「シェア用テキスト」をコピーして週2〜3投稿。ハッシュタグ例: `#ピックルボール #pickleball` |
 | **コート** | タイ在住ならコート掲示板・LINE グループに「国内価格比較」1行 + URL（スパムにならない程度） |
 | **比較 URL** | 人気2本の `/pickleball/compare?slugs=a,b` を1本投稿（検索意図に近い） |
 | **価格 sync** | `npm run sync:jp` を月1〜2回（鮮度は SEO の間接要因） |

@@ -29,6 +29,7 @@ import {
 import { formatPrice, formatPriceRange, formatShippingEstimate } from "@/lib/format";
 import { getMarketPublicUrl, getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
+import { buildDealPageUrl } from "@/lib/share/deal-picks";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
 import { findJpBrandPageByName } from "@/lib/seo/jp-brand-pages";
 import { japaneseSearchName } from "@/lib/seo/jp-search-name";
@@ -180,6 +181,9 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const comparisonPrices = filterMonetizedPrices(gear.gear_prices, market);
   const requestHeaders = await headers();
   const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
+  const sharePageUrl = isJapanSite
+    ? buildDealPageUrl(slug, market)
+    : pageUrl;
   const shareContent =
     bestOffer != null
       ? buildGearShareContent({
@@ -188,7 +192,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           effectivePrice: bestOffer.effectivePrice,
           currency: bestOffer.currency,
           couponCode: bestOffer.couponCode,
-          pageUrl,
+          pageUrl: sharePageUrl,
           market,
         })
       : null;

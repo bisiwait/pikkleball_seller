@@ -121,6 +121,7 @@ npm run check:affiliate-env
 | UTC | パス | 内容 |
 |-----|------|------|
 | 01:00 | `/api/cron/distribution` | IndexNow（jp のみ） |
+| 09:00 | `/api/cron/social-post?market=jp` | 日本向け X 1 日 1 投稿（`X_API_*` 要） |
 
 <details>
 <summary>海外版（停止中・参照用）</summary>
