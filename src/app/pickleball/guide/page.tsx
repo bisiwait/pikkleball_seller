@@ -44,6 +44,17 @@ export default async function JpGuideIndexPage() {
       <p className="mt-3 leading-relaxed text-zinc-600">
         日本でよく検索される切り口ごとに、楽天市場・Amazon.co.jpで今買えるモデルだけを分けています。
       </p>
+      <div className="mt-6 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+        <Link
+          href="/pickleball/guide/unyou"
+          className="font-semibold text-emerald-900 hover:underline"
+        >
+          無料で売上を伸ばす運用（Search Console・週次シェアの手順）
+        </Link>
+        <p className="mt-1 text-sm text-zinc-600">
+          GitHub 不要。初回5分分＋週15分のチェックリストです。
+        </p>
+      </div>
       <ul className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
         {JP_GUIDES.map((guide) => (
           <li key={guide.slug}>

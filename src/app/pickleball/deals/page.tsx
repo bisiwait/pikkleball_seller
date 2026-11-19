@@ -151,7 +151,13 @@ export default async function DealsPage() {
       {isJapan ? (
         <p className="mt-2 max-w-2xl text-xs leading-relaxed text-zinc-500">
           無料運用: 下の「今週シェアする3本」から週2〜3回 X / LINE 投稿（有料 API
-          不要）。月1回は上の一覧シェアも。
+          不要）。
+          <Link
+            href="/pickleball/guide/unyou"
+            className="ml-1 font-medium text-emerald-700 hover:underline"
+          >
+            運用のしかた（検索登録の手順）
+          </Link>
         </p>
       ) : null}
 
