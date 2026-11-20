@@ -7,6 +7,8 @@ interface ProductJsonLdInput {
   imageUrl: string | null;
   pageUrl: string;
   offer: LowestOffer | null;
+  /** Absolute URL to `/api/redirect/{priceId}` for the lowest offer. */
+  offerRedirectUrl?: string | null;
   /** Japanese query name. English brand + model stays as alternateName. */
   name?: string;
 }
@@ -22,7 +24,7 @@ export function buildProductJsonLd(input: ProductJsonLdInput): object {
           price: input.offer.effectivePrice,
           priceCurrency: input.offer.currency,
           availability: "https://schema.org/InStock",
-          url: input.pageUrl,
+          url: input.offerRedirectUrl ?? input.pageUrl,
           seller: {
             "@type": "Organization",
             name: input.offer.retailerName,

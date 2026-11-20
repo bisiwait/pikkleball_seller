@@ -7,7 +7,8 @@ import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { MobileBuyBar } from "@/components/detail/mobile-buy-bar";
-import { PaddleProfile } from "@/components/detail/paddle-profile";
+import { PaddleFeatureSection } from "@/components/detail/paddle-feature-section";
+import { ProductRelatedLinks } from "@/components/detail/product-related-links";
 import { PriceComparisonTable } from "@/components/detail/price-comparison-table";
 import { SimilarPaddles } from "@/components/detail/similar-paddles";
 import { SpecTable } from "@/components/detail/spec-table";
@@ -21,8 +22,13 @@ import {
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { findSimilarPaddleSlugMatches, type SimilarPaddleMatch } from "@/lib/catalog/paddle-similarity";
 import {
+  selectSameBrandPaddles,
+  selectSimilarPricePaddles,
+} from "@/lib/catalog/related-paddles";
+import {
   getGearBySlug,
   getGearsBySlugs,
+  getPickleballCatalogForMarket,
   getPickleballSimilarityIndex,
   getPickleballSlugs,
 } from "@/lib/data/gears";
@@ -127,9 +133,10 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const market = await getSiteMarket();
   const destination = await getDestinationCountry();
   const isJapanSite = market === "jp";
-  const [gear, similarityIndex] = await Promise.all([
+  const [gear, similarityIndex, catalog] = await Promise.all([
     getGearBySlug(slug),
     getPickleballSimilarityIndex(),
+    getPickleballCatalogForMarket(market),
   ]);
 
   if (!gear) {
@@ -184,6 +191,47 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const sharePageUrl = isJapanSite
     ? buildDealPageUrl(slug, market)
     : pageUrl;
+  const sameBrandLinks = selectSameBrandPaddles(
+    gear,
+    catalog,
+    destination,
+    market,
+    4,
+  );
+  const excludeSlugs = new Set([
+    gear.slug,
+    ...sameBrandLinks.map((link) => link.slug),
+  ]);
+  let similarPriceLinks = selectSimilarPricePaddles(
+    gear,
+    catalog,
+    bestOffer?.effectivePrice,
+    destination,
+    market,
+    excludeSlugs,
+    4,
+  );
+  while (
+    sameBrandLinks.length + similarPriceLinks.length < 4 &&
+    similarPriceLinks.length < 12
+  ) {
+    similarPriceLinks = selectSimilarPricePaddles(
+      gear,
+      catalog,
+      bestOffer?.effectivePrice,
+      destination,
+      market,
+      excludeSlugs,
+      similarPriceLinks.length + 2,
+    );
+  }
+
+  const origin = getMarketPublicUrl(market).replace(/\/$/, "");
+  const offerRedirectUrl =
+    bestOffer != null
+      ? `${origin}/api/redirect/${bestOffer.priceId}`
+      : null;
+
   const shareContent =
     bestOffer != null
       ? buildGearShareContent({
@@ -211,6 +259,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
               imageUrl: gear.image_url,
               pageUrl,
               offer: bestOffer,
+              offerRedirectUrl,
             }),
           ),
         }}
@@ -371,7 +420,7 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
       </div>
 
       <div className="mt-10">
-        <PaddleProfile
+        <PaddleFeatureSection
           brand={gear.brand}
           model={gear.model}
           specs={gear.specs}
@@ -409,6 +458,13 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           gearSlug={gear.slug}
         />
       </div>
+
+      <ProductRelatedLinks
+        brandName={gear.brand}
+        sameBrand={sameBrandLinks}
+        similarPrice={similarPriceLinks}
+        siteMarket={market}
+      />
 
       <SimilarPaddles
         currentGear={gear}
