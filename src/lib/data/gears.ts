@@ -3,6 +3,7 @@ import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { isPickleballPaddleGear } from "@/lib/catalog/paddle-listing";
+import { isIndexablePickleballProductPage } from "@/lib/seo/indexable-product";
 import { getSiteMarket } from "@/lib/market/server";
 import {
   inferRetailerMarket,
@@ -211,7 +212,7 @@ async function fetchPickleballSlugs(): Promise<string[]> {
 
   const { data, error } = await supabase
     .from("gears")
-    .select("slug")
+    .select("slug, brand, model, specs")
     .eq("sport_id", "pickleball")
     .order("brand")
     .order("model");
@@ -222,13 +223,21 @@ async function fetchPickleballSlugs(): Promise<string[]> {
   }
 
   return (data ?? [])
+    .filter((row) =>
+      isIndexablePickleballProductPage({
+        brand: String(row.brand ?? ""),
+        model: String(row.model ?? ""),
+        slug: String(row.slug ?? ""),
+        specs: (row.specs as Record<string, unknown> | null) ?? null,
+      }),
+    )
     .map((row) => String(row.slug ?? "").trim())
     .filter(Boolean);
 }
 
 const getCachedPickleballSlugs = unstable_cache(
   async () => fetchPickleballSlugs(),
-  ["pickleball-slugs"],
+  ["pickleball-slugs-v2"],
   { revalidate: 300, tags: [CACHE_TAGS.gears, CACHE_TAGS.slugs] },
 );
 
@@ -283,7 +292,7 @@ async function fetchGearBySlugForMarket(
     normalizeGear(data as unknown as Record<string, unknown>),
     market,
   );
-  if (!isPickleballPaddleGear(gear)) return null;
+  if (!isIndexablePickleballProductPage(gear)) return null;
 
   return gear;
 }
