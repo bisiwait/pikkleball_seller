@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getPickleballCatalog } from "@/lib/data/gears";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { GuidePaddleList } from "@/components/guide/guide-paddle-list";
 import { selectGuidePaddles } from "@/lib/seo/jp-guide-paddles";
 import { findJpGuide, JP_GUIDES } from "@/lib/seo/jp-guides";
 
@@ -88,34 +89,7 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
       <p className="mt-2 text-sm text-zinc-500">
         掲載は{paddles.length}モデル。{guide.note}
       </p>
-      <ul className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
-        {paddles.map((paddle) => (
-          <li key={paddle.slug}>
-            <Link
-              href={`/pickleball/${paddle.slug}`}
-              className="flex items-start justify-between gap-4 px-5 py-4 hover:bg-emerald-50"
-            >
-              <span>
-                <span className="block font-semibold text-zinc-900">
-                  {paddle.jaName ?? `${paddle.brand} ${paddle.model}`}
-                </span>
-                <span className="mt-1 block text-sm text-zinc-500">
-                  {paddle.brand} · {paddle.retailerName}
-                  {paddle.thickness != null ? ` · ${paddle.thickness}mm` : ""}
-                </span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="block font-semibold text-emerald-700">
-                  {paddle.priceLabel}
-                </span>
-                <span className="mt-1 block text-xs font-medium text-emerald-700">
-                  価格を見る
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <GuidePaddleList paddles={paddles} />
       <p className="mt-8 text-sm text-zinc-600">
         <Link href="/pickleball/brand" className="font-medium text-emerald-700 hover:underline">
           ブランド別の価格

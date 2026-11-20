@@ -8,7 +8,8 @@ export type AffiliatePageType =
   | "catalog"
   | "compare"
   | "mobile_bar"
-  | "price_table";
+  | "price_table"
+  | "guide";
 
 interface AffiliateLinkProps {
   priceId: string;

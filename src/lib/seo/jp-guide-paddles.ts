@@ -15,6 +15,7 @@ export interface GuidePaddle {
   jaName: string | null;
   price: number;
   priceLabel: string;
+  priceId: string;
   retailerName: string;
   playStyle: string | null;
   thickness: number | null;
@@ -48,6 +49,7 @@ function toGuidePaddle(gear: GearWithPrices): GuidePaddle | null {
     jaName: japaneseSearchName(gear.brand, gear.model),
     price: offer.effectivePrice,
     priceLabel: formatPrice(offer.effectivePrice, offer.currency),
+    priceId: offer.priceId,
     retailerName: offer.retailerName,
     playStyle: profile.playStyle,
     thickness: thicknessMm(gear),
