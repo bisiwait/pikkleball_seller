@@ -175,7 +175,7 @@ async function fetchPickleballGears(): Promise<GearWithPrices[]> {
   );
 }
 
-const getCachedPickleballGears = unstable_cache(
+export const getCachedPickleballGears = unstable_cache(
   async () => fetchPickleballGears(),
   ["pickleball-gears"],
   { revalidate: 300, tags: [CACHE_TAGS.gears] },
@@ -334,7 +334,7 @@ async function fetchGearsBySlugsForMarket(
       normalizeGear(row as unknown as Record<string, unknown>),
       market,
     );
-    if (!isPickleballPaddleGear(gear)) continue;
+    if (!isIndexablePickleballProductPage(gear)) continue;
     if (market === "jp" && gear.gear_prices.length === 0) continue;
     bySlug.set(gear.slug, gear);
   }
@@ -342,6 +342,53 @@ async function fetchGearsBySlugsForMarket(
   return unique
     .map((slug) => bySlug.get(slug))
     .filter((gear): gear is GearWithPrices => gear != null);
+}
+
+export async function fetchGearsByBrandForMarket(
+  brand: string,
+  excludeSlug: string,
+  market: SiteMarket,
+  limit = 32,
+): Promise<GearWithPrices[]> {
+  const supabase = createAdminClient();
+
+  const primary = await supabase
+    .from("gears")
+    .select(GEAR_SELECT_WITH_MARKET)
+    .eq("sport_id", "pickleball")
+    .eq("brand", brand)
+    .neq("slug", excludeSlug)
+    .limit(limit);
+
+  const result = primary.error?.message.includes("market")
+    ? await supabase
+        .from("gears")
+        .select(GEAR_SELECT)
+        .eq("sport_id", "pickleball")
+        .eq("brand", brand)
+        .neq("slug", excludeSlug)
+        .limit(limit)
+    : primary;
+
+  const { data, error } = result;
+
+  if (error) {
+    console.error("Failed to fetch gears by brand:", error.message);
+    return [];
+  }
+
+  const gears: GearWithPrices[] = [];
+  for (const row of data ?? []) {
+    const gear = filterGearPricesForMarket(
+      normalizeGear(row as unknown as Record<string, unknown>),
+      market,
+    );
+    if (!isIndexablePickleballProductPage(gear)) continue;
+    if (market === "jp" && gear.gear_prices.length === 0) continue;
+    gears.push(gear);
+  }
+
+  return gears;
 }
 
 export const getGearBySlug = cache(async (slug: string): Promise<GearWithPrices | null> => {

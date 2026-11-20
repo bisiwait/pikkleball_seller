@@ -22,14 +22,11 @@ import {
 } from "@/lib/catalog/market-offer";
 import { buildPaddleProfile } from "@/lib/catalog/paddle-specs";
 import { findSimilarPaddleSlugMatches, type SimilarPaddleMatch } from "@/lib/catalog/paddle-similarity";
-import {
-  selectSameBrandPaddles,
-  selectSimilarPricePaddles,
-} from "@/lib/catalog/related-paddles";
+import { fetchProductRelatedLinks } from "@/lib/catalog/related-paddles-server";
+import { withTimeout } from "@/lib/async/with-timeout";
 import {
   getGearBySlug,
   getGearsBySlugs,
-  getPickleballCatalogForMarket,
   getPickleballSimilarityIndex,
   getPickleballSlugs,
 } from "@/lib/data/gears";
@@ -134,10 +131,14 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const market = await getSiteMarket();
   const destination = await getDestinationCountry();
   const isJapanSite = market === "jp";
-  const [gear, similarityIndex, catalog] = await Promise.all([
-    getGearBySlug(slug),
-    getPickleballSimilarityIndex(),
-    getPickleballCatalogForMarket(market),
+  const [gear, similarityIndex] = await Promise.all([
+    withTimeout("getGearBySlug", getGearBySlug(slug), 5000, null),
+    withTimeout(
+      "similarityIndex",
+      getPickleballSimilarityIndex(),
+      5000,
+      [],
+    ),
   ]);
 
   if (!gear) {
@@ -150,7 +151,12 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
     4,
     market,
   );
-  const similarGears = await getGearsBySlugs(slugMatches.map((match) => match.slug));
+  const similarGears = await withTimeout(
+    "similarGears",
+    getGearsBySlugs(slugMatches.map((match) => match.slug)),
+    5000,
+    [],
+  );
   const similarMatches: SimilarPaddleMatch[] = slugMatches
     .map((match) => {
       const similarGear = similarGears.find((item) => item.slug === match.slug);
@@ -192,40 +198,13 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
   const sharePageUrl = isJapanSite
     ? buildDealPageUrl(slug, market)
     : pageUrl;
-  const sameBrandLinks = selectSameBrandPaddles(
-    gear,
-    catalog,
-    destination,
-    market,
-    4,
-  );
-  const excludeSlugs = new Set([
-    gear.slug,
-    ...sameBrandLinks.map((link) => link.slug),
-  ]);
-  let similarPriceLinks = selectSimilarPricePaddles(
-    gear,
-    catalog,
-    bestOffer?.effectivePrice,
-    destination,
-    market,
-    excludeSlugs,
-    4,
-  );
-  while (
-    sameBrandLinks.length + similarPriceLinks.length < 4 &&
-    similarPriceLinks.length < 12
-  ) {
-    similarPriceLinks = selectSimilarPricePaddles(
+  const { sameBrand: sameBrandLinks, similarPrice: similarPriceLinks } =
+    await fetchProductRelatedLinks(
       gear,
-      catalog,
-      bestOffer?.effectivePrice,
       destination,
       market,
-      excludeSlugs,
-      similarPriceLinks.length + 2,
+      bestOffer?.effectivePrice,
     );
-  }
 
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
   const offerRedirectUrl =
