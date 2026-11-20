@@ -5,6 +5,7 @@ import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { formatPrice } from "@/lib/format";
 import type { DealPick } from "@/lib/share/deal-picks";
 import Link from "next/link";
+import { PriceFreshnessNote } from "@/components/shared/price-freshness-note";
 
 export function TodayBuys({ picks }: { picks: DealPick[] }) {
   const shown = picks.slice(0, 4);
@@ -39,6 +40,11 @@ export function TodayBuys({ picks }: { picks: DealPick[] }) {
               {formatPrice(deal.offer.effectivePrice, deal.offer.currency)}
             </p>
             <p className="mt-0.5 text-xs text-zinc-500">{deal.offer.retailerName}</p>
+            <PriceFreshnessNote
+              checkedAt={deal.offer.priceCheckedAt}
+              siteMarket="jp"
+              className="mt-1"
+            />
             <AffiliateLink
               priceId={deal.offer.priceId}
               gearSlug={deal.gear.slug}

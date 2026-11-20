@@ -10,6 +10,7 @@ import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
 import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
+import { PriceFreshnessNote } from "@/components/shared/price-freshness-note";
 import { TAP, TAP_CARD, TAP_FILLED } from "@/lib/ui/touch-classes";
 
 interface CatalogGearCardProps {
@@ -126,6 +127,11 @@ export function CatalogGearCard({
                 </p>
               </>
             )}
+            <PriceFreshnessNote
+              checkedAt={offer.priceCheckedAt}
+              siteMarket={siteMarket}
+              className="mt-1.5 text-emerald-800/70"
+            />
           </div>
         ) : (
           <p className="mt-4 text-xs text-zinc-400">{copy.noPrice}</p>

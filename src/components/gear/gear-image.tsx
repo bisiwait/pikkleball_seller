@@ -26,6 +26,7 @@ export function GearImage({
           fill
           sizes={sizes}
           priority={priority}
+          loading={priority ? undefined : "lazy"}
           className="object-contain p-2"
         />
       </div>

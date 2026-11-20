@@ -160,6 +160,7 @@ function buildLowestOffer(
     landedMax: landed.landedMax,
     shipsToDestination: landed.shipping.available,
     usesLandedPrice: landed.landedMin != null,
+    priceCheckedAt: price.last_checked_at ?? null,
   };
 }
 

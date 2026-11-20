@@ -61,4 +61,6 @@ export interface LowestOffer {
   landedMax: number | null;
   shipsToDestination: boolean;
   usesLandedPrice: boolean;
+  /** ISO timestamp from gear_prices.last_checked_at for the listed offer. */
+  priceCheckedAt: string | null;
 }

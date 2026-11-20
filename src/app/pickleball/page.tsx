@@ -11,6 +11,11 @@ import {
 } from "@/lib/seo/jp-compare-presets";
 import { DestinationSelector } from "@/components/shared/destination-selector";
 import { getMarketPublicUrl } from "@/lib/market/config";
+import {
+  CATALOG_INITIAL_VISIBLE,
+  catalogHasActiveFilters,
+  isCatalogViewAll,
+} from "@/lib/catalog/catalog-display";
 import { resolveCatalogView } from "@/lib/catalog/catalog-index";
 import {
   getAvailableBrands,
@@ -83,6 +88,17 @@ export default async function PickleballCatalogPage({
       )
     : [];
 
+  const viewAll = isCatalogViewAll(params);
+  const visibleCards = viewAll
+    ? catalogView.cards
+    : catalogView.cards.slice(0, CATALOG_INITIAL_VISIBLE);
+  const hiddenCardCount = Math.max(
+    0,
+    catalogView.cards.length - visibleCards.length,
+  );
+  const showListCta =
+    isJapanSite && !catalogHasActiveFilters(params) && catalogView.totalCount > 0;
+
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-8">
@@ -132,9 +148,12 @@ export default async function PickleballCatalogPage({
         }
       >
         <PickleballCatalogClient
-          cards={catalogView.cards}
+          cards={visibleCards}
           resultCount={catalogView.resultCount}
           totalCount={catalogView.totalCount}
+          hiddenCardCount={hiddenCardCount}
+          viewAll={viewAll}
+          showListCta={showListCta}
           profileInventory={{
             playStyles: [...catalogView.profileInventory.playStyles],
             generations: [...catalogView.profileInventory.generations],

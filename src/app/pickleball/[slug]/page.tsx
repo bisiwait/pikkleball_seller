@@ -13,6 +13,7 @@ import { PriceComparisonTable } from "@/components/detail/price-comparison-table
 import { SimilarPaddles } from "@/components/detail/similar-paddles";
 import { SpecTable } from "@/components/detail/spec-table";
 import { DestinationSelector } from "@/components/shared/destination-selector";
+import { PriceFreshnessNote } from "@/components/shared/price-freshness-note";
 import { SharePanel } from "@/components/shared/share-panel";
 import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import {
@@ -384,6 +385,11 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                   ? "表示価格・送料は各国内ショップの目安です。購入前に店舗で最新情報を確認してください。"
                   : "Estimates only. Duties, FX, and checkout shipping may differ. Confirm on the retailer before buying."}
               </p>
+              <PriceFreshnessNote
+                checkedAt={bestOffer.priceCheckedAt}
+                siteMarket={market}
+                className="mt-1 text-emerald-100/90"
+              />
               <AffiliateLink
                 priceId={bestOffer.priceId}
                 gearSlug={gear.slug}

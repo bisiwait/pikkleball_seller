@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
@@ -31,6 +32,9 @@ interface PickleballCatalogClientProps {
   cards: CatalogCardDTO[];
   resultCount: number;
   totalCount: number;
+  hiddenCardCount: number;
+  viewAll: boolean;
+  showListCta: boolean;
   profileInventory: ProfileInventoryPayload;
   availableBrands: string[];
   brandsWithInventory: string[];
@@ -39,10 +43,17 @@ interface PickleballCatalogClientProps {
   initialSort: CatalogSortKey;
 }
 
-function buildCatalogUrl(filters: CatalogFilters, sort: CatalogSortKey): string {
+function buildCatalogUrl(
+  filters: CatalogFilters,
+  sort: CatalogSortKey,
+  viewAll = false,
+): string {
   const params = buildFilterSearchParams(filters);
   if (sort !== DEFAULT_CATALOG_SORT) {
     params.set("sort", sort);
+  }
+  if (viewAll) {
+    params.set("view", "all");
   }
   const query = params.toString();
   return query ? `/pickleball?${query}` : "/pickleball";
@@ -61,6 +72,9 @@ export function PickleballCatalogClient({
   cards,
   resultCount,
   totalCount,
+  hiddenCardCount,
+  viewAll,
+  showListCta,
   profileInventory,
   availableBrands,
   brandsWithInventory,
@@ -141,15 +155,51 @@ export function PickleballCatalogClient({
         />
 
         {cards.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {cards.map((card) => (
-              <CatalogGearCard
-                key={card.id}
-                card={card}
-                siteMarket={siteMarket}
-              />
-            ))}
-          </div>
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {cards.map((card) => (
+                <CatalogGearCard
+                  key={card.id}
+                  card={card}
+                  siteMarket={siteMarket}
+                />
+              ))}
+            </div>
+            {hiddenCardCount > 0 && !viewAll ? (
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <Link
+                  href={buildCatalogUrl(filters, sort, true)}
+                  className="inline-flex items-center justify-center rounded-lg border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+                >
+                  {isJapanSite
+                    ? `もっと表示する（あと${hiddenCardCount}件）`
+                    : `Show more (${hiddenCardCount})`}
+                </Link>
+                {showListCta ? (
+                  <Link
+                    href="/pickleball/list"
+                    className="inline-flex items-center justify-center rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-zinc-700"
+                  >
+                    {isJapanSite
+                      ? `すべてのパドルを見る（${totalCount}本）`
+                      : `View all paddles (${totalCount})`}
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+            {viewAll && showListCta ? (
+              <p className="mt-6 text-center text-sm">
+                <Link
+                  href="/pickleball/list"
+                  className="font-medium text-emerald-700 hover:underline"
+                >
+                  {isJapanSite
+                    ? `全モデル一覧（${totalCount}本）でテキスト検索`
+                    : `Full paddle list (${totalCount})`}
+                </Link>
+              </p>
+            ) : null}
+          </>
         ) : (
           <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
             <p className="font-medium text-zinc-900">
