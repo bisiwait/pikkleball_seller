@@ -322,6 +322,121 @@ export function pickBestListingForGear(
   return pickBestListingMatch(candidates, targetGear, allGears)?.external ?? null;
 }
 
+export type JpListingRejectReason =
+  | "no_results"
+  | "brand"
+  | "thickness"
+  | "token_coverage"
+  | "score_below_0.8"
+  | "accessory"
+  | "price_below_10000";
+
+/** Why a listing fails JP auto-match (diagnostics only — thresholds unchanged). */
+export function explainJpListingRejection(
+  external: ExternalProductInput,
+  targetGear: MasterGearRecord,
+  knownBrands: string[],
+): JpListingRejectReason | null {
+  if (external.currency === "JPY" && external.price < MIN_JP_PADDLE_PRICE_YEN) {
+    return "price_below_10000";
+  }
+
+  const title = external.title.toLowerCase();
+  if (
+    /\b(ball|balls|ネット|バッグ|シューズ|グリップ|テープ|cover|case)\b/i.test(title) ||
+    /cutting board|カッティングボード|まな板|j\.k\. adams/i.test(external.title)
+  ) {
+    return "accessory";
+  }
+
+  const detectedBrand = detectBrandFromText(external.title, knownBrands);
+  if (!detectedBrand || detectedBrand !== targetGear.brand) return "brand";
+  if (!listingDeclaresTargetBrand(external.title, targetGear.brand)) return "brand";
+
+  const listingThickness = extractThicknessMm(external.title);
+  const gearThickness = gearThicknessMm(targetGear);
+  if (!isThicknessCompatible(listingThickness, gearThickness)) return "thickness";
+
+  if (!variantTokensCompatible(external.title, targetGear.model)) return "token_coverage";
+
+  const tokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
+  const tokenCoverage = modelTokenCoverage(targetGear.model, external.title, targetGear.brand);
+  const coverageMin = tokenCoverageMin(tokens.length);
+  if (tokenCoverage < coverageMin) return "token_coverage";
+
+  const match = matchGearCandidate(external, targetGear, knownBrands);
+  if (match.score < JP_LISTING_AUTO_MIN_SCORE) return "score_below_0.8";
+
+  const modelTokens = modelTokensForCoverage(targetGear.model, targetGear.brand);
+  if (
+    modelTokens.some((token) => WEAK_MODEL_TOKENS.has(token)) &&
+    match.score < 0.9
+  ) {
+    return "score_below_0.8";
+  }
+
+  return null;
+}
+
+export interface JpGearSearchDiagnosis {
+  picked: { external: ExternalProductInput; score: number } | null;
+  candidatesCount: number;
+  bestScore: number | null;
+  bestTitle: string | null;
+  rejectReason: JpListingRejectReason | "no_results";
+}
+
+/** Observability for sync_audit — does not change pickBestListingMatch behavior. */
+export function diagnoseJpGearSearch(
+  candidates: ExternalProductInput[],
+  targetGear: MasterGearRecord,
+  allGears: MasterGearRecord[],
+): JpGearSearchDiagnosis {
+  const picked = pickBestListingMatch(candidates, targetGear, allGears);
+  if (picked) {
+    return {
+      picked,
+      candidatesCount: candidates.length,
+      bestScore: picked.score,
+      bestTitle: picked.external.title,
+      rejectReason: "no_results",
+    };
+  }
+
+  if (candidates.length === 0) {
+    return {
+      picked: null,
+      candidatesCount: 0,
+      bestScore: null,
+      bestTitle: null,
+      rejectReason: "no_results",
+    };
+  }
+
+  const knownBrands = [...new Set(allGears.map((gear) => gear.brand))];
+  let bestScore = 0;
+  let bestTitle: string | null = null;
+  let rejectReason: JpListingRejectReason = "score_below_0.8";
+
+  for (const external of candidates) {
+    const match = matchGearCandidate(external, targetGear, knownBrands);
+    if (match.score > bestScore) {
+      bestScore = match.score;
+      bestTitle = external.title;
+      const reason = explainJpListingRejection(external, targetGear, knownBrands);
+      if (reason) rejectReason = reason;
+    }
+  }
+
+  return {
+    picked: null,
+    candidatesCount: candidates.length,
+    bestScore: bestScore > 0 ? bestScore : null,
+    bestTitle,
+    rejectReason,
+  };
+}
+
 export function pickBestListingMatch(
   candidates: ExternalProductInput[],
   targetGear: MasterGearRecord,

@@ -30,6 +30,9 @@ jobs:
         run: npm install
 
       - name: Sync Japan affiliate retailer prices
+        # Writes sync_audit per gear×retailer (Supabase migration 20261121000001).
+        # Rakuten often fails here with CLIENT_IP_NOT_ALLOWED until runner IP is allowlisted
+        # or full sync is run from an operator PC. Empty secrets → audited "skipped", not silent.
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

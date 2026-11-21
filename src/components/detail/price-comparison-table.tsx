@@ -10,6 +10,7 @@ import { isAmazonSearchUrl } from "@/lib/market/amazon-search";
 import { calculateLandedPrice } from "@/lib/shipping";
 import type { DestinationCountry } from "@/lib/shipping";
 import type { SiteMarket } from "@/lib/market/types";
+import { JpMarketplaceSearchFallback } from "@/components/detail/jp-marketplace-search-fallback";
 import type { GearPriceWithRetailer } from "@/types/gear";
 
 interface PriceComparisonTableProps {
@@ -18,6 +19,8 @@ interface PriceComparisonTableProps {
   destination: DestinationCountry;
   siteMarket?: SiteMarket;
   gearSlug?: string;
+  jpMarketplaceSearchFallback?: boolean;
+  jpShowAmazonSearchButton?: boolean;
 }
 
 interface RankedPrice {
@@ -115,28 +118,53 @@ function rankPrices(
     });
 }
 
+function jpSearchFallbackPanel(
+  enabled: boolean | undefined,
+  gearSlug: string | undefined,
+  showAmazon: boolean | undefined,
+) {
+  if (!enabled || !gearSlug) return null;
+  return (
+    <JpMarketplaceSearchFallback
+      gearSlug={gearSlug}
+      showAmazon={showAmazon ?? false}
+    />
+  );
+}
+
 export function PriceComparisonTable({
   prices,
   bestPriceId,
   destination,
   siteMarket = "intl",
   gearSlug,
+  jpMarketplaceSearchFallback = false,
+  jpShowAmazonSearchButton = false,
 }: PriceComparisonTableProps) {
   const ranked = rankPrices(prices, destination);
   const isJapanSite = siteMarket === "jp";
   const copy = TABLE_COPY[isJapanSite ? "jp" : "intl"];
+  const fallback = jpSearchFallbackPanel(
+    jpMarketplaceSearchFallback,
+    gearSlug,
+    jpShowAmazonSearchButton,
+  );
 
   if (ranked.length === 0) {
     return (
-      <p className="rounded-xl border border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-500">
-        {copy.empty}
-      </p>
+      <div className="space-y-3">
+        {fallback}
+        <p className="rounded-xl border border-zinc-200 bg-white px-4 py-8 text-center text-sm text-zinc-500">
+          {copy.empty}
+        </p>
+      </div>
     );
   }
 
   if (ranked.length === 1) {
     return (
       <div className="space-y-3">
+        {fallback}
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
           {copy.singleStore}
         </div>
@@ -147,6 +175,7 @@ export function PriceComparisonTable({
 
   return (
     <div className="space-y-3">
+      {fallback}
       <p className="text-xs text-zinc-500">{copy.footnote}</p>
       {comparisonTable(ranked, bestPriceId, copy, isJapanSite, gearSlug)}
     </div>

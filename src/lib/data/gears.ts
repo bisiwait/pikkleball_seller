@@ -1,3 +1,7 @@
+/**
+ * Runtime catalog reads only — prices come from Supabase `gear_prices` (batch-synced).
+ * See docs/PRICE_SYNC_ARCHITECTURE.md — no live retailer APIs or matching here.
+ */
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";

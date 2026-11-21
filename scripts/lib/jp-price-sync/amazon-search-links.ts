@@ -70,6 +70,7 @@ export async function upsertAmazonJpSearchLinks(
   supabase: SupabaseClient,
   gears: MasterGearRecord[],
   amazonRetailerId: string,
+  hooks?: { onPlaceholder?: (gear: MasterGearRecord) => void },
 ): Promise<number> {
   const now = new Date().toISOString();
   let upserted = 0;
@@ -97,6 +98,7 @@ export async function upsertAmazonJpSearchLinks(
       continue;
     }
 
+    hooks?.onPlaceholder?.(gear);
     upserted += 1;
     console.log(`  ✓ ${gear.brand} ${gear.model} — Amazon search link`);
   }

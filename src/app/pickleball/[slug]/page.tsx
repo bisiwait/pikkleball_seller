@@ -37,6 +37,8 @@ import { buildDealPageUrl } from "@/lib/share/deal-picks";
 import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
 import { findJpBrandPageByName } from "@/lib/seo/jp-brand-pages";
 import { japaneseSearchName } from "@/lib/seo/jp-search-name";
+import { gearHasShareableJpPrice } from "@/lib/catalog/jp-shareable-price";
+import { isJpAmazonSearchAffiliateConfigured } from "@/lib/market/jp-marketplace-search-config";
 import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
 interface PaddleDetailPageProps {
@@ -193,6 +195,10 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         : "おすすめ一覧";
   const bestOffer = getMarketLowestOffer(gear, destination, market);
   const comparisonPrices = filterMonetizedPrices(gear.gear_prices, market);
+  const jpMarketplaceSearchFallback =
+    isJapanSite && !gearHasShareableJpPrice(gear, market);
+  const jpShowAmazonSearchButton =
+    jpMarketplaceSearchFallback && isJpAmazonSearchAffiliateConfigured();
   const requestHeaders = await headers();
   const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
   const sharePageUrl = isJapanSite
@@ -441,6 +447,8 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           destination={destination}
           siteMarket={market}
           gearSlug={gear.slug}
+          jpMarketplaceSearchFallback={jpMarketplaceSearchFallback}
+          jpShowAmazonSearchButton={jpShowAmazonSearchButton}
         />
       </div>
 

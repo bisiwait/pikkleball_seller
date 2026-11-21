@@ -1,0 +1,24 @@
+---
+description: Price matching is batch-only; pages read gear_prices from DB
+alwaysApply: true
+---
+
+# Price sync (batch vs runtime)
+
+## Must
+
+- **Batch** (`scripts/*`, GitHub Actions, `npm run sync:jp`): external retailer APIs + `matchExternalProduct` → upsert **`gear_prices`**.
+- **Runtime** (`src/app`, components, user APIs): **read** prices via `src/lib/data/gears.ts` only (Supabase join). Show lowest offer, redirects, guides, deals from stored rows.
+
+## Must not
+
+- On a page or API request: call Amazon / Rakuten / Yahoo / PA-API, scrape listing search, or run matching to discover URLs/prices.
+- Write `gear_prices` from `src/app` or request-scoped code (cron social/discovery is read-only for prices).
+
+## Where to look
+
+- Architecture: `docs/PRICE_SYNC_ARCHITECTURE.md`
+- JP daily sync: `.github/workflows/sync-jp-retailers.yml` + `npm run sync:jp`
+- Types only in runtime: `@/types/matching` — not `@/lib/matching/matcher`
+
+Before adding price features, confirm data already exists in DB or extend a **script**, not a Server Component.
