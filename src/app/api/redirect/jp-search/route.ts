@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { sourcePathFromReferer } from "@/lib/analytics/click-event-fields";
+import { scheduleClickEventLog } from "@/lib/analytics/log-click-event";
 import { buildAffiliateProductUrl, isValidOutboundHttpUrl } from "@/lib/affiliate";
 import { getGearBySlug } from "@/lib/data/gears";
 import { buildAmazonJpSearchUrl } from "@/lib/market/amazon-jp";
@@ -50,6 +52,13 @@ export async function GET(request: Request) {
   if (!isValidOutboundHttpUrl(destination)) {
     return NextResponse.json({ error: "Invalid destination" }, { status: 502 });
   }
+
+  scheduleClickEventLog({
+    kind: "jp_search",
+    gear_slug: gear.slug,
+    marketplace,
+    source_path: sourcePathFromReferer(request.headers.get("referer")),
+  });
 
   return NextResponse.redirect(destination, 302);
 }
