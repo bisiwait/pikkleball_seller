@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
 import { JP_GUIDES } from "@/lib/seo/jp-guides";
 
 export const revalidate = 300;
@@ -68,6 +69,7 @@ export default async function JpGuideIndexPage() {
           </li>
         ))}
       </ul>
+      <GuideBudgetLinks />
     </div>
   );
 }

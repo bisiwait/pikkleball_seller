@@ -3,7 +3,9 @@ import { unstable_cache } from "next/cache";
 import { CACHE_TAGS } from "@/lib/cache/tags";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
+import { JP_BUDGET_GUIDES } from "@/lib/seo/jp-budget-guides";
 import { JP_GUIDES } from "@/lib/seo/jp-guides";
+import { getJpVsPairs } from "@/lib/seo/jp-vs-pairs";
 import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const getCachedSitemapSlugs = unstable_cache(
@@ -17,6 +19,7 @@ const JAPAN_COPY_UPDATED_AT = new Date("2026-10-09T09:00:00+09:00");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getCachedSitemapSlugs();
+  const vsPairs = await getJpVsPairs();
   const origins = [getMarketPublicUrl("jp")];
   const staticPaths: Array<{
     path: string;
@@ -38,6 +41,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "daily" as const,
       priority: 0.9,
     })),
+    ...JP_BUDGET_GUIDES.map((guide) => ({
+      path: `/pickleball/guide/budget/${guide.slug}`,
+      changeFrequency: "daily" as const,
+      priority: 0.85,
+    })),
     { path: "/pickleball/deals", changeFrequency: "daily", priority: 0.9 },
     { path: "/pickleball/compare", changeFrequency: "weekly", priority: 0.6 },
   ];
@@ -51,6 +59,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         lastModified: JAPAN_COPY_UPDATED_AT,
         changeFrequency: page.changeFrequency,
         priority: page.priority,
+      });
+    }
+
+    for (const vs of vsPairs) {
+      entries.push({
+        url: `${origin}/pickleball/vs/${vs.pairSlug}`,
+        lastModified: JAPAN_COPY_UPDATED_AT,
+        changeFrequency: "weekly",
+        priority: 0.75,
       });
     }
 

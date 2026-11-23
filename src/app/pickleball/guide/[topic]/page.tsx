@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getJpCatalogListingIndex } from "@/lib/catalog/jp-catalog-listing-index";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
 import { GuidePaddleList } from "@/components/guide/guide-paddle-list";
 import { selectGuidePaddles } from "@/lib/seo/jp-guide-paddles";
 import { findJpGuide, JP_GUIDES } from "@/lib/seo/jp-guides";
@@ -93,6 +94,7 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
         掲載は{paddles.length}モデル。{guide.note}
       </p>
       <GuidePaddleList paddles={paddles} />
+      <GuideBudgetLinks />
       <p className="mt-8 text-sm text-zinc-600">
         <Link href="/pickleball/brand" className="font-medium text-emerald-700 hover:underline">
           ブランド別の価格
