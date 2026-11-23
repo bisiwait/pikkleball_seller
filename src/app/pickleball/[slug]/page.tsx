@@ -38,6 +38,8 @@ import { buildGearShareContent, buildPageUrl } from "@/lib/share/gear-share";
 import { findJpBrandPageByName } from "@/lib/seo/jp-brand-pages";
 import { japaneseSearchName } from "@/lib/seo/jp-search-name";
 import { gearHasShareableJpPrice } from "@/lib/catalog/jp-shareable-price";
+import { gearHasStaleShareableJpPrice } from "@/lib/catalog/jp-price-freshness";
+import { JpStalePriceSearchHint } from "@/components/detail/jp-stale-price-search-hint";
 import { isJpAmazonSearchAffiliateConfigured } from "@/lib/market/jp-marketplace-search-config";
 import { buildProductJsonLd } from "@/lib/seo/product-jsonld";
 
@@ -199,6 +201,10 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
     isJapanSite && !gearHasShareableJpPrice(gear, market);
   const jpShowAmazonSearchButton =
     jpMarketplaceSearchFallback && isJpAmazonSearchAffiliateConfigured();
+  const jpStalePriceSearchHint =
+    isJapanSite && gearHasStaleShareableJpPrice(gear, market);
+  const jpStaleShowAmazonSearch =
+    jpStalePriceSearchHint && isJpAmazonSearchAffiliateConfigured();
   const requestHeaders = await headers();
   const pageUrl = buildPageUrl(slug, requestHeaders.get("host"));
   const sharePageUrl = isJapanSite
@@ -450,6 +456,12 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
           jpMarketplaceSearchFallback={jpMarketplaceSearchFallback}
           jpShowAmazonSearchButton={jpShowAmazonSearchButton}
         />
+        {jpStalePriceSearchHint ? (
+          <JpStalePriceSearchHint
+            gearSlug={gear.slug}
+            showAmazon={jpStaleShowAmazonSearch}
+          />
+        ) : null}
       </div>
 
       <ProductRelatedLinks
