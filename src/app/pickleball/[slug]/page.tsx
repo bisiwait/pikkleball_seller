@@ -67,6 +67,8 @@ export async function generateMetadata({
   }
 
   const bestOffer = getMarketLowestOffer(gear, destination, market);
+  const hasShareableJp =
+    market === "jp" && gearHasShareableJpPrice(gear, market);
   const profile = buildPaddleProfile(
     {
       brand: gear.brand,
@@ -76,30 +78,40 @@ export async function generateMetadata({
     market,
   );
   const priceText =
-    bestOffer?.usesLandedPrice &&
-    bestOffer.landedMin != null &&
-    bestOffer.landedMax != null
-      ? formatPriceRange(
-          bestOffer.landedMin,
-          bestOffer.landedMax,
-          bestOffer.currency,
-        )
-      : bestOffer
-        ? formatPrice(bestOffer.effectivePrice, bestOffer.currency)
-        : null;
+    hasShareableJp && bestOffer
+      ? bestOffer.usesLandedPrice &&
+        bestOffer.landedMin != null &&
+        bestOffer.landedMax != null
+        ? formatPriceRange(
+            bestOffer.landedMin,
+            bestOffer.landedMax,
+            bestOffer.currency,
+          )
+        : formatPrice(bestOffer.effectivePrice, bestOffer.currency)
+      : null;
 
   const productName = `${gear.brand} ${gear.model}`;
   const jpName =
     market === "jp" ? japaneseSearchName(gear.brand, gear.model) : null;
+  const jpHeadingName = jpName ?? productName;
+  const jpPageTitle = hasShareableJp
+    ? `${jpHeadingName}の最安値`
+    : `${jpHeadingName}の価格・スペック`;
 
-  const description = priceText
-    ? market === "jp"
-      ? `${jpName ?? productName}（${productName}）— ${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}。楽天・Amazonの最安 ${priceText}。`
-      : `${gear.brand} ${gear.model} — ${profile.playStyleLabel ?? "paddle"}${profile.generation ? ` / ${profile.generation}` : ""}. Best est. ${priceText}. Compare retailer prices.`
-    : profile.description ||
-      (market === "jp"
-        ? `${gear.brand} ${gear.model} の価格比較。`
-        : `Compare prices for ${gear.brand} ${gear.model} across retailers.`);
+  const styleSnippet =
+    market === "jp"
+      ? `${profile.playStyleLabel ?? "パドル"}${profile.generation ? ` / ${profile.generation}` : ""}`
+      : `${profile.playStyleLabel ?? "paddle"}${profile.generation ? ` / ${profile.generation}` : ""}`;
+
+  const description =
+    market === "jp"
+      ? hasShareableJp && priceText
+        ? `${jpHeadingName}（${productName}）— ${styleSnippet}。楽天・Amazonの最安 ${priceText}。`
+        : `${jpHeadingName}（${productName}）— ${styleSnippet}。日本での価格情報とスペック、購入方法をまとめています。`
+      : priceText
+        ? `${gear.brand} ${gear.model} — ${styleSnippet}. Best est. ${priceText}. Compare retailer prices.`
+        : profile.description ||
+          `Compare prices for ${gear.brand} ${gear.model} across retailers.`;
 
   const ogImages = gear.image_url
     ? [{ url: gear.image_url, alt: productName }]
@@ -108,14 +120,11 @@ export async function generateMetadata({
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
 
   return {
-    title:
-      market === "jp"
-        ? `${jpName ?? productName}の最安値`
-        : `${productName} — PBprice`,
+    title: market === "jp" ? jpPageTitle : `${productName} — PBprice`,
     description,
     alternates: { canonical: `${origin}/pickleball/${slug}` },
     openGraph: {
-      title: jpName ?? productName,
+      title: market === "jp" ? jpPageTitle : productName,
       description,
       url: `${origin}/pickleball/${slug}`,
       type: "website",
@@ -123,7 +132,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: jpName ?? productName,
+      title: market === "jp" ? jpPageTitle : productName,
       description,
       images: gear.image_url ? [gear.image_url] : undefined,
     },
