@@ -6,7 +6,12 @@ import { GearImage } from "@/components/gear/gear-image";
 import { SpecTags } from "@/components/catalog/spec-tags";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
-import { getDiscountPercent, hasActiveDeal } from "@/lib/catalog/deals";
+import {
+  getDiscountPercent,
+  hasActiveDeal,
+  hasShareableJpPrice,
+} from "@/lib/catalog/deals";
+import { JpMarketplaceSearchButtons } from "@/components/detail/jp-marketplace-search-buttons";
 import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { formatPrice, formatPriceRange } from "@/lib/format";
 import type { SiteMarket } from "@/lib/market/types";
@@ -16,6 +21,8 @@ import { TAP, TAP_CARD, TAP_FILLED } from "@/lib/ui/touch-classes";
 interface CatalogGearCardProps {
   card: CatalogCardDTO;
   siteMarket?: SiteMarket;
+  /** Show Rakuten/Amazon search buttons when JP price is not shareable yet. */
+  jpShowAmazonSearch?: boolean;
 }
 
 const CARD_COPY = {
@@ -42,6 +49,7 @@ const CARD_COPY = {
 export function CatalogGearCard({
   card,
   siteMarket = "intl",
+  jpShowAmazonSearch = false,
 }: CatalogGearCardProps) {
   const copy = CARD_COPY[siteMarket];
   const title =
@@ -49,8 +57,11 @@ export function CatalogGearCard({
       ? japanFacingName(card.brand, card.model)
       : card.model;
   const offer = card.offer;
-  const discountPercent = offer ? getDiscountPercent(offer) : null;
-  const showDealBadge = hasActiveDeal(offer);
+  const shareableOffer =
+    offer != null && hasShareableJpPrice(offer) ? offer : null;
+  const discountPercent = shareableOffer ? getDiscountPercent(shareableOffer) : null;
+  const showDealBadge = hasActiveDeal(shareableOffer);
+  const showJpSearchFallback = siteMarket === "jp" && shareableOffer == null;
   const specs = {
     thickness_mm: card.thicknessMm ?? undefined,
     shape: card.shape ?? undefined,
@@ -95,61 +106,79 @@ export function CatalogGearCard({
           />
         </div>
 
-        {offer ? (
+        {shareableOffer ? (
           <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-100">
-            {offer.usesLandedPrice &&
-            offer.landedMin != null &&
-            offer.landedMax != null ? (
+            {shareableOffer.usesLandedPrice &&
+            shareableOffer.landedMin != null &&
+            shareableOffer.landedMax != null ? (
               <>
                 <p className="text-xs font-medium text-emerald-800">
                   {copy.estTotal}{" "}
                   {formatPriceRange(
-                    offer.landedMin,
-                    offer.landedMax,
-                    offer.currency,
+                    shareableOffer.landedMin,
+                    shareableOffer.landedMax,
+                    shareableOffer.currency,
                   )}
                 </p>
                 <p className="mt-0.5 text-xs text-emerald-700/80">
-                  {copy.item} {formatPrice(offer.effectivePrice, offer.currency)} ·{" "}
-                  {offer.retailerName}
+                  {copy.item}{" "}
+                  {formatPrice(
+                    shareableOffer.effectivePrice,
+                    shareableOffer.currency,
+                  )}{" "}
+                  · {shareableOffer.retailerName}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-xs font-medium text-emerald-800">
                   {copy.itemPrice}{" "}
-                  {formatPrice(offer.effectivePrice, offer.currency)}
+                  {formatPrice(
+                    shareableOffer.effectivePrice,
+                    shareableOffer.currency,
+                  )}
                 </p>
                 <p className="mt-0.5 text-xs text-emerald-700/80">
-                  {offer.retailerName}
-                  {offer.couponCode ? copy.couponApplied : ""}
-                  {!offer.shipsToDestination ? copy.shippingCheck : ""}
+                  {shareableOffer.retailerName}
+                  {shareableOffer.couponCode ? copy.couponApplied : ""}
+                  {!shareableOffer.shipsToDestination ? copy.shippingCheck : ""}
                 </p>
               </>
             )}
             <PriceFreshnessNote
-              checkedAt={offer.priceCheckedAt}
+              checkedAt={shareableOffer.priceCheckedAt}
               siteMarket={siteMarket}
               className="mt-1.5 text-emerald-800/70"
             />
           </div>
+        ) : showJpSearchFallback ? (
+          <p className="mt-4 text-xs text-zinc-500">
+            国内価格は順次追加中です
+          </p>
         ) : (
           <p className="mt-4 text-xs text-zinc-400">{copy.noPrice}</p>
         )}
       </Link>
 
-      {offer ? (
+      {shareableOffer ? (
         <AffiliateLink
-          priceId={offer.priceId}
+          priceId={shareableOffer.priceId}
           gearSlug={card.slug}
-          retailerName={offer.retailerName}
+          retailerName={shareableOffer.retailerName}
           pageType="catalog"
-          label={buyCtaLabel(offer.retailerName, siteMarket === "jp")}
+          label={buyCtaLabel(shareableOffer.retailerName, siteMarket === "jp")}
           className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 active:bg-emerald-800`}
         >
-          {buyCtaLabel(offer.retailerName, siteMarket === "jp")}
+          {buyCtaLabel(shareableOffer.retailerName, siteMarket === "jp")}
           <ExternalLink className="h-3.5 w-3.5" />
         </AffiliateLink>
+      ) : showJpSearchFallback ? (
+        <JpMarketplaceSearchButtons
+          gearSlug={card.slug}
+          showAmazon={jpShowAmazonSearch}
+          layout="stacked"
+          className="mt-3 w-full"
+        />
       ) : null}
 
       <CompareToggleButton

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getPickleballCatalog } from "@/lib/data/gears";
+import { getJpCatalogListingIndex } from "@/lib/catalog/jp-catalog-listing-index";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import { GuidePaddleList } from "@/components/guide/guide-paddle-list";
@@ -47,8 +47,11 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
   const market = await getSiteMarket();
   if (!guide || market !== "jp") notFound();
 
-  const gears = await getPickleballCatalog();
-  const paddles = selectGuidePaddles(guide.slug, gears);
+  const index = await getJpCatalogListingIndex();
+  const paddles = selectGuidePaddles(
+    guide.slug,
+    index.map((entry) => entry.gear),
+  );
   if (paddles.length < 4) notFound();
 
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");

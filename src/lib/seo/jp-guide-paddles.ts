@@ -12,6 +12,7 @@ export interface GuidePaddle {
   slug: string;
   brand: string;
   model: string;
+  imageUrl: string | null;
   jaName: string | null;
   price: number;
   priceLabel: string;
@@ -46,6 +47,7 @@ function toGuidePaddle(gear: GearWithPrices): GuidePaddle | null {
     slug: gear.slug,
     brand: gear.brand,
     model: gear.model,
+    imageUrl: gear.image_url,
     jaName: japaneseSearchName(gear.brand, gear.model),
     price: offer.effectivePrice,
     priceLabel: formatPrice(offer.effectivePrice, offer.currency),

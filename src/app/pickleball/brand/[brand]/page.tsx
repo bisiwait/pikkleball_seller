@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
+import { toCatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { isSecondaryListing } from "@/lib/catalog/demand-brands";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
-import { getMarketLowestOffer } from "@/lib/catalog/market-offer";
-import { getPickleballCatalog } from "@/lib/data/gears";
-import { formatPrice } from "@/lib/format";
+import { getJpCatalogListingIndex } from "@/lib/catalog/jp-catalog-listing-index";
 import { getMarketPublicUrl } from "@/lib/market/config";
+import { isJpAmazonSearchAffiliateConfigured } from "@/lib/market/jp-marketplace-search-config";
 import { getSiteMarket } from "@/lib/market/server";
 import {
   brandNameMatches,
   findJpBrandPage,
   JP_BRAND_PAGES,
 } from "@/lib/seo/jp-brand-pages";
-import { japaneseSearchName } from "@/lib/seo/jp-search-name";
 
 export const revalidate = 300;
 
@@ -36,7 +36,7 @@ export async function generateMetadata({
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/brand/${page.slug}`;
   const title = `${page.ja}（${page.brand}）パドルの楽天・Amazon価格`;
-  const description = `${page.ja}のピックルボールパドルで、楽天市場・Amazon.co.jpに価格があるモデルです。${page.models}。`;
+  const description = `${page.ja}のピックルボールパドル一覧。楽天市場・Amazon.co.jpで価格があるモデルから購入できます。価格未掲載モデルは各モールで検索できます。`;
 
   return {
     title,
@@ -57,28 +57,26 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
   const market = await getSiteMarket();
   if (!page || market !== "jp") notFound();
 
-  const gears = await getPickleballCatalog();
-  const paddles = gears
-    .filter((gear) => brandNameMatches(gear.brand, page.brand))
-    .map((gear) => {
-      const offer = getMarketLowestOffer(gear, "JP", "jp");
-      if (!hasShareableJpPrice(offer) || !offer) return null;
-      return {
-        slug: gear.slug,
-        model: gear.model,
-        jaName: japaneseSearchName(gear.brand, gear.model),
-        priceLabel: formatPrice(offer.effectivePrice, offer.currency),
-        retailerName: offer.retailerName,
-        secondary: isSecondaryListing(gear.model),
-      };
-    })
-    .filter((paddle) => paddle != null)
+  const index = await getJpCatalogListingIndex();
+  const jpShowAmazonSearch = isJpAmazonSearchAffiliateConfigured();
+
+  const brandEntries = index
+    .filter((entry) => brandNameMatches(entry.gear.brand, page.brand))
     .sort((a, b) => {
-      if (a.secondary !== b.secondary) return a.secondary ? 1 : -1;
-      return a.model.localeCompare(b.model, "en");
+      const aShare = hasShareableJpPrice(a.offer) ? 0 : 1;
+      const bShare = hasShareableJpPrice(b.offer) ? 0 : 1;
+      if (aShare !== bShare) return aShare - bShare;
+      const aSecondary = isSecondaryListing(a.gear.model);
+      const bSecondary = isSecondaryListing(b.gear.model);
+      if (aSecondary !== bSecondary) return aSecondary ? 1 : -1;
+      return a.gear.model.localeCompare(b.gear.model, "en");
     });
 
-  if (paddles.length === 0) notFound();
+  if (brandEntries.length === 0) notFound();
+
+  const pricedCount = brandEntries.filter((entry) =>
+    hasShareableJpPrice(entry.offer),
+  ).length;
 
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/brand/${page.slug}`;
@@ -90,17 +88,17 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
     inLanguage: "ja-JP",
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: paddles.map((paddle, index) => ({
+      itemListElement: brandEntries.map((entry, index) => ({
         "@type": "ListItem",
         position: index + 1,
-        name: paddle.jaName ?? `${page.brand} ${paddle.model}`,
-        url: `${origin}/pickleball/${paddle.slug}`,
+        name: `${entry.gear.brand} ${entry.gear.model}`,
+        url: `${origin}/pickleball/${entry.gear.slug}`,
       })),
     },
   };
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -114,39 +112,22 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
         {page.ja}（{page.brand}）のパドル価格
       </h1>
       <p className="mt-3 leading-relaxed text-zinc-600">
-        楽天市場・Amazon.co.jpで今買える{page.ja}のピックルボールパドルです。
-        {page.models}など、価格が付いているモデルから各ページの購入ボタンで店舗へ進めます。
+        {page.ja}のピックルボールパドル全{brandEntries.length}モデルです。
+        {page.models}など、国内ショップに価格があるモデルはカードから購入できます。価格未掲載モデルは楽天市場・Amazonで検索できます。
       </p>
       <p className="mt-2 text-sm text-zinc-500">
-        掲載は{paddles.length}モデル。金額と在庫は店舗側で変わります。
+        掲載{brandEntries.length}モデル（価格あり {pricedCount}件）。金額と在庫は店舗側で変わります。
       </p>
-      <ul className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
-        {paddles.map((paddle) => (
-          <li key={paddle.slug}>
-            <Link
-              href={`/pickleball/${paddle.slug}`}
-              className="flex items-start justify-between gap-4 px-5 py-4 hover:bg-emerald-50"
-            >
-              <span>
-                <span className="block font-semibold text-zinc-900">
-                  {paddle.jaName ?? paddle.model}
-                </span>
-                <span className="mt-1 block text-sm text-zinc-500">
-                  {paddle.model} · {paddle.retailerName}
-                </span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="block font-semibold text-emerald-700">
-                  {paddle.priceLabel}
-                </span>
-                <span className="mt-1 block text-xs font-medium text-emerald-700">
-                  価格を見る
-                </span>
-              </span>
-            </Link>
-          </li>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {brandEntries.map((entry) => (
+          <CatalogGearCard
+            key={entry.gear.slug}
+            card={toCatalogCardDTO(entry)}
+            siteMarket="jp"
+            jpShowAmazonSearch={jpShowAmazonSearch}
+          />
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

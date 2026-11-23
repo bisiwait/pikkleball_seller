@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
+import { GearImage } from "@/components/gear/gear-image";
 import { retailerPriceCheckLabel } from "@/lib/catalog/buy-label";
 import type { GuidePaddle } from "@/lib/seo/jp-guide-paddles";
 
@@ -17,27 +18,43 @@ export function GuidePaddleList({ paddles }: GuidePaddleListProps) {
       {paddles.map((paddle) => {
         const productHref = `/pickleball/${paddle.slug}`;
         const ctaLabel = retailerPriceCheckLabel(paddle.retailerName);
+        const title = paddle.jaName ?? `${paddle.brand} ${paddle.model}`;
 
         return (
           <li key={paddle.slug} className="px-5 py-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
+              <div className="flex min-w-0 gap-4">
                 <Link
                   href={productHref}
-                  className="font-semibold text-zinc-900 hover:text-emerald-800 hover:underline"
+                  className="block w-28 shrink-0 sm:w-32"
+                  aria-hidden={false}
                 >
-                  {paddle.jaName ?? `${paddle.brand} ${paddle.model}`}
+                  <GearImage
+                    imageUrl={paddle.imageUrl}
+                    alt={title}
+                    brand={paddle.brand}
+                    className="aspect-[4/3] rounded-lg border border-zinc-100"
+                    sizes="128px"
+                  />
                 </Link>
-                <p className="mt-1 text-sm text-zinc-500">
-                  {paddle.brand} · {paddle.retailerName}
-                  {paddle.thickness != null ? ` · ${paddle.thickness}mm` : ""}
-                </p>
-                <Link
-                  href={productHref}
-                  className="mt-2 inline-block text-xs font-medium text-emerald-700 hover:underline"
-                >
-                  商品ページでスペック・価格を見る
-                </Link>
+                <div className="min-w-0">
+                  <Link
+                    href={productHref}
+                    className="font-semibold text-zinc-900 hover:text-emerald-800 hover:underline"
+                  >
+                    {title}
+                  </Link>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    {paddle.brand} · {paddle.retailerName}
+                    {paddle.thickness != null ? ` · ${paddle.thickness}mm` : ""}
+                  </p>
+                  <Link
+                    href={productHref}
+                    className="mt-2 inline-block text-xs font-medium text-emerald-700 hover:underline"
+                  >
+                    商品ページでスペック・価格を見る
+                  </Link>
+                </div>
               </div>
               <div className="shrink-0 sm:max-w-xs sm:text-right">
                 <p className="text-base font-semibold text-emerald-700">
