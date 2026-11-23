@@ -67,7 +67,7 @@ export function toBrandListingCardDTO(
     brand: gear.brand,
     title: japanFacingName(gear.brand, gear.model),
     imageUrl: gear.image_url,
-    tagLabels: tagLabels.slice(0, 4),
+    tagLabels: tagLabels.slice(0, 3),
     price,
     showSearchFallback: shareable == null,
   };

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
 
 interface JpMarketplaceSearchButtonsProps {
   gearSlug: string;
@@ -36,7 +35,9 @@ export function JpMarketplaceSearchButtons({
         className={`${BTN_CLASS} w-full sm:w-auto`}
       >
         楽天市場で探す
-        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+        <span className="text-[10px] opacity-80" aria-hidden>
+          ↗
+        </span>
       </Link>
       {showAmazon ? (
         <Link
@@ -46,7 +47,9 @@ export function JpMarketplaceSearchButtons({
           className={`${BTN_CLASS} w-full sm:w-auto`}
         >
           Amazonで探す
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          <span className="text-[10px] opacity-80" aria-hidden>
+            ↗
+          </span>
         </Link>
       ) : null}
     </div>

@@ -1,15 +1,41 @@
-import Link from "next/link";
-import { ExternalLink } from "lucide-react";
-import { GearImage } from "@/components/gear/gear-image";
 import { JpMarketplaceSearchButtons } from "@/components/detail/jp-marketplace-search-buttons";
 import type { BrandListingCardDTO } from "@/lib/catalog/brand-listing-card";
-import { TAP, TAP_CARD, TAP_FILLED } from "@/lib/ui/touch-classes";
+import { TAP, TAP_FILLED } from "@/lib/ui/touch-classes";
 
 const OUTBOUND_REL = "noopener noreferrer nofollow sponsored";
 
 interface BrandListingGridProps {
   cards: BrandListingCardDTO[];
   jpShowAmazonSearch: boolean;
+}
+
+function ListingThumbnail({
+  imageUrl,
+  alt,
+  brand,
+}: {
+  imageUrl: string | null;
+  alt: string;
+  brand: string;
+}) {
+  if (imageUrl) {
+    return (
+      <img
+        src={imageUrl}
+        alt={alt}
+        width={320}
+        height={240}
+        loading="lazy"
+        decoding="async"
+        className="mb-4 aspect-[4/3] w-full rounded-lg border border-zinc-100 bg-white object-contain p-2"
+      />
+    );
+  }
+  return (
+    <div className="mb-4 flex aspect-[4/3] w-full items-center justify-center rounded-lg bg-gradient-to-br from-zinc-100 to-zinc-200 text-sm font-medium text-zinc-400">
+      {brand}
+    </div>
+  );
 }
 
 function BrandListingCard({
@@ -23,16 +49,14 @@ function BrandListingCard({
 
   return (
     <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-md">
-      <Link
+      <a
         href={productHref}
-        className={`${TAP_CARD} flex flex-1 flex-col active:opacity-95`}
+        className="flex flex-1 flex-col rounded-lg active:opacity-95"
       >
-        <GearImage
+        <ListingThumbnail
           imageUrl={card.imageUrl}
           alt={card.title}
           brand={card.brand}
-          className="mb-4 aspect-[4/3] rounded-lg"
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 320px"
         />
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
           {card.brand}
@@ -69,17 +93,17 @@ function BrandListingCard({
         ) : card.showSearchFallback ? (
           <p className="mt-4 text-xs text-zinc-500">国内価格は順次追加中です</p>
         ) : null}
-      </Link>
+      </a>
 
       {card.price ? (
         <a
           href={`/api/redirect/${card.price.priceId}`}
           target="_blank"
           rel={OUTBOUND_REL}
-          className={`${TAP_FILLED} ${TAP} mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:bg-emerald-800`}
+          className={`${TAP_FILLED} ${TAP} mt-3 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 active:bg-emerald-800`}
         >
           {card.price.buyLabel}
-          <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          <span className="sr-only">（外部サイト）</span>
         </a>
       ) : card.showSearchFallback ? (
         <JpMarketplaceSearchButtons
