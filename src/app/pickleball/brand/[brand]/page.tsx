@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
-import { toCatalogCardDTO } from "@/lib/catalog/catalog-card";
+import { BrandListingGrid } from "@/components/catalog/brand-listing-grid";
+import { toBrandListingCardDTO } from "@/lib/catalog/brand-listing-card";
 import { isSecondaryListing } from "@/lib/catalog/demand-brands";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
 import { getJpCatalogListingIndex } from "@/lib/catalog/jp-catalog-listing-index";
@@ -74,9 +74,8 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
 
   if (brandEntries.length === 0) notFound();
 
-  const pricedCount = brandEntries.filter((entry) =>
-    hasShareableJpPrice(entry.offer),
-  ).length;
+  const listingCards = brandEntries.map(toBrandListingCardDTO);
+  const pricedCount = listingCards.filter((card) => card.price != null).length;
 
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/brand/${page.slug}`;
@@ -118,16 +117,10 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
       <p className="mt-2 text-sm text-zinc-500">
         掲載{brandEntries.length}モデル（価格あり {pricedCount}件）。金額と在庫は店舗側で変わります。
       </p>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {brandEntries.map((entry) => (
-          <CatalogGearCard
-            key={entry.gear.slug}
-            card={toCatalogCardDTO(entry)}
-            siteMarket="jp"
-            jpShowAmazonSearch={jpShowAmazonSearch}
-          />
-        ))}
-      </div>
+      <BrandListingGrid
+        cards={listingCards}
+        jpShowAmazonSearch={jpShowAmazonSearch}
+      />
     </div>
   );
 }
