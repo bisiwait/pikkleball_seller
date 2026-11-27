@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandListingGrid } from "@/components/catalog/brand-listing-grid";
+import { GuideHubLinks } from "@/components/guide/guide-hub-links";
 import { toBrandListingCardDTO } from "@/lib/catalog/brand-listing-card";
 import { isSecondaryListing } from "@/lib/catalog/demand-brands";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
@@ -103,6 +104,10 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <p className="text-sm font-medium text-emerald-700">
+        <Link href="/pickleball" className="hover:underline">
+          パドル一覧
+        </Link>
+        {" · "}
         <Link href="/pickleball/brand" className="hover:underline">
           ブランド別
         </Link>
@@ -121,6 +126,7 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
         cards={listingCards}
         jpShowAmazonSearch={jpShowAmazonSearch}
       />
+      <GuideHubLinks />
     </div>
   );
 }

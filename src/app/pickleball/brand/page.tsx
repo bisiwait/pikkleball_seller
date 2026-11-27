@@ -33,7 +33,11 @@ export default async function JpBrandIndexPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
-      <p className="text-sm font-medium text-emerald-700">ピックルボール</p>
+      <p className="text-sm font-medium text-emerald-700">
+        <Link href="/pickleball" className="hover:underline">
+          パドル一覧
+        </Link>
+      </p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
         ブランド別のパドル価格
       </h1>

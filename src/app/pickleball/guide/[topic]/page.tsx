@@ -82,6 +82,10 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <p className="text-sm font-medium text-emerald-700">
+        <Link href="/pickleball" className="hover:underline">
+          パドル一覧
+        </Link>
+        {" · "}
         <Link href="/pickleball/guide" className="hover:underline">
           目的から探す
         </Link>

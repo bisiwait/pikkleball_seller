@@ -192,6 +192,18 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         "jp",
       ).playStyle
     : null;
+  const thicknessRaw = gear.specs?.thickness_mm;
+  const thicknessMm =
+    typeof thicknessRaw === "number"
+      ? thicknessRaw
+      : typeof thicknessRaw === "string"
+        ? Number(thicknessRaw)
+        : null;
+  const show16mmGuide =
+    isJapanSite &&
+    thicknessMm != null &&
+    thicknessMm >= 15.5 &&
+    thicknessMm < 16.5;
   const styleGuideHref =
     playStyle === "power"
       ? "/pickleball/guide/power"
@@ -310,6 +322,14 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
                   >
                     {styleGuideLabel}
                   </Link>
+                  {show16mmGuide ? (
+                    <Link
+                      href="/pickleball/guide/16mm"
+                      className="font-medium text-emerald-700 hover:underline"
+                    >
+                      16mmパドル一覧
+                    </Link>
+                  ) : null}
                 </p>
               ) : null}
             </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getMarketPublicUrl } from "@/lib/market/config";
+import { JP_BUDGET_GUIDES } from "@/lib/seo/jp-budget-guides";
 import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
 import { JP_GUIDES } from "@/lib/seo/jp-guides";
 
@@ -33,6 +34,24 @@ export function CatalogDiscoverySection() {
         にまとまっています。
       </p>
       <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
+        ガイド・予算
+      </p>
+      <p className="mt-2">
+        <Link
+          href="/pickleball/guide"
+          className="text-xs font-medium text-emerald-700 hover:underline"
+        >
+          選び方ガイド一覧
+        </Link>
+        {" · "}
+        <Link
+          href="/pickleball/brand"
+          className="text-xs font-medium text-emerald-700 hover:underline"
+        >
+          ブランド別一覧
+        </Link>
+      </p>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
         目的から探す
       </p>
       <ul className="mt-2 flex flex-wrap gap-2">
@@ -41,6 +60,21 @@ export function CatalogDiscoverySection() {
             <Link
               href={`/pickleball/guide/${guide.slug}`}
               className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-900 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
+            >
+              {guide.h1}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-xs font-medium uppercase tracking-wide text-zinc-500">
+        予算別
+      </p>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {JP_BUDGET_GUIDES.map((guide) => (
+          <li key={guide.slug}>
+            <Link
+              href={`/pickleball/guide/budget/${guide.slug}`}
+              className="inline-flex rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-800 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
             >
               {guide.h1}
             </Link>
