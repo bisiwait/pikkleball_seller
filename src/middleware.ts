@@ -21,6 +21,16 @@ const OPS_PATH = "/pickleball/deals/ops";
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const search = request.nextUrl.search;
+
+  const indexNowKey = process.env.INDEXNOW_KEY?.trim();
+  if (indexNowKey && pathname === `/${indexNowKey}.txt`) {
+    return new NextResponse(indexNowKey, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "public, max-age=86400",
+      },
+    });
+  }
   const redirectTarget = buildJpEditionRedirectUrl(
     request.headers.get("host"),
     pathname,

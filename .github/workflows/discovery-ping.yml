@@ -34,10 +34,13 @@ jobs:
       - name: Submit sitemap URLs to IndexNow
         env:
           PRODUCTION_URL: https://jp.pbprice.com
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
         run: |
           KEY="$(curl -sfL "https://jp.pbprice.com/indexnow-key.txt")"
           if [ -z "$KEY" ] || [ "$KEY" = "Not configured" ]; then
             echo "IndexNow key not available on production — skip"
             exit 0
           fi
-          INDEXNOW_KEY="$KEY" npm run ping:discovery
+          export INDEXNOW_KEY="$KEY"
+          npm run indexnow:submit -- --full

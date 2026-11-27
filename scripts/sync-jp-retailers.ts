@@ -63,6 +63,7 @@ import {
   SyncAuditWriter,
 } from "./lib/jp-price-sync/sync-audit";
 import { createAdminClient } from "./lib/supabase-admin";
+import { runIndexNowAfterBatch } from "./lib/indexnow-after-sync";
 import { revalidateSiteCache } from "./lib/revalidate-site";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
@@ -489,6 +490,7 @@ async function main() {
 
     printGrandSummary(allStats);
     await revalidateSiteCache();
+    await runIndexNowAfterBatch();
   } finally {
     await audit.flush();
     console.log(`sync_audit flushed for run_id ${runId}`);

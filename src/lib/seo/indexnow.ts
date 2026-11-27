@@ -5,11 +5,18 @@ export interface IndexNowSubmitResult {
   error?: string;
 }
 
-export const INDEXNOW_KEY_PATH = "/indexnow-key.txt";
+/** Legacy path; canonical verification file is `/{key}.txt`. */
+export const INDEXNOW_LEGACY_KEY_PATH = "/indexnow-key.txt";
 
 export function getIndexNowKey(): string | null {
   const key = process.env.INDEXNOW_KEY?.trim();
   return key || null;
+}
+
+/** IndexNow verification URL path matching the key filename. */
+export function getIndexNowKeyPath(): string {
+  const key = getIndexNowKey();
+  return key ? `/${key}.txt` : INDEXNOW_LEGACY_KEY_PATH;
 }
 
 export async function submitIndexNow(options: {
@@ -18,7 +25,7 @@ export async function submitIndexNow(options: {
   urls: string[];
   keyPath?: string;
 }): Promise<IndexNowSubmitResult> {
-  const keyPath = options.keyPath ?? INDEXNOW_KEY_PATH;
+  const keyPath = options.keyPath ?? getIndexNowKeyPath();
   const urlCount = options.urls.length;
 
   if (urlCount === 0) {

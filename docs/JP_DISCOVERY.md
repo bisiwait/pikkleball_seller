@@ -51,7 +51,7 @@ Google / Bing の sitemap ping API は廃止・制限されています。**Sear
 |------|------|
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | GA4 |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console 確認 |
-| `INDEXNOW_KEY` | IndexNow（任意・英数字キー、`/indexnow-key.txt` と一致） |
+| `INDEXNOW_KEY` | IndexNow（任意・英数字キー、`https://jp.pbprice.com/{キー}.txt` と一致。`/indexnow-key.txt` はエイリアス） |
 | `NEXT_PUBLIC_SITE_URL` | `https://jp.pbprice.com` |
 
 ---

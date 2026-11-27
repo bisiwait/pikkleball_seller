@@ -9,7 +9,8 @@
 
 import { resolve } from "node:path";
 import { config as loadEnv } from "dotenv";
-import { submitIndexNow, getIndexNowKey } from "../src/lib/seo/indexnow";
+import { getIndexNowKey, getIndexNowKeyPath } from "../src/lib/seo/indexnow";
+import { runIndexNowAfterBatch } from "./lib/indexnow-after-sync";
 
 loadEnv({ path: resolve(process.cwd(), ".env.local") });
 loadEnv({ path: resolve(process.cwd(), ".env") });
@@ -34,16 +35,6 @@ async function pingSitemap(sitemapUrl: string, label: string): Promise<void> {
   }
 }
 
-function parseSitemapLocs(xml: string): string[] {
-  const locs: string[] = [];
-  const re = /<loc>([^<]+)<\/loc>/g;
-  let match: RegExpExecArray | null;
-  while ((match = re.exec(xml)) !== null) {
-    locs.push(match[1]!.trim());
-  }
-  return locs;
-}
-
 async function main() {
   const origin = (
     process.env.PRODUCTION_URL ??
@@ -66,18 +57,13 @@ async function main() {
 
   const key = getIndexNowKey();
   if (key) {
-    console.log("\nIndexNow (from sitemap.xml)");
+    console.log("\nIndexNow (sitemap delta via snapshot)");
+  console.log(`  Key file: https://${host}${getIndexNowKeyPath()}`);
     try {
-      const response = await fetch(sitemapUrl);
-      const xml = await response.text();
-      const urls = parseSitemapLocs(xml).slice(0, 10_000);
-      const submit = await submitIndexNow({ host, key, urls });
-      console.log(
-        `  ${submit.ok ? "✓" : "✗"} ${submit.urlCount} URLs → status ${submit.status}${submit.error ? ` (${submit.error})` : ""}`,
-      );
+      await runIndexNowAfterBatch({ origin });
     } catch (error) {
       const message = error instanceof Error ? error.message : "failed";
-      console.log(`  ✗ sitemap fetch: ${message}`);
+      console.log(`  ✗ IndexNow: ${message}`);
     }
   } else {
     console.log("\nIndexNow skipped — set INDEXNOW_KEY in Vercel / .env.local");
