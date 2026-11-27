@@ -87,9 +87,20 @@ export async function generateMetadata({
   }`;
 
   if (slugs.length < 2) {
+    const description =
+      market === "jp"
+        ? "カタログや商品ページから最大3本まで選び、スペック・素材・国内最安価格を横並びで比較できます。"
+        : "Pick up to 3 paddles from the catalog and compare specs, materials, and best prices.";
     return {
       title: market === "jp" ? "パドルを比較して安い方を買う" : "Paddle Comparison",
+      description,
       alternates: { canonical: `${origin}/pickleball/compare` },
+      openGraph: {
+        title: market === "jp" ? "パドル比較" : "Paddle Comparison",
+        description,
+        url: `${origin}/pickleball/compare`,
+        type: "website",
+      },
     };
   }
 
