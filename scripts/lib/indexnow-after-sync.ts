@@ -23,8 +23,9 @@ function parseSitemapLocs(xml: string): string[] {
 
 function diffUrlSets(previous: string[], current: string[]) {
   const prev = new Set(previous);
+  const curr = new Set(current);
   const added = current.filter((url) => !prev.has(url));
-  const removed = previous.filter((url) => !current.has(url));
+  const removed = previous.filter((url) => !curr.has(url));
   return { added, removed };
 }
 
@@ -39,7 +40,9 @@ async function loadSnapshotUrls(): Promise<string[]> {
     console.warn("[indexnow] snapshot read failed:", error.message);
     return [];
   }
-  return (data?.urls as string[] | null) ?? [];
+  const raw = data?.urls;
+  if (Array.isArray(raw)) return raw.map((url) => String(url));
+  return [];
 }
 
 async function saveSnapshotUrls(urls: string[]): Promise<boolean> {
