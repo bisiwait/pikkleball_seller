@@ -5,7 +5,9 @@ import { getJpCatalogListingIndex } from "@/lib/catalog/jp-catalog-listing-index
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
 import { GuidePaddleList } from "@/components/guide/guide-paddle-list";
+import { getGuideEditorial } from "@/lib/seo/jp-guide-editorial";
 import { selectGuidePaddles } from "@/lib/seo/jp-guide-paddles";
 import { findJpGuide, JP_GUIDES } from "@/lib/seo/jp-guides";
 
@@ -55,6 +57,8 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
   );
   if (paddles.length < 4) notFound();
 
+  const editorial = getGuideEditorial(guide.slug);
+
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/guide/${guide.slug}`;
   const jsonLd = {
@@ -98,6 +102,7 @@ export default async function JpGuidePage({ params }: GuidePageProps) {
         掲載は{paddles.length}モデル。{guide.note}
       </p>
       <GuidePaddleList paddles={paddles} />
+      {editorial ? <GuideEditorialSections content={editorial} /> : null}
       <GuideBudgetLinks />
       <p className="mt-8 text-sm text-zinc-600">
         <Link href="/pickleball/brand" className="font-medium text-emerald-700 hover:underline">
