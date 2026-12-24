@@ -10,7 +10,7 @@ import { fetchPickleballSitemapGears } from "@/lib/seo/sitemap-gears";
 
 const getCachedSitemapSlugs = unstable_cache(
   async () => fetchPickleballSitemapGears(),
-  ["pickleball-sitemap-slugs-v2"],
+  ["pickleball-sitemap-slugs-v3-shareable-jp"],
   { revalidate: 3600, tags: [CACHE_TAGS.sitemap, CACHE_TAGS.gears] },
 );
 

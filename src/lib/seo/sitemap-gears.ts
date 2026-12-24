@@ -1,5 +1,7 @@
 import "server-only";
-import { createAdminClient } from "@/lib/supabase/admin";
+
+import { gearHasShareableJpPrice } from "@/lib/catalog/jp-shareable-price";
+import { getCachedPickleballGears } from "@/lib/data/gears";
 import { isIndexablePickleballProductPage } from "@/lib/seo/indexable-product";
 
 export type SitemapGearRow = {
@@ -7,31 +9,22 @@ export type SitemapGearRow = {
   created_at: string | null;
 };
 
+/** JP product URLs in sitemap: indexable paddles with a real shareable yen price (DB-driven). */
 export async function fetchPickleballSitemapGears(): Promise<SitemapGearRow[]> {
-  const supabase = createAdminClient();
-  const { data, error } = await supabase
-    .from("gears")
-    .select("slug, created_at, brand, model, specs")
-    .eq("sport_id", "pickleball")
-    .order("brand")
-    .order("model");
+  const gears = await getCachedPickleballGears();
 
-  if (error) {
-    console.error("Failed to fetch sitemap gears:", error.message);
-    return [];
-  }
-
-  return (data ?? [])
-    .filter((row) =>
-      isIndexablePickleballProductPage({
-        brand: String(row.brand ?? ""),
-        model: String(row.model ?? ""),
-        slug: String(row.slug ?? ""),
-        specs: (row.specs as Record<string, unknown> | null) ?? null,
-      }),
+  return gears
+    .filter(
+      (gear) =>
+        isIndexablePickleballProductPage({
+          brand: gear.brand,
+          model: gear.model,
+          slug: gear.slug,
+          specs: gear.specs,
+        }) && gearHasShareableJpPrice(gear, "jp"),
     )
-    .map((row) => ({
-      slug: String(row.slug),
-      created_at: row.created_at ?? null,
+    .map((gear) => ({
+      slug: gear.slug,
+      created_at: null,
     }));
 }

@@ -119,9 +119,17 @@ export async function generateMetadata({
 
   const origin = getMarketPublicUrl(market).replace(/\/$/, "");
 
+  const robots =
+    market === "jp"
+      ? hasShareableJp
+        ? { index: true as const, follow: true as const }
+        : { index: false as const, follow: true as const }
+      : { index: true as const, follow: true as const };
+
   return {
     title: market === "jp" ? jpPageTitle : `${productName} — PBprice`,
     description,
+    robots,
     alternates: { canonical: `${origin}/pickleball/${slug}` },
     openGraph: {
       title: market === "jp" ? jpPageTitle : productName,
