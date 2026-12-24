@@ -308,8 +308,8 @@ export function inferPlayStyle(input: PaddleProfileInput): PlayStyle | null {
 
   if (thickness != null) {
     if (thickness >= 16 && shape === "elongated") return "power";
-    if (thickness <= 14.3) return "control";
-    if (thickness >= 16) return "power";
+    if (thickness <= 14.3) return "power";
+    if (thickness >= 16) return "control";
   }
 
   if (shape === "elongated") return "power";

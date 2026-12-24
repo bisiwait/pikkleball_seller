@@ -15,7 +15,6 @@ export async function buildJpSitemapAbsoluteUrls(): Promise<string[]> {
     "/pickleball/brand",
     ...JP_BRAND_PAGES.map((p) => `/pickleball/brand/${p.slug}`),
     "/pickleball/guide",
-    "/pickleball/guide/unyou",
     "/pickleball/list",
     ...JP_GUIDES.map((g) => `/pickleball/guide/${g.slug}`),
     ...JP_BUDGET_GUIDES.map((g) => `/pickleball/guide/budget/${g.slug}`),

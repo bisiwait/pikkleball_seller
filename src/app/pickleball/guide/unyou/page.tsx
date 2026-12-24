@@ -19,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description,
+    robots: { index: false, follow: true },
     alternates: { canonical: `${origin}/pickleball/guide/unyou` },
     openGraph: { title, description, url: `${origin}/pickleball/guide/unyou`, type: "article" },
   };
