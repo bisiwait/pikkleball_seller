@@ -18,6 +18,8 @@ import {
 import { buildDealsItemListJsonLd } from "@/lib/seo/deals-jsonld";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { WeeklySharePicks } from "@/components/catalog/weekly-share-picks";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
+import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 import {
   pickDealsForMarket,
   pickWeeklySharePicks,
@@ -93,6 +95,7 @@ export default async function DealsPage() {
   const showOpsLink = await hasOpsAccessCookie(
     cookieStore.get(OPS_COOKIE_NAME)?.value,
   );
+  const hubEditorial = isJapan ? getHubEditorial("deals") : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -298,6 +301,7 @@ export default async function DealsPage() {
           })}
         </div>
       )}
+      {hubEditorial ? <GuideEditorialSections content={hubEditorial} /> : null}
     </div>
   );
 }

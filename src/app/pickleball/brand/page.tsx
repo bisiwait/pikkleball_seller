@@ -4,6 +4,8 @@ import { JP_BRAND_PAGES } from "@/lib/seo/jp-brand-pages";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import { notFound } from "next/navigation";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
+import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 
 export const revalidate = 300;
 
@@ -30,6 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function JpBrandIndexPage() {
   const market = await getSiteMarket();
   if (market !== "jp") notFound();
+
+  const hubEditorial = getHubEditorial("brand");
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
@@ -62,6 +66,7 @@ export default async function JpBrandIndexPage() {
           </li>
         ))}
       </ul>
+      {hubEditorial ? <GuideEditorialSections content={hubEditorial} /> : null}
     </div>
   );
 }

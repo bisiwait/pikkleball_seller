@@ -27,6 +27,8 @@ import { getPickleballCatalog } from "@/lib/data/gears";
 import { pickDealsForMarket } from "@/lib/share/deal-picks";
 import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
+import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 import { TAP_LINK } from "@/lib/ui/touch-classes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -98,6 +100,7 @@ export default async function PickleballCatalogPage({
   );
   const showListCta =
     isJapanSite && !catalogHasActiveFilters(params) && catalogView.totalCount > 0;
+  const hubEditorial = isJapanSite ? getHubEditorial("catalog") : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -167,6 +170,7 @@ export default async function PickleballCatalogPage({
           initialSort={sort}
         />
       </Suspense>
+      {hubEditorial ? <GuideEditorialSections content={hubEditorial} /> : null}
     </div>
   );
 }

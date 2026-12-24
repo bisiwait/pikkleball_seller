@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
 import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
+import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 import { JP_GUIDES } from "@/lib/seo/jp-guides";
 
 export const revalidate = 300;
@@ -32,6 +34,8 @@ export default async function JpGuideIndexPage() {
   const market = await getSiteMarket();
   if (market !== "jp") notFound();
 
+  const hubEditorial = getHubEditorial("guide");
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-8">
       <p className="text-sm font-medium text-emerald-700">
@@ -59,6 +63,7 @@ export default async function JpGuideIndexPage() {
         ))}
       </ul>
       <GuideBudgetLinks />
+      {hubEditorial ? <GuideEditorialSections content={hubEditorial} /> : null}
     </div>
   );
 }
