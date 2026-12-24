@@ -7,6 +7,7 @@ import { JP_GUIDE_EDITORIAL_CONTROL } from "@/lib/seo/jp-guide-editorial/control
 import { JP_GUIDE_EDITORIAL_OSUSUME } from "@/lib/seo/jp-guide-editorial/osusume";
 import { JP_GUIDE_EDITORIAL_POWER } from "@/lib/seo/jp-guide-editorial/power";
 import { JP_GUIDE_EDITORIAL_YASUI } from "@/lib/seo/jp-guide-editorial/yasui";
+import { BRAND_EDITORIAL_FAQ_PATHS } from "@/lib/seo/jp-brand-editorial";
 import type { GuideEditorialContent, GuideFaqJsonLd } from "@/lib/seo/jp-guide-editorial/types";
 import type { GuideEditorialLink, GuideEditorialPart } from "@/lib/seo/jp-guide-editorial/types";
 
@@ -39,12 +40,17 @@ export function getGuideEditorial(slug: string): GuideEditorialContent | null {
   return BY_SLUG[slug] ?? null;
 }
 
+const ALL_EDITORIAL_FAQ_PATHS = new Set<string>([
+  ...EDITORIAL_FAQ_PATHS,
+  ...BRAND_EDITORIAL_FAQ_PATHS,
+]);
+
 export function shouldOmitSiteWideFaqJsonLd(pathname: string): boolean {
   const normalized =
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname;
-  return EDITORIAL_FAQ_PATHS.has(normalized);
+  return ALL_EDITORIAL_FAQ_PATHS.has(normalized);
 }
 
 export function partsToPlainText(parts: GuideEditorialPart[]): string {

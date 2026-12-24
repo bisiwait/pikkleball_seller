@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandListingGrid } from "@/components/catalog/brand-listing-grid";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
 import { GuideHubLinks } from "@/components/guide/guide-hub-links";
+import { getBrandEditorial } from "@/lib/seo/jp-brand-editorial";
 import { toBrandListingCardDTO } from "@/lib/catalog/brand-listing-card";
 import { isSecondaryListing } from "@/lib/catalog/demand-brands";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
@@ -77,6 +79,7 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
 
   const listingCards = brandEntries.map(toBrandListingCardDTO);
   const pricedCount = listingCards.filter((card) => card.price != null).length;
+  const editorial = getBrandEditorial(page.slug);
 
   const origin = getMarketPublicUrl("jp").replace(/\/$/, "");
   const pageUrl = `${origin}/pickleball/brand/${page.slug}`;
@@ -126,6 +129,7 @@ export default async function JpBrandPage({ params }: BrandPageProps) {
         cards={listingCards}
         jpShowAmazonSearch={jpShowAmazonSearch}
       />
+      {editorial ? <GuideEditorialSections content={editorial} /> : null}
       <GuideHubLinks />
     </div>
   );
