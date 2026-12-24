@@ -1,4 +1,7 @@
 import { JP_GUIDE_EDITORIAL_BEGINNER } from "@/lib/seo/jp-guide-editorial/beginner";
+import { JP_GUIDE_EDITORIAL_BUDGET_15000_25000 } from "@/lib/seo/jp-guide-editorial/budget-15000-25000";
+import { JP_GUIDE_EDITORIAL_BUDGET_OVER_25000 } from "@/lib/seo/jp-guide-editorial/budget-over-25000";
+import { JP_GUIDE_EDITORIAL_BUDGET_UNDER_15000 } from "@/lib/seo/jp-guide-editorial/budget-under-15000";
 import { JP_GUIDE_EDITORIAL_OSUSUME } from "@/lib/seo/jp-guide-editorial/osusume";
 import type { GuideEditorialContent, GuideFaqJsonLd } from "@/lib/seo/jp-guide-editorial/types";
 import type { GuideEditorialLink, GuideEditorialPart } from "@/lib/seo/jp-guide-editorial/types";
@@ -6,10 +9,30 @@ import type { GuideEditorialLink, GuideEditorialPart } from "@/lib/seo/jp-guide-
 const BY_SLUG: Record<string, GuideEditorialContent> = {
   osusume: JP_GUIDE_EDITORIAL_OSUSUME,
   beginner: JP_GUIDE_EDITORIAL_BEGINNER,
+  "under-15000": JP_GUIDE_EDITORIAL_BUDGET_UNDER_15000,
+  "15000-25000": JP_GUIDE_EDITORIAL_BUDGET_15000_25000,
+  "over-25000": JP_GUIDE_EDITORIAL_BUDGET_OVER_25000,
 };
+
+/** Paths that ship page-specific FAQ JSON-LD (omit site-wide FAQPage on these URLs). */
+const EDITORIAL_FAQ_PATHS = new Set<string>([
+  "/pickleball/guide/osusume",
+  "/pickleball/guide/beginner",
+  "/pickleball/guide/budget/under-15000",
+  "/pickleball/guide/budget/15000-25000",
+  "/pickleball/guide/budget/over-25000",
+]);
 
 export function getGuideEditorial(slug: string): GuideEditorialContent | null {
   return BY_SLUG[slug] ?? null;
+}
+
+export function shouldOmitSiteWideFaqJsonLd(pathname: string): boolean {
+  const normalized =
+    pathname.length > 1 && pathname.endsWith("/")
+      ? pathname.slice(0, -1)
+      : pathname;
+  return EDITORIAL_FAQ_PATHS.has(normalized);
 }
 
 export function partsToPlainText(parts: GuideEditorialPart[]): string {

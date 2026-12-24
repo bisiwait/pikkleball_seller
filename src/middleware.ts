@@ -83,6 +83,7 @@ export async function middleware(request: NextRequest) {
   }
 
   const response = NextResponse.next();
+  response.headers.set("x-pathname", pathname);
   response.cookies.set(MARKET_COOKIE, market, {
     path: "/",
     maxAge: ONE_YEAR_SECONDS,

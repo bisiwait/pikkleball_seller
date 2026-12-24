@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BrandListingGrid } from "@/components/catalog/brand-listing-grid";
 import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
+import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
+import { getGuideEditorial } from "@/lib/seo/jp-guide-editorial";
 import { toBrandListingCardDTO } from "@/lib/catalog/brand-listing-card";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { isJpAmazonSearchAffiliateConfigured } from "@/lib/market/jp-marketplace-search-config";
@@ -59,6 +61,7 @@ export default async function BudgetGuidePage({ params }: BudgetPageProps) {
   const entries = await getBudgetIndexEntries(tier as JpBudgetGuideSlug);
   const jpShowAmazonSearch = isJpAmazonSearchAffiliateConfigured();
   const cards = entries.map((e) => toBrandListingCardDTO(e));
+  const editorial = getGuideEditorial(guide.slug);
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -82,6 +85,8 @@ export default async function BudgetGuidePage({ params }: BudgetPageProps) {
       ) : (
         <BrandListingGrid cards={cards} jpShowAmazonSearch={jpShowAmazonSearch} />
       )}
+
+      {editorial ? <GuideEditorialSections content={editorial} /> : null}
 
       <GuideBudgetLinks />
     </div>
