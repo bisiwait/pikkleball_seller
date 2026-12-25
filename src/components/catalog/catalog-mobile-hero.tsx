@@ -14,7 +14,7 @@ import {
   type CatalogFilters,
 } from "@/lib/catalog/filters";
 import { DEFAULT_CATALOG_SORT, parseCatalogSort } from "@/lib/catalog/sort";
-import { TAP_CHIP } from "@/lib/ui/touch-classes";
+import { TAP, TAP_CHIP, TAP_IMAGE, TAP_OUTLINE } from "@/lib/ui/touch-classes";
 import type { LowestOffer } from "@/types/gear";
 
 const GUIDE_CHIPS = [
@@ -83,18 +83,22 @@ export function CatalogMobileHero({ heroProduct }: CatalogMobileHeroProps) {
       {heroProduct ? (
         <div className="relative mt-2 overflow-hidden rounded-lg border border-teal-100/80 bg-gradient-to-br from-teal-50/90 to-white px-1 pb-2 pt-0.5">
           <div className="pointer-events-none absolute -right-4 -top-4 h-12 w-12 rounded-full bg-amber-300/35 blur-lg" />
-          <Link href={`/pickleball/${heroProduct.slug}`} className="block">
+          <Link
+            href={`/pickleball/${heroProduct.slug}`}
+            className={TAP_IMAGE}
+            aria-label={`${heroProduct.title}の詳細を見る`}
+          >
             <GearImage
               imageUrl={heroProduct.imageUrl}
-              alt={heroProduct.title}
+              alt=""
               brand={heroProduct.brand}
-              className="mx-auto aspect-[6/5] w-full max-h-[min(44vw,200px)] rounded-md bg-white/80 object-contain object-center"
+              className="mx-auto aspect-[6/5] w-full max-h-[min(44vw,200px)] object-contain object-center"
             />
           </Link>
           <div className="mt-1.5 px-2">
             <Link
               href={`/pickleball/${heroProduct.slug}`}
-              className="line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 hover:text-teal-800"
+              className="tap-feedback line-clamp-2 rounded-md text-sm font-semibold leading-snug text-zinc-900 hover:text-teal-800"
             >
               {heroProduct.title}
             </Link>
@@ -109,14 +113,14 @@ export function CatalogMobileHero({ heroProduct }: CatalogMobileHeroProps) {
                 retailerName={heroProduct.offer.retailerName}
                 pageType="catalog"
                 label={buyCtaLabel(heroProduct.offer.retailerName, true)}
-                className="tap-feedback inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                className={`${TAP} inline-flex flex-1 items-center justify-center gap-1 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800 active:bg-teal-900`}
               >
                 {buyCtaLabel(heroProduct.offer.retailerName, true)}
                 <ExternalLink className="h-3.5 w-3.5" />
               </AffiliateLink>
               <Link
                 href={`/pickleball/${heroProduct.slug}`}
-                className="inline-flex shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-zinc-800 hover:border-teal-300"
+                className={`${TAP_OUTLINE} ${TAP} shrink-0 border-zinc-200 bg-white text-zinc-800 hover:border-teal-300 active:bg-teal-50`}
               >
                 詳細
               </Link>
