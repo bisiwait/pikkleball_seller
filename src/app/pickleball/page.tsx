@@ -115,16 +115,22 @@ export default async function PickleballCatalogPage({
   const heroTitle = heroCard
     ? japanFacingName(heroCard.brand, heroCard.model)
     : "ピックルボールパドル";
+  const heroProduct =
+    heroCard?.imageUrl && heroCard.offer && hasShareableJpPrice(heroCard.offer)
+      ? {
+          slug: heroCard.slug,
+          title: heroTitle,
+          imageUrl: heroCard.imageUrl,
+          brand: heroCard.brand,
+          offer: heroCard.offer,
+        }
+      : null;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:py-8">
       {isJapanSite ? (
         <Suspense fallback={null}>
-          <CatalogMobileHero
-            heroImageUrl={heroCard?.imageUrl ?? null}
-            heroImageAlt={heroTitle}
-            heroBrand={heroCard?.brand}
-          />
+          <CatalogMobileHero heroProduct={heroProduct} />
         </Suspense>
       ) : null}
 

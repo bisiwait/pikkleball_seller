@@ -3,9 +3,10 @@ import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { GearImage } from "@/components/gear/gear-image";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
+import { CatalogMobilePrice } from "@/components/catalog/catalog-mobile-price";
+import { mobileProfileTagShort } from "@/lib/catalog/catalog-mobile-display";
 import { buyCtaLabel } from "@/lib/catalog/buy-label";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
-import { formatPrice } from "@/lib/format";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
 
 interface BuyNowCarouselProps {
@@ -57,15 +58,15 @@ export function BuyNowCarousel({ cards }: BuyNowCarouselProps) {
                 </p>
                 {styleChip ? (
                   <p className="mt-1">
-                    <span className="inline-block rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-900">
-                      {styleChip}
+                    <span className="inline-block max-w-full whitespace-nowrap rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-medium text-teal-900">
+                      {mobileProfileTagShort(styleChip)}
                     </span>
                   </p>
                 ) : null}
-                <p className="mt-2 text-lg font-bold text-zinc-900">
-                  {formatPrice(offer.effectivePrice, offer.currency)}
-                </p>
-                <p className="text-[11px] text-zinc-500">{offer.retailerName}</p>
+                <CatalogMobilePrice
+                  offer={offer}
+                  className="mt-2 rounded-md bg-teal-50/80 px-2 py-1.5 ring-1 ring-teal-100/80"
+                />
               </Link>
               <AffiliateLink
                 priceId={offer.priceId}

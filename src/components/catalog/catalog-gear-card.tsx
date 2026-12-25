@@ -3,7 +3,9 @@ import { ExternalLink } from "lucide-react";
 import { AffiliateLink } from "@/components/detail/affiliate-link";
 import { CompareToggleButton } from "@/components/compare/compare-toggle-button";
 import { GearImage } from "@/components/gear/gear-image";
+import { CatalogMobilePrice } from "@/components/catalog/catalog-mobile-price";
 import { SpecTags } from "@/components/catalog/spec-tags";
+import { mobileProfileTagShort } from "@/lib/catalog/catalog-mobile-display";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
 import {
@@ -107,55 +109,61 @@ export function CatalogGearCard({
         </div>
         {card.profileTags[0] ? (
           <p className="mt-1.5 sm:hidden">
-            <span className="inline-block rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium text-teal-900">
-              {card.profileTags[0]}
+            <span className="inline-block max-w-full whitespace-nowrap rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium text-teal-900">
+              {mobileProfileTagShort(card.profileTags[0])}
             </span>
           </p>
         ) : null}
 
         {shareableOffer ? (
           <div className="mt-2 rounded-lg bg-teal-50 px-2 py-1.5 ring-1 ring-teal-100 sm:mt-4 sm:px-3 sm:py-2">
-            {shareableOffer.usesLandedPrice &&
-            shareableOffer.landedMin != null &&
-            shareableOffer.landedMax != null ? (
-              <>
-                <p className="text-[11px] font-medium text-teal-900 sm:text-xs">
-                  {copy.estTotal}{" "}
-                  {formatPriceRange(
-                    shareableOffer.landedMin,
-                    shareableOffer.landedMax,
-                    shareableOffer.currency,
-                  )}
-                </p>
-                <p className="mt-0.5 hidden text-xs text-teal-800/80 sm:block">
-                  {copy.item}{" "}
-                  {formatPrice(
-                    shareableOffer.effectivePrice,
-                    shareableOffer.currency,
-                  )}{" "}
-                  · {shareableOffer.retailerName}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="text-sm font-bold text-teal-900 sm:text-xs sm:font-medium">
-                  {formatPrice(
-                    shareableOffer.effectivePrice,
-                    shareableOffer.currency,
-                  )}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] text-teal-800/80 sm:text-xs">
-                  {shareableOffer.retailerName}
-                  {shareableOffer.couponCode ? copy.couponApplied : ""}
-                  {!shareableOffer.shipsToDestination ? copy.shippingCheck : ""}
-                </p>
-              </>
-            )}
-            <PriceFreshnessNote
-              checkedAt={shareableOffer.priceCheckedAt}
-              siteMarket={siteMarket}
-              className="mt-1 hidden text-teal-800/70 sm:block"
-            />
+            <div className="sm:hidden">
+              <CatalogMobilePrice offer={shareableOffer} siteMarket={siteMarket === "jp" ? "jp" : "intl"} />
+            </div>
+            <div className="hidden sm:block">
+              {shareableOffer.usesLandedPrice &&
+              shareableOffer.landedMin != null &&
+              shareableOffer.landedMax != null ? (
+                <>
+                  <p className="text-xs font-medium text-teal-900">
+                    {copy.estTotal}{" "}
+                    {formatPriceRange(
+                      shareableOffer.landedMin,
+                      shareableOffer.landedMax,
+                      shareableOffer.currency,
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs text-teal-800/80">
+                    {copy.item}{" "}
+                    {formatPrice(
+                      shareableOffer.effectivePrice,
+                      shareableOffer.currency,
+                    )}{" "}
+                    · {shareableOffer.retailerName}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-medium text-teal-900">
+                    {copy.itemPrice}{" "}
+                    {formatPrice(
+                      shareableOffer.effectivePrice,
+                      shareableOffer.currency,
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs text-teal-800/80">
+                    {shareableOffer.retailerName}
+                    {shareableOffer.couponCode ? copy.couponApplied : ""}
+                    {!shareableOffer.shipsToDestination ? copy.shippingCheck : ""}
+                  </p>
+                </>
+              )}
+              <PriceFreshnessNote
+                checkedAt={shareableOffer.priceCheckedAt}
+                siteMarket={siteMarket}
+                className="mt-1.5 text-teal-800/70"
+              />
+            </div>
           </div>
         ) : showJpSearchFallback ? (
           <p className="mt-4 text-xs text-zinc-500">
