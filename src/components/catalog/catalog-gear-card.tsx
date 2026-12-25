@@ -70,7 +70,7 @@ export function CatalogGearCard({
   };
 
   return (
-    <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-md">
+    <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-3 transition-all hover:border-teal-300 hover:shadow-md sm:p-4">
       <Link
         href={`/pickleball/${card.slug}`}
         className={`${TAP_CARD} flex flex-1 flex-col active:opacity-95`}
@@ -80,7 +80,7 @@ export function CatalogGearCard({
             imageUrl={card.imageUrl}
             alt={title}
             brand={card.brand}
-            className="mb-4 aspect-[4/3] rounded-lg"
+            className="mb-2 aspect-square rounded-lg sm:mb-4 sm:aspect-[4/3]"
           />
           {showDealBadge && (
             <span className="absolute left-2 top-2 rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
@@ -89,14 +89,14 @@ export function CatalogGearCard({
           )}
         </div>
 
-        <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        <p className="hidden text-xs font-semibold uppercase tracking-wide text-zinc-500 sm:block">
           {card.brand}
         </p>
-        <h2 className="mt-1 text-base font-semibold text-zinc-900 group-hover:text-emerald-700">
+        <h2 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 group-hover:text-teal-800 sm:mt-1 sm:text-base sm:leading-normal">
           {title}
         </h2>
 
-        <div className="mt-3">
+        <div className="mt-2 hidden sm:mt-3 sm:block">
           <SpecTags
             brand={card.brand}
             model={card.model}
@@ -105,14 +105,21 @@ export function CatalogGearCard({
             profileTags={card.profileTags}
           />
         </div>
+        {card.profileTags[0] ? (
+          <p className="mt-1.5 sm:hidden">
+            <span className="inline-block rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-medium text-teal-900">
+              {card.profileTags[0]}
+            </span>
+          </p>
+        ) : null}
 
         {shareableOffer ? (
-          <div className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 ring-1 ring-emerald-100">
+          <div className="mt-2 rounded-lg bg-teal-50 px-2 py-1.5 ring-1 ring-teal-100 sm:mt-4 sm:px-3 sm:py-2">
             {shareableOffer.usesLandedPrice &&
             shareableOffer.landedMin != null &&
             shareableOffer.landedMax != null ? (
               <>
-                <p className="text-xs font-medium text-emerald-800">
+                <p className="text-[11px] font-medium text-teal-900 sm:text-xs">
                   {copy.estTotal}{" "}
                   {formatPriceRange(
                     shareableOffer.landedMin,
@@ -120,7 +127,7 @@ export function CatalogGearCard({
                     shareableOffer.currency,
                   )}
                 </p>
-                <p className="mt-0.5 text-xs text-emerald-700/80">
+                <p className="mt-0.5 hidden text-xs text-teal-800/80 sm:block">
                   {copy.item}{" "}
                   {formatPrice(
                     shareableOffer.effectivePrice,
@@ -131,14 +138,13 @@ export function CatalogGearCard({
               </>
             ) : (
               <>
-                <p className="text-xs font-medium text-emerald-800">
-                  {copy.itemPrice}{" "}
+                <p className="text-sm font-bold text-teal-900 sm:text-xs sm:font-medium">
                   {formatPrice(
                     shareableOffer.effectivePrice,
                     shareableOffer.currency,
                   )}
                 </p>
-                <p className="mt-0.5 text-xs text-emerald-700/80">
+                <p className="mt-0.5 truncate text-[10px] text-teal-800/80 sm:text-xs">
                   {shareableOffer.retailerName}
                   {shareableOffer.couponCode ? copy.couponApplied : ""}
                   {!shareableOffer.shipsToDestination ? copy.shippingCheck : ""}
@@ -148,7 +154,7 @@ export function CatalogGearCard({
             <PriceFreshnessNote
               checkedAt={shareableOffer.priceCheckedAt}
               siteMarket={siteMarket}
-              className="mt-1.5 text-emerald-800/70"
+              className="mt-1 hidden text-teal-800/70 sm:block"
             />
           </div>
         ) : showJpSearchFallback ? (
@@ -167,7 +173,7 @@ export function CatalogGearCard({
           retailerName={shareableOffer.retailerName}
           pageType="catalog"
           label={buyCtaLabel(shareableOffer.retailerName, siteMarket === "jp")}
-          className={`${TAP_FILLED} ${TAP} mt-3 w-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700 active:bg-emerald-800`}
+          className={`${TAP_FILLED} ${TAP} mt-2 w-full bg-teal-700 py-2 text-xs font-semibold text-white hover:bg-teal-800 active:bg-teal-900 sm:mt-3 sm:text-sm`}
         >
           {buyCtaLabel(shareableOffer.retailerName, siteMarket === "jp")}
           <ExternalLink className="h-3.5 w-3.5" />
@@ -187,7 +193,7 @@ export function CatalogGearCard({
         model={card.model}
         siteMarket={siteMarket}
         variant="card"
-        className="mt-2"
+        className="mt-2 hidden sm:flex"
       />
     </article>
   );

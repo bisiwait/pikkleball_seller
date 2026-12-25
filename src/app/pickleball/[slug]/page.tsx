@@ -438,10 +438,6 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
             </div>
           )}
 
-          {shareContent && (
-            <SharePanel content={shareContent} siteMarket={market} pageType="product" />
-          )}
-
           <CompareToggleButton
             slug={gear.slug}
             brand={gear.brand}
@@ -514,6 +510,12 @@ export default async function PaddleDetailPage({ params }: PaddleDetailPageProps
         destination={destination}
         siteMarket={market}
       />
+
+      {shareContent ? (
+        <div className="mt-10 border-t border-zinc-200 pt-8">
+          <SharePanel content={shareContent} siteMarket={market} pageType="product" />
+        </div>
+      ) : null}
 
       {bestOffer ? (
         <MobileBuyBar

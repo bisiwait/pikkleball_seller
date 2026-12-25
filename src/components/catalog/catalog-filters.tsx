@@ -38,6 +38,9 @@ interface CatalogFiltersProps {
   showProfileFilters?: boolean;
   resultCount?: number;
   onApply: (filters: CatalogFilters) => void;
+  /** Mobile bottom sheet: sections stay collapsed until opened manually. */
+  sheetMode?: boolean;
+  hideSharePanel?: boolean;
   pricePresets?: readonly {
     label: string;
     min: number | undefined;
@@ -104,6 +107,8 @@ export function CatalogFiltersPanel({
   showProfileFilters = true,
   resultCount = 0,
   onApply,
+  sheetMode = false,
+  hideSharePanel = false,
   pricePresets = PRICE_PRESETS,
 }: CatalogFiltersProps) {
   const copy = FILTER_COPY[siteMarket];
@@ -135,7 +140,13 @@ export function CatalogFiltersPanel({
   ].filter(Boolean).length;
 
   return (
-    <aside className="rounded-xl border border-zinc-200 bg-white p-4 lg:space-y-6 lg:p-5">
+    <aside
+      className={
+        sheetMode
+          ? "space-y-4"
+          : "rounded-xl border border-zinc-200 bg-white p-4 lg:space-y-6 lg:p-5"
+      }
+    >
       <div className="flex items-center justify-between border-b border-zinc-100 pb-3 lg:border-b-0 lg:pb-0">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-zinc-900">{copy.title}</h2>
@@ -157,7 +168,11 @@ export function CatalogFiltersPanel({
       </div>
 
       <div className="divide-y divide-zinc-100 lg:space-y-6 lg:divide-y-0">
-      <FilterSection title={copy.brand} activeCount={filters.brands.length}>
+      <FilterSection
+        title={copy.brand}
+        activeCount={filters.brands.length}
+        sheetMode={sheetMode}
+      >
         <div className="space-y-2">
           {availableBrands.map((brand) => {
             const hasInventory = brandHasInventory(brand, brandsWithInventory);
@@ -195,6 +210,7 @@ export function CatalogFiltersPanel({
         <FilterSection
           title={copy.playStyle}
           activeCount={filters.playStyles.length}
+          sheetMode={sheetMode}
         >
           <div className="flex flex-wrap gap-2">
             {playStyleOptions.map((option) => (
@@ -219,6 +235,7 @@ export function CatalogFiltersPanel({
         <FilterSection
           title={copy.generation}
           activeCount={filters.generations.length}
+          sheetMode={sheetMode}
         >
           <div className="flex flex-wrap gap-2">
             {generationOptions.map((option) => (
@@ -239,7 +256,11 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title={copy.thickness} activeCount={filters.thickness.length}>
+      <FilterSection
+        title={copy.thickness}
+        activeCount={filters.thickness.length}
+        sheetMode={sheetMode}
+      >
         <div className="flex flex-wrap gap-2">
           {THICKNESS_OPTIONS.map((value) => (
             <FilterChip
@@ -257,7 +278,11 @@ export function CatalogFiltersPanel({
         </div>
       </FilterSection>
 
-      <FilterSection title={copy.shape} activeCount={filters.shapes.length}>
+      <FilterSection
+        title={copy.shape}
+        activeCount={filters.shapes.length}
+        sheetMode={sheetMode}
+      >
         <div className="flex flex-wrap gap-2">
           {SHAPE_OPTIONS.map((shape) => (
             <FilterChip
@@ -278,7 +303,11 @@ export function CatalogFiltersPanel({
       </FilterSection>
 
       {showProfileFilters ? (
-        <FilterSection title={copy.surface} activeCount={filters.surfaces.length}>
+        <FilterSection
+          title={copy.surface}
+          activeCount={filters.surfaces.length}
+          sheetMode={sheetMode}
+        >
           <div className="flex flex-wrap gap-2">
             {surfaceOptions.map((option) => (
               <FilterChip
@@ -299,7 +328,11 @@ export function CatalogFiltersPanel({
       ) : null}
 
       {showProfileFilters ? (
-        <FilterSection title={copy.core} activeCount={filters.cores.length}>
+        <FilterSection
+          title={copy.core}
+          activeCount={filters.cores.length}
+          sheetMode={sheetMode}
+        >
           <div className="flex flex-wrap gap-2">
             {coreOptions.map((option) => (
               <FilterChip
@@ -319,7 +352,11 @@ export function CatalogFiltersPanel({
         </FilterSection>
       ) : null}
 
-      <FilterSection title={copy.deals} activeCount={filters.dealsOnly ? 1 : 0}>
+      <FilterSection
+        title={copy.deals}
+        activeCount={filters.dealsOnly ? 1 : 0}
+        sheetMode={sheetMode}
+      >
         <label
           className={`${TAP_ROW} flex min-h-10 items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-zinc-900 active:bg-zinc-50 ${
             filters.dealsOnly ? "bg-emerald-50/80" : ""
@@ -340,7 +377,11 @@ export function CatalogFiltersPanel({
         </label>
       </FilterSection>
 
-      <FilterSection title={copy.price} activeCount={activePricePreset ? 1 : 0}>
+      <FilterSection
+        title={copy.price}
+        activeCount={activePricePreset ? 1 : 0}
+        sheetMode={sheetMode}
+      >
         <div className="space-y-2">
           {pricePresets.map((preset) => (
             <label
@@ -369,11 +410,13 @@ export function CatalogFiltersPanel({
       </FilterSection>
       </div>
 
-      <CatalogSharePanel
-        filters={filters}
-        resultCount={resultCount}
-        siteMarket={siteMarket}
-      />
+      {!hideSharePanel ? (
+        <CatalogSharePanel
+          filters={filters}
+          resultCount={resultCount}
+          siteMarket={siteMarket}
+        />
+      ) : null}
     </aside>
   );
 }
@@ -383,19 +426,24 @@ function FilterSection({
   children,
   defaultOpen = false,
   activeCount = 0,
+  sheetMode = false,
 }: {
   title: string;
   children: React.ReactNode;
   defaultOpen?: boolean;
   activeCount?: number;
+  sheetMode?: boolean;
 }) {
-  const [open, setOpen] = useState(defaultOpen || activeCount > 0);
+  const [open, setOpen] = useState(
+    sheetMode ? false : defaultOpen || activeCount > 0,
+  );
 
   useEffect(() => {
+    if (sheetMode) return;
     if (activeCount > 0) {
       setOpen(true);
     }
-  }, [activeCount]);
+  }, [activeCount, sheetMode]);
 
   return (
     <div className="lg:space-y-0">
@@ -403,7 +451,9 @@ function FilterSection({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`${TAP_ROW} flex w-full items-center justify-between gap-2 py-3 text-left active:bg-zinc-50 lg:pointer-events-none lg:cursor-default lg:py-0 lg:active:bg-transparent`}
+        className={`${TAP_ROW} flex w-full items-center justify-between gap-2 py-3 text-left active:bg-zinc-50 ${
+          sheetMode ? "" : "lg:pointer-events-none lg:cursor-default lg:py-0 lg:active:bg-transparent"
+        }`}
       >
         <span className="flex min-w-0 items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
@@ -417,12 +467,14 @@ function FilterSection({
         </span>
         <ChevronDown
           aria-hidden
-          className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform lg:hidden ${
-            open ? "rotate-180" : ""
-          }`}
+          className={`h-4 w-4 shrink-0 text-zinc-400 transition-transform ${
+            sheetMode ? "" : "lg:hidden"
+          } ${open ? "rotate-180" : ""}`}
         />
       </button>
-      <div className={`pb-1 lg:mt-2 lg:block ${open ? "block" : "hidden lg:block"}`}>
+      <div
+        className={`pb-1 ${sheetMode ? (open ? "block" : "hidden") : `lg:mt-2 lg:block ${open ? "block" : "hidden lg:block"}`}`}
+      >
         {children}
       </div>
     </div>

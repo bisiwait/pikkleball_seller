@@ -27,7 +27,7 @@ function ListingThumbnail({
         height={240}
         loading="lazy"
         decoding="async"
-        className="mb-4 aspect-[4/3] w-full rounded-lg border border-zinc-100 bg-white object-contain p-2"
+        className="mb-2 aspect-square w-full rounded-lg border border-zinc-100 bg-white object-contain p-2 sm:mb-4 sm:aspect-[4/3]"
       />
     );
   }
@@ -48,7 +48,7 @@ function BrandListingCard({
   const productHref = `/pickleball/${card.slug}`;
 
   return (
-    <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-4 transition-all hover:border-emerald-300 hover:shadow-md">
+    <article className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-3 transition-all hover:border-teal-300 hover:shadow-md sm:p-4">
       <a
         href={productHref}
         className="flex flex-1 flex-col rounded-lg active:opacity-95"
@@ -61,7 +61,7 @@ function BrandListingCard({
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
           {card.brand}
         </p>
-        <h2 className="mt-1 text-base font-semibold text-zinc-900 group-hover:text-emerald-700">
+        <h2 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-zinc-900 group-hover:text-teal-800 sm:text-base">
           {card.title}
         </h2>
         {card.tagLabels.length > 0 ? (
@@ -120,7 +120,7 @@ function BrandListingCard({
 /** Server-only brand grid — no per-card client islands (smaller RSC payload). */
 export function BrandListingGrid({ cards, jpShowAmazonSearch }: BrandListingGridProps) {
   return (
-    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       {cards.map((card) => (
         <BrandListingCard
           key={card.slug}

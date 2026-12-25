@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BuyNowCarousel } from "@/components/catalog/buy-now-carousel";
+import { CatalogDiscoverySection } from "@/components/catalog/catalog-discovery-section";
+import { CatalogMobileHero } from "@/components/catalog/catalog-mobile-hero";
+import { CatalogSharePanel } from "@/components/catalog/catalog-share-panel";
 import { PickleballCatalogClient } from "@/components/catalog/pickleball-catalog-client";
 import { TodayBuys } from "@/components/catalog/today-buys";
-import { CatalogDiscoverySection } from "@/components/catalog/catalog-discovery-section";
 import { JpComparePresets } from "@/components/catalog/jp-compare-presets";
 import {
   JP_COMPARE_PRESETS,
@@ -29,6 +32,8 @@ import { getSiteMarket } from "@/lib/market";
 import { getDestinationCountry } from "@/lib/shipping/server";
 import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
 import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
+import { hasShareableJpPrice } from "@/lib/catalog/deals";
+import { japanFacingName } from "@/lib/seo/jp-search-name";
 import { TAP_LINK } from "@/lib/ui/touch-classes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -101,13 +106,32 @@ export default async function PickleballCatalogPage({
   const showListCta =
     isJapanSite && !catalogHasActiveFilters(params) && catalogView.totalCount > 0;
   const hubEditorial = isJapanSite ? getHubEditorial("catalog") : null;
+  const heroCard = catalogView.cards.find(
+    (card) =>
+      card.imageUrl &&
+      card.offer != null &&
+      hasShareableJpPrice(card.offer),
+  );
+  const heroTitle = heroCard
+    ? japanFacingName(heroCard.brand, heroCard.model)
+    : "ピックルボールパドル";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8">
-      <div className="mb-8">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 lg:py-8">
+      {isJapanSite ? (
+        <Suspense fallback={null}>
+          <CatalogMobileHero
+            heroImageUrl={heroCard?.imageUrl ?? null}
+            heroImageAlt={heroTitle}
+            heroBrand={heroCard?.brand}
+          />
+        </Suspense>
+      ) : null}
+
+      <div className="mb-8 hidden lg:block">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+            <p className="text-sm font-medium uppercase tracking-wide text-teal-700">
               {isJapanSite ? "ピックルボール" : "Pickleball"}
             </p>
             <h1 className="mt-1 text-3xl font-semibold tracking-tight text-zinc-900">
@@ -120,7 +144,7 @@ export default async function PickleballCatalogPage({
             </p>
             <Link
               href="/pickleball/deals"
-              className={`${TAP_LINK} mt-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50 hover:text-emerald-800 active:bg-emerald-100`}
+              className={`${TAP_LINK} mt-3 text-sm font-medium text-teal-700 hover:bg-teal-50 hover:text-teal-800 active:bg-teal-100`}
             >
               {isJapanSite
                 ? "セール中のパドルを買う →"
@@ -137,11 +161,15 @@ export default async function PickleballCatalogPage({
         </div>
       </div>
 
-      {isJapanSite ? <TodayBuys picks={todayBuys} /> : null}
+      {isJapanSite ? (
+        <BuyNowCarousel cards={catalogView.cards} />
+      ) : null}
 
-      {isJapanSite ? <JpComparePresets presets={comparePresets} /> : null}
-
-      <CatalogDiscoverySection />
+      {isJapanSite ? (
+        <div className="hidden lg:block">
+          <TodayBuys picks={todayBuys} />
+        </div>
+      ) : null}
 
       <Suspense
         fallback={
@@ -170,6 +198,27 @@ export default async function PickleballCatalogPage({
           initialSort={sort}
         />
       </Suspense>
+
+      {isJapanSite ? (
+        <div className="mt-10 hidden lg:block">
+          <JpComparePresets presets={comparePresets} />
+        </div>
+      ) : null}
+
+      {isJapanSite ? (
+        <div className="mt-10">
+          <CatalogDiscoverySection />
+        </div>
+      ) : null}
+
+      {isJapanSite ? (
+        <CatalogSharePanel
+          filters={filters}
+          resultCount={catalogView.resultCount}
+          siteMarket={market}
+        />
+      ) : null}
+
       {hubEditorial ? <GuideEditorialSections content={hubEditorial} /> : null}
     </div>
   );

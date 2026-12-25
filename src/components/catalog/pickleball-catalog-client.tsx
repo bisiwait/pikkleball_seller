@@ -1,25 +1,31 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CatalogBottomSheet } from "@/components/catalog/catalog-bottom-sheet";
 import { CatalogFiltersPanel } from "@/components/catalog/catalog-filters";
 import { CatalogGearCard } from "@/components/catalog/catalog-gear-card";
+import { CatalogMobileToolbar } from "@/components/catalog/catalog-mobile-toolbar";
 import type { CatalogCardDTO } from "@/lib/catalog/catalog-card";
 import {
   buildFilterSearchParams,
+  filtersAreActive,
   parseCatalogFilters,
+  PRICE_PRESETS,
   PRICE_PRESETS_JPY,
   type CatalogFilters,
 } from "@/lib/catalog/filters";
 import { CatalogSortBar } from "@/components/catalog/catalog-sort-bar";
 import {
   DEFAULT_CATALOG_SORT,
+  getCatalogSortOptions,
   parseCatalogSort,
   type CatalogSortKey,
 } from "@/lib/catalog/sort";
 import type { PlayStyle } from "@/lib/catalog/paddle-specs";
 import type { SiteMarket } from "@/lib/market/types";
+import { TAP } from "@/lib/ui/touch-classes";
 
 interface ProfileInventoryPayload {
   playStyles: PlayStyle[];
@@ -68,6 +74,29 @@ function toProfileInventory(raw: ProfileInventoryPayload) {
   };
 }
 
+function countActiveFilters(
+  filters: CatalogFilters,
+  pricePresets: typeof PRICE_PRESETS_JPY,
+): number {
+  const activePricePreset = pricePresets.find(
+    (preset) =>
+      preset.min === filters.minPrice && preset.max === filters.maxPrice,
+  )?.label;
+
+  return [
+    filters.query.trim(),
+    filters.brands.length,
+    filters.playStyles.length,
+    filters.generations.length,
+    filters.thickness.length,
+    filters.shapes.length,
+    filters.surfaces.length,
+    filters.cores.length,
+    filters.dealsOnly ? "deals" : "",
+    activePricePreset ?? "",
+  ].filter(Boolean).length;
+}
+
 export function PickleballCatalogClient({
   cards,
   resultCount,
@@ -87,10 +116,22 @@ export function PickleballCatalogClient({
   const [isPending, startTransition] = useTransition();
   const [filters, setFilters] = useState(initialFilters);
   const [sort, setSort] = useState(initialSort);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
   const isJapanSite = siteMarket === "jp";
   const inventory = toProfileInventory(profileInventory);
   const inventoryBrands = new Set(
     brandsWithInventory.map((brand) => brand.toLowerCase()),
+  );
+  const pricePresets = isJapanSite ? PRICE_PRESETS_JPY : undefined;
+
+  const activeFilterCount = useMemo(
+    () =>
+      countActiveFilters(
+        filters,
+        (pricePresets ?? PRICE_PRESETS) as typeof PRICE_PRESETS_JPY,
+      ),
+    [filters, pricePresets],
   );
 
   useEffect(() => {
@@ -120,25 +161,31 @@ export function PickleballCatalogClient({
     (nextSort: CatalogSortKey) => {
       setSort(nextSort);
       navigate(filters, nextSort);
+      setSortSheetOpen(false);
     },
     [navigate, filters],
   );
 
+  const sortOptions = getCatalogSortOptions(siteMarket);
+
   return (
+  <>
     <div
-      className={`grid gap-8 lg:grid-cols-[260px_1fr] transition-opacity duration-200 ${isPending ? "pointer-events-none opacity-60" : ""}`}
+      className={`grid gap-8 pb-20 lg:grid-cols-[260px_1fr] lg:pb-0 transition-opacity duration-200 ${isPending ? "pointer-events-none opacity-60" : ""}`}
     >
-      <CatalogFiltersPanel
-        filters={filters}
-        availableBrands={availableBrands}
-        brandsWithInventory={inventoryBrands}
-        profileInventory={inventory}
-        siteMarket={siteMarket}
-        resultCount={resultCount}
-        showProfileFilters
-        pricePresets={isJapanSite ? PRICE_PRESETS_JPY : undefined}
-        onApply={handleApply}
-      />
+      <div className="hidden lg:block">
+        <CatalogFiltersPanel
+          filters={filters}
+          availableBrands={availableBrands}
+          brandsWithInventory={inventoryBrands}
+          profileInventory={inventory}
+          siteMarket={siteMarket}
+          resultCount={resultCount}
+          showProfileFilters
+          pricePresets={pricePresets}
+          onApply={handleApply}
+        />
+      </div>
 
       <section>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -148,15 +195,17 @@ export function PickleballCatalogClient({
           </p>
         </div>
 
-        <CatalogSortBar
-          sort={sort}
-          siteMarket={siteMarket}
-          onChange={handleSortChange}
-        />
+        <div className="hidden lg:block">
+          <CatalogSortBar
+            sort={sort}
+            siteMarket={siteMarket}
+            onChange={handleSortChange}
+          />
+        </div>
 
         {cards.length > 0 ? (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {cards.map((card) => (
                 <CatalogGearCard
                   key={card.id}
@@ -169,7 +218,7 @@ export function PickleballCatalogClient({
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href={buildCatalogUrl(filters, sort, true)}
-                  className="inline-flex items-center justify-center rounded-lg border border-emerald-600 bg-white px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"
+                  className="inline-flex items-center justify-center rounded-lg border border-teal-700 bg-white px-4 py-2.5 text-sm font-semibold text-teal-800 hover:bg-teal-50"
                 >
                   {isJapanSite
                     ? `もっと表示する（あと${hiddenCardCount}件）`
@@ -191,7 +240,7 @@ export function PickleballCatalogClient({
               <p className="mt-6 text-center text-sm">
                 <Link
                   href="/pickleball/list"
-                  className="font-medium text-emerald-700 hover:underline"
+                  className="font-medium text-teal-700 hover:underline"
                 >
                   {isJapanSite
                     ? `全モデル一覧（${totalCount}本）でテキスト検索`
@@ -212,9 +261,93 @@ export function PickleballCatalogClient({
                 ? "フィルターを変更するか、クリアしてください。"
                 : "Try changing filters or clear them."}
             </p>
+            {filtersAreActive(filters) ? (
+              <button
+                type="button"
+                onClick={() =>
+                  handleApply({
+                    brands: [],
+                    thickness: [],
+                    shapes: [],
+                    playStyles: [],
+                    generations: [],
+                    surfaces: [],
+                    cores: [],
+                    query: "",
+                    dealsOnly: false,
+                    minPrice: undefined,
+                    maxPrice: undefined,
+                  })
+                }
+                className={`${TAP} mt-4 rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700`}
+              >
+                {isJapanSite ? "フィルターをクリア" : "Clear filters"}
+              </button>
+            ) : null}
           </div>
         )}
       </section>
     </div>
+
+    <CatalogMobileToolbar
+      siteMarket={siteMarket}
+      activeFilterCount={activeFilterCount}
+      onOpenFilters={() => setFilterSheetOpen(true)}
+      onOpenSort={() => setSortSheetOpen(true)}
+    />
+
+    <CatalogBottomSheet
+      open={filterSheetOpen}
+      title={isJapanSite ? "絞り込み" : "Filters"}
+      onClose={() => setFilterSheetOpen(false)}
+    >
+      <CatalogFiltersPanel
+        filters={filters}
+        availableBrands={availableBrands}
+        brandsWithInventory={inventoryBrands}
+        profileInventory={inventory}
+        siteMarket={siteMarket}
+        resultCount={resultCount}
+        showProfileFilters
+        pricePresets={pricePresets}
+        onApply={(next) => {
+          handleApply(next);
+        }}
+        sheetMode
+        hideSharePanel
+      />
+      <button
+        type="button"
+        onClick={() => setFilterSheetOpen(false)}
+        className={`${TAP} mt-4 w-full rounded-lg bg-teal-700 py-3 text-sm font-semibold text-white`}
+      >
+        {isJapanSite ? "この条件で表示" : "Apply"}
+      </button>
+    </CatalogBottomSheet>
+
+    <CatalogBottomSheet
+      open={sortSheetOpen}
+      title={isJapanSite ? "並び替え" : "Sort"}
+      onClose={() => setSortSheetOpen(false)}
+    >
+      <ul className="space-y-2">
+        {sortOptions.map((option) => (
+          <li key={option.value}>
+            <button
+              type="button"
+              onClick={() => handleSortChange(option.value)}
+              className={`${TAP} flex w-full items-center justify-between rounded-lg border px-4 py-3 text-left text-sm ${
+                sort === option.value
+                  ? "border-teal-600 bg-teal-50 font-semibold text-teal-900"
+                  : "border-zinc-200 bg-white text-zinc-800"
+              }`}
+            >
+              {option.label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </CatalogBottomSheet>
+  </>
   );
 }
