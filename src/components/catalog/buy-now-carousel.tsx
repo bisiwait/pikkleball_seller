@@ -20,7 +20,7 @@ export function BuyNowCarousel({ cards }: BuyNowCarouselProps) {
   if (priced.length === 0) return null;
 
   return (
-    <section className="mb-5 lg:hidden" aria-labelledby="buy-now-carousel-heading">
+    <section className="mb-4 lg:hidden" aria-labelledby="buy-now-carousel-heading">
       <div className="mb-2 flex items-end justify-between gap-2">
         <h2
           id="buy-now-carousel-heading"

@@ -62,30 +62,30 @@ export function CatalogMobileHero({
   }
 
   return (
-    <header className="mb-4 lg:hidden">
-      <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+    <header className="mb-3 lg:hidden">
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700">
         ピックルボール
       </p>
-      <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-zinc-900">
+      <h1 className="mt-0.5 text-lg font-semibold tracking-tight text-zinc-900">
         パドルの最安値
       </h1>
-      <p className="mt-1 text-sm text-zinc-600">
+      <p className="mt-0.5 text-xs text-zinc-600">
         楽天・Amazonの価格を比較して購入
       </p>
 
       {heroImageUrl ? (
-        <div className="relative mt-3 overflow-hidden rounded-xl border border-teal-100 bg-gradient-to-br from-teal-50 to-white p-3">
-          <div className="pointer-events-none absolute -right-6 -top-6 h-16 w-16 rounded-full bg-amber-300/40 blur-xl" />
+        <div className="relative mt-2 overflow-hidden rounded-lg border border-teal-100/80 bg-gradient-to-br from-teal-50/90 to-white px-1 py-0.5">
+          <div className="pointer-events-none absolute -right-4 -top-4 h-12 w-12 rounded-full bg-amber-300/35 blur-lg" />
           <GearImage
             imageUrl={heroImageUrl}
             alt={heroImageAlt}
             brand={heroBrand ?? ""}
-            className="mx-auto aspect-square max-h-[140px] w-full max-w-[200px] rounded-lg bg-white object-contain p-2"
+            className="mx-auto aspect-[6/5] w-full max-h-[min(48vw,210px)] rounded-md bg-white/80 object-contain object-center"
           />
         </div>
       ) : null}
 
-      <form onSubmit={submitSearch} className="mt-3 flex gap-2">
+      <form onSubmit={submitSearch} className="mt-2 flex gap-2">
         <input
           type="search"
           value={query}
@@ -103,7 +103,7 @@ export function CatalogMobileHero({
         </button>
       </form>
 
-      <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-4 mt-2 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {GUIDE_CHIPS.map((chip) => (
           <Link
             key={chip.href}
