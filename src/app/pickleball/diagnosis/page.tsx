@@ -15,6 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = "パドル診断 — 6つの質問でおすすめモデル";
   const description =
     "レベル・プレー傾向・予算から、国内ショップで価格があるピックルボールパドルを3本ご提案。コントロール／パワー／バランスタイプの目安付き。";
+  const ogImagePath = "/pickleball/diagnosis/opengraph-image";
   return {
     title,
     description,
@@ -24,6 +25,20 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: pageUrl,
       type: "website",
+      images: [
+        {
+          url: ogImagePath,
+          width: 1200,
+          height: 630,
+          alt: "パドル診断 — 6つの質問で、あなたに合う3本",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImagePath],
     },
   };
 }

@@ -50,11 +50,22 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: isJapan ? "PBprice JP" : "PBprice",
       locale: isJapan ? "ja_JP" : "en_US",
       type: "website",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: isJapan
+            ? "PBprice JP — ピックルボールパドル価格比較"
+            : "PBprice — pickleball paddle price comparison",
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: ["/opengraph-image"],
     },
     ...(googleVerification
       ? { verification: { google: googleVerification } }
