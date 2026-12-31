@@ -18,6 +18,7 @@ import { TAP, TAP_CHIP, TAP_IMAGE, TAP_OUTLINE } from "@/lib/ui/touch-classes";
 import type { LowestOffer } from "@/types/gear";
 
 const GUIDE_CHIPS = [
+  { href: "/pickleball/diagnosis", label: "パドル診断" },
   { href: "/pickleball/guide/beginner", label: "初心者" },
   { href: "/pickleball/guide/budget/under-15000", label: "1.5万円以下" },
   { href: "/pickleball/guide/power", label: "パワー" },

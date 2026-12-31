@@ -29,9 +29,38 @@ export function trackGaEvent(
   );
 }
 
+export function trackDiagnosisStart() {
+  trackGaEvent("diagnosis_start", {
+    event_category: "engagement",
+    page_type: "diagnosis",
+  });
+}
+
+export function trackDiagnosisComplete(params: { diagnosisType: string }) {
+  trackGaEvent("diagnosis_complete", {
+    event_category: "engagement",
+    page_type: "diagnosis",
+    diagnosis_type: params.diagnosisType,
+  });
+}
+
+export function trackDiagnosisResultClick(params: {
+  gearSlug: string;
+  action: "product" | "buy";
+  rank: number;
+}) {
+  trackGaEvent("diagnosis_result_click", {
+    event_category: "engagement",
+    page_type: "diagnosis",
+    gear_slug: params.gearSlug,
+    click_action: params.action,
+    result_rank: params.rank,
+  });
+}
+
 export function trackShare(params: {
   medium: "native" | "x" | "line" | "copy";
-  pageType: "product" | "compare" | "catalog";
+  pageType: "product" | "compare" | "catalog" | "diagnosis";
 }) {
   trackGaEvent("share", {
     event_category: "engagement",

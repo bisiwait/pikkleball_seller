@@ -18,7 +18,7 @@ import { TAP } from "@/lib/ui/touch-classes";
 interface SharePanelProps {
   content: ShareContent;
   siteMarket?: SiteMarket;
-  pageType?: "product" | "compare" | "catalog";
+  pageType?: "product" | "compare" | "catalog" | "diagnosis";
   variant?: "default" | "compact";
 }
 

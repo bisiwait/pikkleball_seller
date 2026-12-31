@@ -7,6 +7,7 @@ import { GuideBudgetLinks } from "@/components/guide/guide-budget-links";
 import { GuideEditorialSections } from "@/components/guide/guide-editorial-sections";
 import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 import { JP_GUIDES } from "@/lib/seo/jp-guides";
+import { TAP_CARD } from "@/lib/ui/touch-classes";
 
 export const revalidate = 300;
 
@@ -49,6 +50,20 @@ export default async function JpGuideIndexPage() {
       <p className="mt-3 leading-relaxed text-zinc-600">
         日本でよく検索される切り口ごとに、楽天市場・Amazon.co.jpで今買えるモデルだけを分けています。
       </p>
+      <Link
+        href="/pickleball/diagnosis"
+        className={`${TAP_CARD} mt-6 flex flex-col border border-teal-200 bg-gradient-to-br from-teal-50 to-white px-5 py-4 hover:border-teal-300 hover:shadow-sm`}
+      >
+        <span className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+          6問クイズ
+        </span>
+        <span className="mt-1 text-lg font-semibold text-zinc-900">
+          パドル診断で3本提案
+        </span>
+        <span className="mt-1 text-sm text-zinc-600">
+          レベル・プレー傾向・予算から、価格があるモデルを自動で厳選します。
+        </span>
+      </Link>
       <ul className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white">
         {JP_GUIDES.map((guide) => (
           <li key={guide.slug}>

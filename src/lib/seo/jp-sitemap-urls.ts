@@ -20,6 +20,7 @@ export async function buildJpSitemapAbsoluteUrls(): Promise<string[]> {
     ...JP_BUDGET_GUIDES.map((g) => `/pickleball/guide/budget/${g.slug}`),
     "/pickleball/deals",
     "/pickleball/compare",
+    "/pickleball/diagnosis",
   ];
 
   const vsPairs = await getJpVsPairs();

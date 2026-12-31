@@ -9,7 +9,8 @@ export type AffiliatePageType =
   | "compare"
   | "mobile_bar"
   | "price_table"
-  | "guide";
+  | "guide"
+  | "diagnosis";
 
 interface AffiliateLinkProps {
   priceId: string;
@@ -19,6 +20,7 @@ interface AffiliateLinkProps {
   className?: string;
   children: React.ReactNode;
   label?: string;
+  onAfterClick?: () => void;
 }
 
 export function AffiliateLink({
@@ -29,6 +31,7 @@ export function AffiliateLink({
   className,
   children,
   label,
+  onAfterClick,
 }: AffiliateLinkProps) {
   return (
     <Link
@@ -36,15 +39,16 @@ export function AffiliateLink({
       target="_blank"
       rel="noopener noreferrer"
       className={className}
-      onClick={() =>
+      onClick={() => {
         trackOutboundClick({
           priceId,
           gearSlug,
           retailerName,
           pageType,
           label,
-        })
-      }
+        });
+        onAfterClick?.();
+      }}
     >
       {children}
     </Link>

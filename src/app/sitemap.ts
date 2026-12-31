@@ -47,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { path: "/pickleball/deals", changeFrequency: "daily", priority: 0.9 },
     { path: "/pickleball/compare", changeFrequency: "weekly", priority: 0.6 },
+    { path: "/pickleball/diagnosis", changeFrequency: "weekly", priority: 0.85 },
   ];
 
   const entries: MetadataRoute.Sitemap = [];

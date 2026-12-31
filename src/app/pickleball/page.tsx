@@ -148,14 +148,22 @@ export default async function PickleballCatalogPage({
                 ? "楽天市場とAmazon.co.jpの価格です。ヨーラ、セルカーク、シックスゼロ、ダイアデムから、今買えるモデルを選べます。"
                 : "Pick a shipping country to compare estimated totals (item + shipping). Duties and FX not included."}
             </p>
-            <Link
-              href="/pickleball/deals"
-              className={`${TAP_LINK} mt-3 text-sm font-medium text-teal-700 hover:bg-teal-50 hover:text-teal-800 active:bg-teal-100`}
-            >
-              {isJapanSite
-                ? "セール中のパドルを買う →"
-                : "Deals & coupons →"}
-            </Link>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <Link
+                href="/pickleball/diagnosis"
+                className={`${TAP_LINK} text-sm font-medium text-teal-700 hover:bg-teal-50 hover:text-teal-800 active:bg-teal-100`}
+              >
+                パドル診断 →
+              </Link>
+              <Link
+                href="/pickleball/deals"
+                className={`${TAP_LINK} text-sm font-medium text-teal-700 hover:bg-teal-50 hover:text-teal-800 active:bg-teal-100`}
+              >
+                {isJapanSite
+                  ? "セール中のパドルを買う →"
+                  : "Deals & coupons →"}
+              </Link>
+            </div>
           </div>
           {!isJapanSite ? (
             <DestinationSelector
