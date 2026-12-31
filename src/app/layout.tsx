@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/shared/site-footer";
 import { SiteJsonLdScripts } from "@/components/seo/site-jsonld-scripts";
 import { getMarketPublicUrl } from "@/lib/market/config";
 import { getSiteMarket } from "@/lib/market/server";
+import { siteOgImageMetadata } from "@/lib/seo/default-share-images";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = isJapan
     ? "Amazon.co.jp・楽天市場のピックルボールパドル最安値・価格比較。スペック・プレースタイル・セール情報。"
     : "Compare prices for pickleball paddles and other sports gear across retailers.";
+  const shareImages = siteOgImageMetadata(market);
 
   return {
     metadataBase: new URL(origin),
@@ -50,22 +52,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: isJapan ? "PBprice JP" : "PBprice",
       locale: isJapan ? "ja_JP" : "en_US",
       type: "website",
-      images: [
-        {
-          url: "/opengraph-image",
-          width: 1200,
-          height: 630,
-          alt: isJapan
-            ? "PBprice JP — ピックルボールパドル価格比較"
-            : "PBprice — pickleball paddle price comparison",
-        },
-      ],
+      images: shareImages.openGraphImages,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/opengraph-image"],
+      images: shareImages.twitterImages,
     },
     ...(googleVerification
       ? { verification: { google: googleVerification } }

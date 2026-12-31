@@ -34,6 +34,7 @@ import { GuideEditorialSections } from "@/components/guide/guide-editorial-secti
 import { getHubEditorial } from "@/lib/seo/jp-hub-editorial";
 import { hasShareableJpPrice } from "@/lib/catalog/deals";
 import { japanFacingName } from "@/lib/seo/jp-search-name";
+import { siteOgImageMetadata } from "@/lib/seo/default-share-images";
 import { TAP_LINK } from "@/lib/ui/touch-classes";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -49,6 +50,8 @@ export async function generateMetadata(): Promise<Metadata> {
     ? "楽天市場・Amazon.co.jpのピックルボールパドル価格。ヨーラ、セルカーク、シックスゼロ、ダイアデムなど、日本で検索されるブランドの購入先を比較できます。"
     : "Search and compare pickleball paddle prices across retailers. Filter by brand, core thickness, shape, and price.";
 
+  const shareImages = siteOgImageMetadata(market);
+
   return {
     title,
     description,
@@ -58,6 +61,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       url: pageUrl,
       type: "website",
+      images: shareImages.openGraphImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: shareImages.twitterImages,
     },
   };
 }
